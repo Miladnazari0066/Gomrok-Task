@@ -1,27 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import {
-  LogOut,
-  ShieldCheck,
-  CloudCheck,
-  CloudOff,
-  RefreshCw,
-  PieChart,
+  Building2,
+  Sun,
+  Moon,
   Bell,
   ClipboardList,
+  Plus,
   UserCheck,
-  Building2,
   Crown,
 } from 'lucide-react';
 import { toJalali, WDN, JMONTHS, fa, pad2 } from '../utils/jalali';
-import { isSupabaseConfigured } from '../lib/supabase';
 import { PWAInstallButton } from './PWAInstallButton';
 import type {
   CompanyMember,
   CompanyProfile,
+  MainTabType,
   WorkspaceMembershipSummary,
 } from '../types';
+import type { UITheme } from '../hooks/useTheme';
 
 interface NavbarProps {
+  activeTab: MainTabType;
+  theme: UITheme;
+  onToggleTheme: () => void;
   onLogout: () => void;
   onClearAllData?: () => void;
   onOpenCloudDb?: () => void;
@@ -31,6 +32,8 @@ interface NavbarProps {
   onOpenCompanySettings?: () => void;
   onOpenNotifications?: () => void;
   onOpenDailyTasks?: () => void;
+  onQuickCreateEntry?: () => void;
+  onQuickCreateExit?: () => void;
   unreadNotificationsCount?: number;
   pendingTasksCount?: number;
   overdueTasksCount?: number;
@@ -43,98 +46,105 @@ interface NavbarProps {
   isCloudSyncing?: boolean;
 }
 
+const TAB_TITLES: Record<MainTabType, string> = {
+  dashboard: 'داشبورد مدیریت گمرک',
+  entry: 'ورود کالا و تجمیع',
+  exit: 'خروج کالا و ترخیص ۹۰/۱۰',
+  reports: 'گزارش‌های تحلیلی',
+  letters: 'آرشیو تصاویر نامه‌ها',
+  tools: 'ابزارها و تنظیمات',
+};
+
 export const Navbar: React.FC<NavbarProps> = ({
-  onLogout,
-  onOpenCloudDb,
-  onOpenSummaryModal,
-  onOpenSecurityCenter,
-  onOpenCompanySettings,
+  activeTab,
+  theme,
+  onToggleTheme,
   onOpenNotifications,
   onOpenDailyTasks,
+  onQuickCreateEntry,
+  onQuickCreateExit,
   unreadNotificationsCount = 0,
   pendingTasksCount = 0,
   overdueTasksCount = 0,
   company,
   member,
-  roleName,
   allMemberships = [],
   onSwitchCompany,
-  isCloudSyncing = false,
 }) => {
   const [timeStr, setTimeStr] = useState('');
   const [dateStr, setDateStr] = useState('');
   const [shortDateStr, setShortDateStr] = useState('');
-
-  const isCloud = isSupabaseConfigured();
 
   useEffect(() => {
     const tick = () => {
       const now = new Date();
       const j = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
       setDateStr(`${WDN[now.getDay()]} ${fa(j.jd)} ${JMONTHS[j.jm - 1]} ${fa(j.jy)}`);
-      setShortDateStr(`${fa(j.jd)} ${JMONTHS[j.jm - 1]} ${fa(j.jy)}`);
-      setTimeStr(fa(`${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`));
+      setShortDateStr(`${fa(j.jd)} ${JMONTHS[j.jm - 1]}`);
+      setTimeStr(fa(`${pad2(now.getHours())}:${pad2(now.getMinutes())}`));
     };
     tick();
-    const interval = setInterval(tick, 1000);
+    const interval = setInterval(tick, 15000);
     return () => clearInterval(interval);
   }, []);
 
   const displayTitle = company?.name || 'مدیریت کارهای گمرک';
-  const opsSubtitle = company
-    ? company.enableImport && company.enableExport
-      ? 'ورود و خروج کالا · کنترل ورود، تجمیع و خروج'
-      : company.enableImport
-        ? 'عملیات ورود · ورود کالا و تجمیع انبار'
-        : 'عملیات خروج · خروج کالا، آزمایشگاه و ۹۰/۱۰'
-    : 'کنترل ورود، تجمیع و خروج کالا';
+  const sectionLabel = TAB_TITLES[activeTab] || 'داشبورد';
+
+  const primaryAction =
+    activeTab === 'exit' && onQuickCreateExit
+      ? { label: 'ثبت کوتاژ خروجی جدید', onClick: onQuickCreateExit }
+      : onQuickCreateEntry
+        ? { label: 'ثبت کوتاژ ورودی جدید', onClick: onQuickCreateEntry }
+        : null;
 
   return (
-    <header className="sticky top-0 z-30 pt-safe-header bg-[#060b17]/95 border-b border-white/10 shadow-[0_8px_24px_-10px_rgba(0,0,0,0.75)] font-vazir dir-rtl select-none print:hidden">
-      {/* Main Desktop & Mobile Header Row */}
-      <div className="max-w-[1460px] mx-auto px-3.5 sm:px-6 h-[46px] md:h-auto md:py-3 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Brand Logo & Company Title */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 md:flex-initial">
-          <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl overflow-hidden border border-cyan-400/45 bg-[#071A21] shadow-md shrink-0 flex items-center justify-center">
+    <header className="sticky top-0 z-30 pt-safe-header bg-[#F2F5F3]/90 dark:bg-[#0E1412]/90 backdrop-blur-md border-b border-[#E2E9E5] dark:border-white/8 select-none print:hidden">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-[56px] md:h-[68px] flex items-center justify-between gap-4">
+        {/* Zone 1: Brand / Active Workspace Breadcrumb */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="md:hidden w-8 h-8 rounded-xl overflow-hidden bg-[#1F2723] border border-emerald-500/25 shrink-0 flex items-center justify-center">
             <img
               src={company?.logoUrl || 'pwa-192x192.png'}
               alt={`لوگوی ${displayTitle}`}
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="min-w-0">
-            <h1 className="font-lalezar text-[15px] sm:text-xl lg:text-2xl font-normal leading-tight text-slate-100 tracking-wide truncate">
+          <div className="min-w-0 flex items-center gap-2.5">
+            <h1 className="text-[15px] sm:text-lg font-bold text-[#17201B] dark:text-[#EEF3F0] whitespace-nowrap truncate">
               {displayTitle}
             </h1>
-            <p className="hidden sm:block text-[11px] text-slate-400 font-medium truncate">
-              {opsSubtitle}
-            </p>
+            <span aria-hidden="true" className="hidden sm:inline text-[#9EB0A6] dark:text-white/25">
+              /
+            </span>
+            <span className="hidden sm:inline text-sm font-medium text-[#4B5B52] dark:text-[#96A89E] whitespace-nowrap truncate">
+              {sectionLabel}
+            </span>
           </div>
         </div>
 
-        {/* Live Jalali Clock (Desktop / Large Tablet) */}
-        <div className="hidden lg:flex items-center gap-2.5 text-xs text-slate-200 bg-[#0c1426] border border-white/15 px-3.5 py-1.5 rounded-full shrink-0">
-          <span className="text-xs font-medium text-slate-300 whitespace-nowrap">{dateStr}</span>
-          <span className="w-px h-3.5 bg-white/20" />
-          <span className="font-lalezar text-sm text-cyan-300 tracking-wider font-normal tabular-nums whitespace-nowrap">
+        {/* Zone 2: Clean Date & Time Metadata (Unboxed Typography) */}
+        <div className="hidden lg:flex items-center gap-2.5 text-xs text-[#4B5B52] dark:text-[#96A89E] whitespace-nowrap shrink-0">
+          <span>{dateStr}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-semibold text-[#17201B] dark:text-emerald-300 tabular-nums">
             {timeStr}
           </span>
         </div>
 
-        {/* Controls Bar - Desktop / Tablet (>= md) */}
-        <div className="hidden md:flex items-center gap-2 shrink-0 flex-wrap justify-end">
-          {/* Multi-Company Switcher (only if user belongs to > 1 company) */}
+        {/* Zone 3: Primary Action & Compact Utilities */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {allMemberships.length > 1 && onSwitchCompany && company && (
-            <div className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border bg-indigo-500/15 border-indigo-400/40 text-indigo-200">
-              <Building2 className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+            <div className="hidden md:flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-xl border border-[#DCE5E0] dark:border-white/12 bg-white dark:bg-[#17201C] text-[#17201B] dark:text-[#EEF3F0]">
+              <Building2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <select
                 value={company.id}
                 onChange={(e) => onSwitchCompany(e.target.value)}
-                className="bg-transparent text-indigo-100 font-bold outline-none cursor-pointer text-xs max-w-[140px]"
+                className="bg-transparent font-semibold outline-none cursor-pointer text-xs max-w-[130px]"
                 title="تغییر شرکت فعال"
               >
                 {allMemberships.map((ms) => (
-                  <option key={ms.companyId} value={ms.companyId} className="bg-[#0c0e14] text-slate-100">
+                  <option key={ms.companyId} value={ms.companyId} className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-white">
                     {ms.companyName}
                   </option>
                 ))}
@@ -142,145 +152,79 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           )}
 
-          {/* Authenticated Member Name Badge (name only, no role/title) */}
-          <div className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border bg-cyan-500/15 border-cyan-400/40 text-cyan-200 shrink-0">
+          <div className="hidden xl:flex items-center gap-1.5 text-xs text-[#4B5B52] dark:text-[#B0BEB6] px-2.5 py-1.5">
             {member?.isOwner ? (
-              <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
             ) : (
-              <UserCheck className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             )}
-            <b className="font-bold whitespace-nowrap max-w-[160px] truncate">
+            <span className="font-semibold text-[#17201B] dark:text-[#EEF3F0] whitespace-nowrap max-w-[140px] truncate">
               {member?.fullName || 'کاربر'}
-            </b>
+            </span>
           </div>
 
-          {/* Company Settings Button (Authorized Admins / Owner) */}
-          {onOpenCompanySettings && (
-            <button
-              type="button"
-              onClick={onOpenCompanySettings}
-              className="flex items-center gap-1.5 text-xs text-cyan-100 bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 px-3 py-1.5 rounded-full transition-colors cursor-pointer font-bold shrink-0 whitespace-nowrap"
-              title="تنظیمات شرکت، کاربران، نقش‌ها و راه‌اندازی"
-            >
-              <Building2 className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
-              <span className="hidden xl:inline">تنظیمات شرکت</span>
-            </button>
-          )}
-
-          {/* PWA Install Button */}
           <PWAInstallButton />
 
-          {/* Notification Bell Button */}
+          {/* Mobile Quick Theme + Date */}
+          <div className="flex md:hidden items-center gap-1.5">
+            <span className="text-[11px] font-medium text-[#5A6B62] dark:text-[#96A89E] tabular-nums whitespace-nowrap">
+              {shortDateStr}
+            </span>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'light' ? 'حالت تاریک' : 'حالت روشن'}
+              className="w-9 h-9 rounded-xl bg-white dark:bg-[#17201C] border border-[#E2E9E5] dark:border-white/10 flex items-center justify-center text-[#17201B] dark:text-[#EEF3F0] cursor-pointer"
+            >
+              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-amber-300" />}
+            </button>
+          </div>
+
+          {/* Mobile/Tablet Quick Notifications & Tasks if sidebar hidden */}
+          {onOpenDailyTasks && (
+            <button
+              type="button"
+              onClick={onOpenDailyTasks}
+              aria-label="کارهای روزانه"
+              className="md:hidden relative w-9 h-9 rounded-xl bg-white dark:bg-[#17201C] border border-[#E2E9E5] dark:border-white/10 flex items-center justify-center text-[#17201B] dark:text-[#EEF3F0] cursor-pointer"
+            >
+              <ClipboardList className="w-4 h-4" />
+              {(pendingTasksCount > 0 || overdueTasksCount > 0) && (
+                <span className={`absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full text-[9px] font-mono font-bold flex items-center justify-center ${overdueTasksCount > 0 ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'}`}>
+                  {fa(pendingTasksCount)}
+                </span>
+              )}
+            </button>
+          )}
           {onOpenNotifications && (
             <button
               type="button"
               onClick={onOpenNotifications}
-              className="relative flex items-center gap-1.5 text-xs text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 px-3 py-1.5 rounded-full transition-colors cursor-pointer font-bold shrink-0 whitespace-nowrap"
-              title="مرکز اعلان‌های هوشمند"
+              aria-label="اعلان‌ها"
+              className="md:hidden relative w-9 h-9 rounded-xl bg-white dark:bg-[#17201C] border border-[#E2E9E5] dark:border-white/10 flex items-center justify-center text-[#17201B] dark:text-[#EEF3F0] cursor-pointer"
             >
-              <Bell className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span className="hidden xl:inline">اعلان‌ها</span>
+              <Bell className="w-4 h-4" />
               {unreadNotificationsCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-mono tabular-nums font-black">
+                <span className="absolute -top-1 -left-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-mono font-bold flex items-center justify-center">
                   {fa(unreadNotificationsCount)}
                 </span>
               )}
             </button>
           )}
 
-          {/* Daily Tasks Button */}
-          {onOpenDailyTasks && (
+          {/* Single Primary CTA (Desktop) */}
+          {primaryAction && (
             <button
               type="button"
-              onClick={onOpenDailyTasks}
-              className="relative flex items-center gap-1.5 text-xs text-indigo-200 bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 px-3 py-1.5 rounded-full transition-colors cursor-pointer font-bold shrink-0 whitespace-nowrap"
-              title="مدیریت کارهای روزانه"
+              onClick={primaryAction.onClick}
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1F2723] hover:bg-[#2A3630] dark:bg-[#34D399] dark:hover:bg-[#2CC48D] text-white dark:text-[#062017] text-xs font-bold transition-all duration-150 active:scale-[0.98] shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <ClipboardList className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
-              <span className="hidden xl:inline">کارهای روزانه</span>
-              {(pendingTasksCount > 0 || overdueTasksCount > 0) && (
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums font-black ${
-                    overdueTasksCount > 0 ? 'bg-rose-500 text-white' : 'bg-indigo-400 text-slate-950'
-                  }`}
-                >
-                  {fa(pendingTasksCount)}
-                </span>
-              )}
+              <Plus className="w-3.5 h-3.5 shrink-0" />
+              <span>{primaryAction.label}</span>
             </button>
           )}
-
-          {/* Security Center Button */}
-          {onOpenSecurityCenter && (
-            <button
-              type="button"
-              onClick={onOpenSecurityCenter}
-              className="relative flex items-center gap-1.5 text-xs text-emerald-200 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 px-3 py-1.5 rounded-full transition-colors cursor-pointer font-bold shrink-0 whitespace-nowrap"
-              title="مرکز امنیت و گزارش فعالیت"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="hidden xl:inline">امنیت</span>
-            </button>
-          )}
-
-          {/* Commodity & Docs Summary Button */}
-          {onOpenSummaryModal && (
-            <button
-              type="button"
-              onClick={onOpenSummaryModal}
-              className="flex items-center gap-1.5 text-xs text-cyan-200 bg-white/10 hover:bg-white/15 border border-cyan-400/40 px-3 py-1.5 rounded-full transition-colors cursor-pointer font-bold shrink-0 whitespace-nowrap"
-              title="مشاهده خلاصه و آمار اسناد تفکیکی کالاها"
-            >
-              <PieChart className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-              <span className="hidden xl:inline">آمار تفکیکی</span>
-            </button>
-          )}
-
-          {/* Cloud Status Icon Button */}
-          {onOpenCloudDb && (
-            <button
-              type="button"
-              onClick={onOpenCloudDb}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
-                !isCloud
-                  ? 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-500/40 text-rose-300'
-                  : isCloudSyncing
-                    ? 'bg-amber-500/25 border-amber-500/60 text-amber-300'
-                    : 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400/50 text-emerald-200'
-              }`}
-              title="وضعیت اتصال به دیتابیس ابری"
-            >
-              {!isCloud ? (
-                <CloudOff className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-              ) : isCloudSyncing ? (
-                <RefreshCw className="w-3.5 h-3.5 text-amber-300 animate-spin shrink-0" />
-              ) : (
-                <CloudCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              )}
-              <span className="hidden xl:inline">{isCloud ? 'دیتابیس ابری' : 'آفلاین'}</span>
-            </button>
-          )}
-
-          {/* Logout Button */}
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex items-center gap-1.5 text-xs text-rose-200 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer font-bold shrink-0 whitespace-nowrap"
-            title="خروج از سامانه"
-          >
-            <span>خروج</span>
-            <LogOut className="w-3.5 h-3.5 text-rose-400" />
-          </button>
         </div>
-
-        {/* Mobile Title-Only Info Slot (< md: Zero unreachable buttons; all actions live in the full-screen Tools tab) */}
-        <span className="md:hidden text-[11px] font-medium text-slate-400 tabular-nums whitespace-nowrap shrink-0">
-          {shortDateStr}
-        </span>
       </div>
-
-      {/* Subtle Bottom Hairline */}
-      <div className="h-px bg-gradient-to-r from-transparent via-cyan-500/35 to-transparent" />
     </header>
   );
 };

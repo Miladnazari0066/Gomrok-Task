@@ -419,13 +419,13 @@ export const ExitForm: React.FC<ExitFormProps> = ({
   };
 
   return (
-    <aside className="ios-glass-card ios-specular p-4 sm:p-6 rounded-3xl border border-white/20 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] lg:sticky lg:top-20">
-      <div className="flex items-center gap-3 pb-4 mb-5 border-b border-white/10">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-blue-500/15 border border-cyan-400/40 text-cyan-300 flex items-center justify-center shadow-lg shadow-cyan-500/15">
+    <aside className="ios-glass-card ios-specular p-4 sm:p-6 rounded-3xl border border-[#CFDCD5] dark:border-white/20 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] lg:sticky lg:top-20">
+      <div className="flex items-center gap-3 pb-4 mb-5 border-b border-[#E2E9E5] dark:border-white/10">
+        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-blue-500/15 border border-cyan-400/40 text-teal-700 dark:text-cyan-300 flex items-center justify-center shadow-lg shadow-cyan-500/15">
           <LogOut className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-lalezar text-xl text-slate-100 font-normal tracking-wide">
+          <h3 className="font-lalezar text-xl text-[#17201B] dark:text-slate-100 font-normal tracking-wide">
             {editingDoc ? 'ویرایش کوتاژ خروجی' : 'ثبت کوتاژ خروجی جدید'}
           </h3>
         </div>
@@ -434,8 +434,8 @@ export const ExitForm: React.FC<ExitFormProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Unified Reference Picker: Consolidated Batch OR non-consolidated standalone File */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-medium text-slate-300">
-            انتخاب تجمیع یا پرونده مرجع <span className="text-amber-400">*</span>
+          <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+            انتخاب تجمیع یا پرونده مرجع <span className="text-amber-600 dark:text-amber-400">*</span>
           </label>
           <select
             value={sourceSelectValue}
@@ -444,16 +444,16 @@ export const ExitForm: React.FC<ExitFormProps> = ({
               errors.batchId ? 'border-rose-500' : ''
             }`}
           >
-            <option value="" className="bg-[#0c0e14] text-slate-300">
+            <option value="" className="bg-white dark:bg-[#17201C] text-[#3B4B42] dark:text-slate-300">
               — انتخاب تجمیع یا پرونده مرجع —
             </option>
 
             {finalizedBatches.length > 0 && (
-              <optgroup label="تجمیع‌های نهایی‌شده (بر اساس شماره پرونده)" className="bg-[#0c0e14] text-cyan-300">
+              <optgroup label="تجمیع‌های نهایی‌شده (بر اساس شماره پرونده)" className="bg-white dark:bg-[#17201C] text-teal-700 dark:text-cyan-300">
                 {finalizedBatches.map((b) => {
                   const { memberDocs, sumPallets } = getBatchMetrics(b);
                   return (
-                    <option key={`batch:${b.id}`} value={`batch:${b.id}`} className="bg-[#0c0e14] text-slate-100">
+                    <option key={`batch:${b.id}`} value={`batch:${b.id}`} className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-slate-100">
                       تجمیع {b.id} — پرونده {fa(b.file)} ({fa(memberDocs.length)} کوتاژ · {fa(sumPallets)} پالت)
                     </option>
                   );
@@ -462,11 +462,11 @@ export const ExitForm: React.FC<ExitFormProps> = ({
             )}
 
             {pendingBatches.length > 0 && (
-              <optgroup label="تجمیع‌های ثبت‌شده (در انتظار نهایی)" className="bg-[#0c0e14] text-amber-300">
+              <optgroup label="تجمیع‌های ثبت‌شده (در انتظار نهایی)" className="bg-white dark:bg-[#17201C] text-amber-700 dark:text-amber-300">
                 {pendingBatches.map((b) => {
                   const { memberDocs, sumPallets } = getBatchMetrics(b);
                   return (
-                    <option key={`batch:${b.id}`} value={`batch:${b.id}`} className="bg-[#0c0e14] text-slate-200">
+                    <option key={`batch:${b.id}`} value={`batch:${b.id}`} className="bg-white dark:bg-[#17201C] text-[#222E28] dark:text-slate-200">
                       تجمیع {b.id} — پرونده {fa(b.file)} ({fa(memberDocs.length)} کوتاژ · {fa(sumPallets)} پالت)
                     </option>
                   );
@@ -475,23 +475,23 @@ export const ExitForm: React.FC<ExitFormProps> = ({
             )}
 
             {standaloneDocs.length > 0 && (
-              <optgroup label="پرونده‌های تکی (تجمیع‌نشده)" className="bg-[#0c0e14] text-emerald-300">
+              <optgroup label="پرونده‌های تکی (تجمیع‌نشده)" className="bg-white dark:bg-[#17201C] text-emerald-700 dark:text-emerald-300">
                 {standaloneDocs.map((d) => (
-                  <option key={`doc:${d.id}`} value={`doc:${d.id}`} className="bg-[#0c0e14] text-slate-200">
+                  <option key={`doc:${d.id}`} value={`doc:${d.id}`} className="bg-white dark:bg-[#17201C] text-[#222E28] dark:text-slate-200">
                     پرونده {fa(d.file)} — کوتاژ {fa(d.cottage)} ({d.goods} · {fa(d.pallets || 0)} پالت)
                   </option>
                 ))}
               </optgroup>
             )}
           </select>
-          {errors.batchId && <p className="text-[10px] text-rose-400">{errors.batchId}</p>}
+          {errors.batchId && <p className="text-[10px] text-rose-600 dark:text-rose-400">{errors.batchId}</p>}
         </div>
 
         {/* Row 1: Cottage & BL */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              شماره کوتاژ خروج <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              شماره کوتاژ خروج <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <input
               type="text"
@@ -504,12 +504,12 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                 errors.cottage ? 'border-rose-500' : ''
               }`}
             />
-            {errors.cottage && <p className="text-[10px] text-rose-400">{errors.cottage}</p>}
+            {errors.cottage && <p className="text-[10px] text-rose-600 dark:text-rose-400">{errors.cottage}</p>}
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              شماره بارنامه خروج <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              شماره بارنامه خروج <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <input
               type="text"
@@ -521,15 +521,15 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                 errors.bl ? 'border-rose-500' : ''
               }`}
             />
-            {errors.bl && <p className="text-[10px] text-rose-400">{errors.bl}</p>}
+            {errors.bl && <p className="text-[10px] text-rose-600 dark:text-rose-400">{errors.bl}</p>}
           </div>
         </div>
 
         {/* Row 2: File & Date */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              شماره پرونده <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              شماره پرونده <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <input
               type="text"
@@ -542,12 +542,12 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                 errors.file ? 'border-rose-500' : ''
               }`}
             />
-            {errors.file && <p className="text-[10px] text-rose-400">{errors.file}</p>}
+            {errors.file && <p className="text-[10px] text-rose-600 dark:text-rose-400">{errors.file}</p>}
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              تاریخ خروج <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              تاریخ خروج <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <JalaliDatePicker value={unloadDate} onChange={setUnloadDate} />
           </div>
@@ -603,8 +603,8 @@ export const ExitForm: React.FC<ExitFormProps> = ({
         {/* Row 3: Trailers & Pallets */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              تعداد تریلی <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              تعداد تریلی <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <input
               type="number"
@@ -618,7 +618,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
 
           {!isPartialExit && (
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-slate-300">تعداد پالت (۱۰۰٪ خروج کامل)</label>
+              <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">تعداد پالت (۱۰۰٪ خروج کامل)</label>
               <input
                 type="number"
                 min={0}
@@ -632,9 +632,9 @@ export const ExitForm: React.FC<ExitFormProps> = ({
         </div>
 
         {/* MDF Thickness (Exit Phase Only) */}
-        <div className="p-3 rounded-2xl bg-slate-950/60 border border-white/10 space-y-2">
+        <div className="p-3 rounded-2xl bg-[#F5F8F6] dark:bg-[#111916]/60 border border-[#E2E9E5] dark:border-white/10 space-y-2">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <label className="block text-xs font-medium text-slate-300">ضخامت MDF (میلی‌متر)</label>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">ضخامت MDF (میلی‌متر)</label>
             <div className="flex items-center gap-1 flex-wrap">
               {['16mm', '18mm', '8mm', '3mm'].map((th) => (
                 <button
@@ -643,8 +643,8 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                   onClick={() => setMdfThickness(th)}
                   className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold border transition-colors cursor-pointer ${
                     mdfThickness === th
-                      ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
-                      : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
+                      ? 'bg-cyan-500/25 border-cyan-400 text-teal-800 dark:text-cyan-200'
+                      : 'bg-[#F3F7F5] dark:bg-white/5 border-[#E2E9E5] dark:border-white/10 text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
                   }`}
                 >
                   {th}
@@ -667,35 +667,35 @@ export const ExitForm: React.FC<ExitFormProps> = ({
         <div className={`rounded-2xl border transition-all duration-200 p-3.5 space-y-3 ${
           isPartialExit
             ? 'border-amber-400/60 bg-gradient-to-b from-amber-500/15 via-orange-500/10 to-transparent shadow-lg shadow-amber-500/5'
-            : 'border-white/10 bg-white/5 hover:border-white/20'
+            : 'border-[#E2E9E5] dark:border-white/10 bg-[#F3F7F5] dark:bg-white/5 hover:border-white/20'
         }`}>
           {/* Header Toggle */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className={`w-8 h-8 rounded-xl flex items-center justify-center border transition-all ${
                 isPartialExit
-                  ? 'bg-amber-500/25 text-amber-300 border-amber-400/60 shadow-sm shadow-amber-500/20'
-                  : 'bg-white/5 text-slate-400 border-white/10'
+                  ? 'bg-amber-500/25 text-amber-700 dark:text-amber-300 border-amber-400/60 shadow-sm shadow-amber-500/20'
+                  : 'bg-[#F3F7F5] dark:bg-white/5 text-[#5D6E64] dark:text-slate-400 border-[#E2E9E5] dark:border-white/10'
               }`}>
                 <Percent className="w-4 h-4" />
               </div>
               <div>
                 <label
                   onClick={handleTogglePartialExit}
-                  className="text-xs font-bold text-white cursor-pointer flex items-center gap-1.5 flex-wrap select-none"
+                  className="text-xs font-bold text-[#17201B] dark:text-white cursor-pointer flex items-center gap-1.5 flex-wrap select-none"
                 >
                   <span>خروج به صورت درصدی (پارت‌بندی بار)</span>
                   {isPartialExit ? (
-                    <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-400/40 px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400/40 px-1.5 py-0.2 rounded font-bold">
                       فعال
                     </span>
                   ) : (
-                    <span className="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-400/35 px-1.5 py-0.2 rounded font-bold">
                       خروج کامل ۱۰۰٪
                     </span>
                   )}
                 </label>
-                <p className="text-[11px] text-slate-400 leading-tight mt-0.5">
+                <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 leading-tight mt-0.5">
                   {isPartialExit
                     ? 'محاسبه دقیق عدد صحیح با گرد کردن به پایین (مثلاً ۹۰٪ از ۱۰۱ پالت = ۹۰ پالت خروجی)'
                     : 'حالت پیش‌فرض خروج کامل ۱۰۰٪ است؛ در صورت خروج درصدی (مثلاً ۹۰٪) این گزینه را فعال کنید'}
@@ -724,8 +724,8 @@ export const ExitForm: React.FC<ExitFormProps> = ({
             <div className="pt-3 border-t border-amber-500/20 space-y-3 animate-in fade-in slide-in-from-top-1">
               {/* Quick Presets */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-400" />
+                <span className="text-[10px] text-[#5D6E64] dark:text-slate-400 flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                   الگوهای سریع:
                 </span>
                 {[
@@ -740,8 +740,8 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                     onClick={() => handleApplyPreset(item.pct)}
                     className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
                       parseFloat(exitPercent) === item.pct
-                        ? 'bg-amber-500/30 text-amber-200 border-amber-400 shadow-sm'
-                        : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'
+                        ? 'bg-amber-500/30 text-amber-800 dark:text-amber-200 border-amber-400 shadow-sm'
+                        : 'bg-[#F3F7F5] dark:bg-white/5 text-[#3B4B42] dark:text-slate-300 border-[#E2E9E5] dark:border-white/10 hover:bg-[#E4EEE8] dark:hover:bg-white/10'
                     }`}
                   >
                     {item.label}
@@ -753,7 +753,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
               <div className="grid grid-cols-3 gap-2 text-xs">
                 {/* 1. Total Pallets */}
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-medium text-slate-300">
+                  <label className="block text-[10px] font-medium text-[#3B4B42] dark:text-slate-300">
                     مجموع کل پالت‌ها
                   </label>
                   <input
@@ -761,14 +761,14 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                     min={1}
                     value={totalPallets}
                     onChange={(e) => handleTotalPalletsChange(e.target.value)}
-                    className="w-full glass-input rounded-xl px-2.5 py-2 text-xs text-center font-mono font-bold text-white outline-none"
+                    className="w-full glass-input rounded-xl px-2.5 py-2 text-xs text-center font-mono font-bold text-[#17201B] dark:text-white outline-none"
                     placeholder="100"
                   />
                 </div>
 
                 {/* 2. Exit Percent */}
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-medium text-slate-300">
+                  <label className="block text-[10px] font-medium text-[#3B4B42] dark:text-slate-300">
                     درصد خروج (این پارت)
                   </label>
                   <div className="relative">
@@ -778,7 +778,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                       max={100}
                       value={exitPercent}
                       onChange={(e) => handleExitPercentChange(e.target.value)}
-                      className="w-full glass-input rounded-xl px-2.5 py-2 text-xs text-center font-mono font-black text-amber-300 outline-none"
+                      className="w-full glass-input rounded-xl px-2.5 py-2 text-xs text-center font-mono font-black text-amber-700 dark:text-amber-300 outline-none"
                       placeholder="90"
                     />
                     <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-amber-400/80 pointer-events-none font-bold">
@@ -789,7 +789,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
 
                 {/* 3. Exit Pallets */}
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-medium text-slate-300">
+                  <label className="block text-[10px] font-medium text-[#3B4B42] dark:text-slate-300">
                     تعداد پالت خروجی
                   </label>
                   <input
@@ -797,21 +797,21 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                     min={0}
                     value={exitPallets}
                     onChange={(e) => handleExitPalletsChange(e.target.value)}
-                    className="w-full glass-input rounded-xl px-2.5 py-2 text-xs text-center font-mono font-black text-emerald-300 outline-none"
+                    className="w-full glass-input rounded-xl px-2.5 py-2 text-xs text-center font-mono font-black text-emerald-700 dark:text-emerald-300 outline-none"
                     placeholder="90"
                   />
                 </div>
               </div>
 
               {/* Visual Breakdown Cards & Bar */}
-              <div className="bg-slate-950/80 rounded-xl p-3 border border-white/10 space-y-2.5">
+              <div className="bg-[#F5F8F6] dark:bg-[#111916]/80 rounded-xl p-3 border border-[#E2E9E5] dark:border-white/10 space-y-2.5">
                 {/* Dual Color Progress Bar */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-emerald-400 font-bold">خارج‌شده: {fa(numExitPercent)}٪</span>
-                    <span className="text-amber-400 font-bold">باقی‌مانده: {fa(numRemPercent)}٪</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">خارج‌شده: {fa(numExitPercent)}٪</span>
+                    <span className="text-amber-600 dark:text-amber-400 font-bold">باقی‌مانده: {fa(numRemPercent)}٪</span>
                   </div>
-                  <div className="w-full h-3 rounded-full bg-slate-800 overflow-hidden flex shadow-inner">
+                  <div className="w-full h-3 rounded-full bg-[#EDF3EF] dark:bg-[#1E2A25] overflow-hidden flex shadow-inner">
                     <div
                       className="bg-gradient-to-r from-emerald-500 to-teal-400 h-full transition-all duration-300"
                       style={{ width: `${Math.min(100, Math.max(0, numExitPercent))}%` }}
@@ -828,9 +828,9 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                 {/* 2-Col Box */}
                 <div className="grid grid-cols-2 gap-2 text-xs pt-0.5">
                   <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2 text-center">
-                    <span className="text-[10px] text-emerald-400 block font-medium">پارت خروجی (این کوتاژ)</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block font-medium">پارت خروجی (این کوتاژ)</span>
                     <div className="flex items-baseline justify-center gap-1 my-0.5">
-                      <span className="text-base font-black text-emerald-300 font-mono">{fa(numExitPallets)}</span>
+                      <span className="text-base font-black text-emerald-700 dark:text-emerald-300 font-mono">{fa(numExitPallets)}</span>
                       <span className="text-[10px] text-emerald-400/90">پالت</span>
                     </div>
                     <span className="text-[10px] text-emerald-300/80 bg-emerald-500/20 px-1.5 py-0.2 rounded font-mono font-bold inline-block">
@@ -839,9 +839,9 @@ export const ExitForm: React.FC<ExitFormProps> = ({
                   </div>
 
                   <div className="bg-amber-500/10 border border-amber-500/25 rounded-lg p-2 text-center">
-                    <span className="text-[10px] text-amber-400 block font-medium">باقی‌مانده در انبار گمرک</span>
+                    <span className="text-[10px] text-amber-600 dark:text-amber-400 block font-medium">باقی‌مانده در انبار گمرک</span>
                     <div className="flex items-baseline justify-center gap-1 my-0.5">
-                      <span className="text-base font-black text-amber-300 font-mono">{fa(numRemPallets)}</span>
+                      <span className="text-base font-black text-amber-700 dark:text-amber-300 font-mono">{fa(numRemPallets)}</span>
                       <span className="text-[10px] text-amber-400/90">پالت</span>
                     </div>
                     <span className="text-[10px] text-amber-300/80 bg-amber-500/20 px-1.5 py-0.2 rounded font-mono font-bold inline-block">
@@ -852,7 +852,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
               </div>
 
               {errors.partialExit && (
-                <p className="text-[11px] text-rose-400 font-semibold">{errors.partialExit}</p>
+                <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold">{errors.partialExit}</p>
               )}
             </div>
           )}
@@ -872,7 +872,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
             <button
               type="button"
               onClick={onCancelEdit}
-              className="w-full py-2.5 px-4 rounded-xl ios-glass-btn text-slate-300 hover:text-white transition-all text-xs font-semibold cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl ios-glass-btn text-[#3B4B42] dark:text-slate-300 hover:text-[#17201B] dark:hover:text-white transition-all text-xs font-semibold cursor-pointer"
             >
               انصراف از ویرایش
             </button>

@@ -45,13 +45,13 @@ interface SupabaseSetupWizardProps {
 
 const StepStatusIcon: React.FC<{ status: SupabaseDiagnosticStep['status'] }> = ({ status }) => {
   if (status === 'ok') {
-    return <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />;
+    return <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />;
   }
   if (status === 'warn') {
-    return <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />;
+    return <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />;
   }
   if (status === 'error') {
-    return <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />;
+    return <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />;
   }
   return <Clock className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />;
 };
@@ -177,20 +177,20 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="ios-glass-card p-5 sm:p-7 border border-white/15 shadow-[0_24px_70px_rgba(0,0,0,0.85)] space-y-5"
+      className="ios-glass-card p-5 sm:p-7 border border-[#D7E2DC] dark:border-white/15 shadow-[0_24px_70px_rgba(0,0,0,0.85)] space-y-5"
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between gap-3 border-b border-[#E2E9E5] dark:border-white/10 pb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-teal-700 dark:text-cyan-300 shrink-0">
             <Database className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-lalezar text-xl sm:text-2xl text-slate-100 leading-tight">
+            <h2 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100 leading-tight">
               اتصال به پایگاه‌داده Supabase
             </h2>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              پشتیبانی کامل از کلید جدید <span className="text-cyan-300 font-semibold">Publishable Key</span> و کلید Anon
+            <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 mt-0.5">
+              پشتیبانی کامل از کلید جدید <span className="text-teal-700 dark:text-cyan-300 font-semibold">Publishable Key</span> و کلید Anon
             </p>
           </div>
         </div>
@@ -198,7 +198,7 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-300 flex items-center gap-1 cursor-pointer shrink-0"
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#F3F7F5] dark:bg-white/5 hover:bg-[#E4EEE8] dark:hover:bg-white/10 border border-[#D7E2DC] dark:border-white/15 text-xs font-bold text-[#3B4B42] dark:text-slate-300 flex items-center gap-1 cursor-pointer shrink-0"
           >
             <span>بازگشت</span>
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -207,8 +207,8 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
       </div>
 
       {connectionSource === 'default' && (
-        <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3.5 py-2.5 text-xs text-emerald-100 flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/30 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-100 flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span className="leading-relaxed">
             اتصال پیش‌فرض پروژه شما با کلید عمومی <b>Publishable Key</b> به‌صورت خودکار فعال است. در صورت نیاز می‌توانید پروژه دیگری وارد کنید.
           </span>
@@ -216,40 +216,40 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
       )}
 
       {initialNotice && !testResult && (
-        <div className="rounded-xl bg-cyan-500/12 border border-cyan-400/35 px-3.5 py-2.5 text-xs text-cyan-100 leading-relaxed">
+        <div className="rounded-xl bg-cyan-500/12 border border-cyan-400/35 px-3.5 py-2.5 text-xs text-teal-900 dark:text-cyan-100 leading-relaxed">
           {initialNotice}
         </div>
       )}
 
       {/* Collapsible Where-to-find Guide for New Supabase Dashboard */}
-      <div className="rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden">
+      <div className="rounded-2xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 overflow-hidden">
         <button
           type="button"
           onClick={() => setShowWhereToFind((prev) => !prev)}
-          className="w-full min-h-[42px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-cyan-200 hover:bg-white/[0.03] cursor-pointer"
+          className="w-full min-h-[42px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold text-teal-800 dark:text-cyan-200 hover:bg-white/[0.03] cursor-pointer"
         >
           <span className="flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-cyan-400 shrink-0" />
+            <HelpCircle className="w-4 h-4 text-teal-600 dark:text-cyan-400 shrink-0" />
             <span>راهنمای یافتن Project URL و Publishable Key در Supabase</span>
           </span>
           {showWhereToFind ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
         </button>
 
         {showWhereToFind && (
-          <div className="px-3.5 pb-3.5 pt-1 text-[11px] text-slate-300 space-y-2 border-t border-white/8 leading-relaxed">
+          <div className="px-3.5 pb-3.5 pt-1 text-[11px] text-[#3B4B42] dark:text-slate-300 space-y-2 border-t border-[#E5ECE8] dark:border-white/8 leading-relaxed">
             <ol className="list-decimal pr-4 space-y-1.5">
               <li>
-                در داشبورد Supabase وارد پروژه خود شوید و از منوی سمت چپ <b className="text-slate-100">Project Settings</b> را باز کنید.
+                در داشبورد Supabase وارد پروژه خود شوید و از منوی سمت چپ <b className="text-[#17201B] dark:text-slate-100">Project Settings</b> را باز کنید.
               </li>
               <li>
-                برای آدرس پروژه: از بخش <span className="text-cyan-300 font-mono" dir="ltr">Data API</span> مقدار <b className="text-slate-100">Project URL</b> را کپی کنید.
+                برای آدرس پروژه: از بخش <span className="text-teal-700 dark:text-cyan-300 font-mono" dir="ltr">Data API</span> مقدار <b className="text-[#17201B] dark:text-slate-100">Project URL</b> را کپی کنید.
               </li>
               <li>
-                برای کلید عمومی: از بخش <span className="text-cyan-300 font-mono" dir="ltr">API Keys</span> مقدار <b className="text-emerald-300">Publishable key</b> (با شروع <span className="font-mono" dir="ltr">sb_publishable_...</span>) یا از تب Legacy کلید <span className="font-mono" dir="ltr">anon public</span> را کپی کنید.
+                برای کلید عمومی: از بخش <span className="text-teal-700 dark:text-cyan-300 font-mono" dir="ltr">API Keys</span> مقدار <b className="text-emerald-700 dark:text-emerald-300">Publishable key</b> (با شروع <span className="font-mono" dir="ltr">sb_publishable_...</span>) یا از تب Legacy کلید <span className="font-mono" dir="ltr">anon public</span> را کپی کنید.
               </li>
             </ol>
             <p className="text-[10.5px] text-amber-200/90 flex items-center gap-1.5 pt-0.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
               <span>هرگز کلید محرمانه (Secret Key) را وارد نکنید؛ تنها کلید عمومی Publishable/Anon مجاز است.</span>
             </p>
           </div>
@@ -259,11 +259,11 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
       {/* Step 1: Input Form */}
       <form onSubmit={handleSaveAndTest} className="space-y-3.5">
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-200">
+          <label className="block text-xs font-semibold text-[#222E28] dark:text-slate-200">
             ۱. آدرس پروژه Supabase (Project URL)
           </label>
           <div className="relative">
-            <Globe className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Globe className="w-4 h-4 text-[#5D6E64] dark:text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               inputMode="url"
@@ -284,19 +284,19 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <label className="block text-xs font-semibold text-slate-200">
+            <label className="block text-xs font-semibold text-[#222E28] dark:text-slate-200">
               ۲. کلید عمومی (Publishable Key یا Anon Key)
             </label>
             {keyInput.trim().length > 0 && (
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
                   detectedKeyKind === 'publishable'
-                    ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                    ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-700 dark:text-emerald-300'
                     : detectedKeyKind === 'anon_jwt'
-                      ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200'
+                      ? 'bg-cyan-500/15 border-cyan-400/40 text-teal-800 dark:text-cyan-200'
                       : detectedKeyKind === 'secret'
-                        ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
-                        : 'bg-white/5 border-white/15 text-slate-300'
+                        ? 'bg-rose-500/20 border-rose-400/50 text-rose-800 dark:text-rose-200'
+                        : 'bg-[#F3F7F5] dark:bg-white/5 border-[#D7E2DC] dark:border-white/15 text-[#3B4B42] dark:text-slate-300'
                 }`}
               >
                 {detectedKeyKind === 'publishable'
@@ -310,7 +310,7 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
             )}
           </div>
           <div className="relative">
-            <KeyRound className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <KeyRound className="w-4 h-4 text-[#5D6E64] dark:text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type={showKey ? 'text' : 'password'}
               autoCapitalize="none"
@@ -328,7 +328,7 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
             <button
               type="button"
               onClick={() => setShowKey((prev) => !prev)}
-              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-200 cursor-pointer"
+              className="absolute left-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200 cursor-pointer"
               aria-label={showKey ? 'مخفی کردن کلید' : 'نمایش کلید'}
             >
               {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -337,8 +337,8 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
         </div>
 
         {formError && (
-          <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200 flex items-start gap-2">
-            <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
+            <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
             <span className="leading-relaxed">{formError}</span>
           </div>
         )}
@@ -367,7 +367,7 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
               type="button"
               onClick={handleResetToDefault}
               disabled={testing}
-              className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#F3F7F5] dark:bg-white/5 hover:bg-[#E4EEE8] dark:hover:bg-white/10 border border-[#D7E2DC] dark:border-white/15 text-[#222E28] dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               title="حذف تنظیم دستی و بازگشت به اتصال پیش‌فرض پروژه"
             >
               <RotateCcw className="w-4 h-4" />
@@ -379,14 +379,14 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
 
       {/* Step 2: Live 3-Stage Diagnostic Checklist */}
       {testResult && (
-        <div className="space-y-3 pt-2 border-t border-white/10">
+        <div className="space-y-3 pt-2 border-t border-[#E2E9E5] dark:border-white/10">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-slate-200">نتیجه تست زنده ۳ مرحله‌ای:</p>
+            <p className="text-xs font-bold text-[#222E28] dark:text-slate-200">نتیجه تست زنده ۳ مرحله‌ای:</p>
             <button
               type="button"
               onClick={handleRecheckOnly}
               disabled={testing}
-              className="text-[11px] text-cyan-300 hover:text-cyan-200 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+              className="text-[11px] text-teal-700 dark:text-cyan-300 hover:text-cyan-200 flex items-center gap-1 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${testing ? 'animate-spin' : ''}`} />
               <span>تست مجدد</span>
@@ -400,12 +400,12 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
                   key={idx}
                   className={`rounded-xl p-3 border text-xs space-y-1 ${
                     step.status === 'ok'
-                      ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-100'
+                      ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-900 dark:text-emerald-100'
                       : step.status === 'warn'
-                        ? 'bg-amber-500/10 border-amber-400/35 text-amber-100'
+                        ? 'bg-amber-500/10 border-amber-400/35 text-amber-900 dark:text-amber-100'
                         : step.status === 'error'
-                          ? 'bg-rose-500/12 border-rose-500/40 text-rose-100'
-                          : 'bg-white/[0.02] border-white/8 text-slate-400'
+                          ? 'bg-rose-500/12 border-rose-500/40 text-rose-900 dark:text-rose-100'
+                          : 'bg-white/[0.02] border-[#E5ECE8] dark:border-white/8 text-[#5D6E64] dark:text-slate-400'
                   }`}
                 >
                   <div className="flex items-start gap-2">
@@ -426,14 +426,14 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowTechDetails((prev) => !prev)}
-                className="text-[11px] text-slate-400 hover:text-slate-200 underline underline-offset-4 cursor-pointer"
+                className="text-[11px] text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200 underline underline-offset-4 cursor-pointer"
               >
                 {showTechDetails ? 'مخفی کردن جزئیات فنی خطا' : 'مشاهده جزئیات فنی خطا (برای عیب‌یابی)'}
               </button>
               {showTechDetails && (
                 <pre
                   dir="ltr"
-                  className="mt-2 p-2.5 rounded-xl bg-black/50 border border-white/10 text-[10.5px] text-rose-200 font-mono whitespace-pre-wrap break-all text-left"
+                  className="mt-2 p-2.5 rounded-xl bg-black/50 border border-[#E2E9E5] dark:border-white/10 text-[10.5px] text-rose-800 dark:text-rose-200 font-mono whitespace-pre-wrap break-all text-left"
                 >
                   {[
                     testResult.steps.connection.technicalDetail
@@ -454,23 +454,23 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
           {testResult.connectionOk && testResult.emailAutoconfirm === false && (
             <div className="rounded-2xl bg-amber-500/10 border border-amber-400/35 p-3.5 space-y-2 text-[11px]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold text-amber-200">
+                <p className="font-bold text-amber-800 dark:text-amber-200">
                   راهنمای خاموش کردن Confirm email برای ورود فوری پس از ثبت شرکت:
                 </p>
                 <button
                   type="button"
                   onClick={handleRecheckOnly}
                   disabled={testing}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="min-h-[30px] px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-900 dark:text-amber-100 font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3 h-3 ${testing ? 'animate-spin' : ''}`} />
                   <span>بررسی مجدد</span>
                 </button>
               </div>
-              <ol className="list-decimal pr-4 space-y-1 text-slate-200 leading-relaxed">
-                <li>در داشبورد Supabase از منوی سمت چپ وارد بخش <b className="text-amber-100">Authentication</b> شوید.</li>
-                <li>گزینه <b className="text-amber-100">Sign In / Providers</b> (یا <b>Providers</b>) را باز کرده و روی <b className="text-amber-100">Email</b> کلیک کنید.</li>
-                <li>تیک گزینه <b className="text-amber-100">Confirm email</b> را خاموش (OFF) کنید و دکمه <b className="text-amber-100">Save</b> را بزنید.</li>
+              <ol className="list-decimal pr-4 space-y-1 text-[#222E28] dark:text-slate-200 leading-relaxed">
+                <li>در داشبورد Supabase از منوی سمت چپ وارد بخش <b className="text-amber-900 dark:text-amber-100">Authentication</b> شوید.</li>
+                <li>گزینه <b className="text-amber-900 dark:text-amber-100">Sign In / Providers</b> (یا <b>Providers</b>) را باز کرده و روی <b className="text-amber-900 dark:text-amber-100">Email</b> کلیک کنید.</li>
+                <li>تیک گزینه <b className="text-amber-900 dark:text-amber-100">Confirm email</b> را خاموش (OFF) کنید و دکمه <b className="text-amber-900 dark:text-amber-100">Save</b> را بزنید.</li>
                 <li>به همین صفحه برگردید و دکمه <b>«بررسی مجدد»</b> را بزنید تا مرحله دوم نیز سبز شود.</li>
               </ol>
             </div>
@@ -480,19 +480,19 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
           {testResult.connectionOk && !testResult.schemaReady && (
             <div className="rounded-2xl bg-cyan-500/10 border border-cyan-400/35 p-3.5 space-y-2.5 text-[11px]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold text-cyan-200">
+                <p className="font-bold text-teal-800 dark:text-cyan-200">
                   گام پایانی: اجرای یک‌باره اسکریپت SQL چندشرکتی (v5.1)
                 </p>
                 <button
                   type="button"
                   onClick={handleCopySql}
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-100 font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[34px] px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-teal-900 dark:text-cyan-100 font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedSql ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedSql ? 'اسکریپت SQL کپی شد!' : 'کپی کامل اسکریپت SQL'}</span>
                 </button>
               </div>
-              <ol className="list-decimal pr-4 space-y-1 text-slate-200 leading-relaxed">
+              <ol className="list-decimal pr-4 space-y-1 text-[#222E28] dark:text-slate-200 leading-relaxed">
                 <li>دکمه <b>«کپی کامل اسکریپت SQL»</b> را بزنید.</li>
                 <li>در داشبورد Supabase بخش <b>SQL Editor → New query</b> را باز کنید، کد را بچسبانید و <b>Run</b> را بزنید.</li>
                 <li>به این صفحه برگردید و دکمه <b>«تست مجدد»</b> را بزنید تا هر ۳ مرحله سبز شوند.</li>
@@ -508,7 +508,7 @@ export const SupabaseSetupWizard: React.FC<SupabaseSetupWizardProps> = ({
               className={`w-full min-h-[48px] px-5 py-3 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-all ${
                 allGreen
                   ? 'ios-glass-btn-primary'
-                  : 'bg-white/10 hover:bg-white/15 border border-white/20 text-slate-100'
+                  : 'bg-[#E9F1EC] dark:bg-white/10 hover:bg-white/15 border border-[#CFDCD5] dark:border-white/20 text-[#17201B] dark:text-slate-100'
               }`}
             >
               <span>

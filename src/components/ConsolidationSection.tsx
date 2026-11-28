@@ -149,7 +149,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h2 className="font-lalezar text-2xl font-normal text-slate-100 tracking-wide">
+        <h2 className="font-lalezar text-2xl font-normal text-[#17201B] dark:text-slate-100 tracking-wide">
           تجمیع
         </h2>
       </div>
@@ -157,12 +157,12 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Side: Eligible Documents Picker */}
         <div className="lg:col-span-5 glass-panel p-5 shadow-xl rounded-2xl">
-          <div className="flex items-center gap-3 pb-4 mb-4 border-b border-white/10">
-            <div className="w-9 h-9 rounded-xl bg-cyan-400/15 text-cyan-400 flex items-center justify-center backdrop-blur-md">
+          <div className="flex items-center gap-3 pb-4 mb-4 border-b border-[#E2E9E5] dark:border-white/10">
+            <div className="w-9 h-9 rounded-xl bg-cyan-400/15 text-teal-600 dark:text-cyan-400 flex items-center justify-center backdrop-blur-md">
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-lalezar text-lg text-slate-100">
+              <h3 className="font-lalezar text-lg text-[#17201B] dark:text-slate-100">
                 اسناد آماده تجمیع ({fa(eligibleDocs.length)})
               </h3>
             </div>
@@ -171,7 +171,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
           {/* List of Eligible Docs */}
           <div className="space-y-4 max-h-[480px] overflow-y-auto pl-1">
             {Object.keys(groupedEligible).length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-xs leading-relaxed">
+              <div className="text-center py-12 text-[#5D6E64] dark:text-slate-400 text-xs leading-relaxed">
                 هنوز سند کاملی برای تجمیع آماده نشده است.
                 <br />
                 سند زمانی «کامل» می‌شود که تخلیه، قبض انبار و هر سه مدرک آن ثبت شده باشد.
@@ -194,11 +194,11 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs mb-2">
-                      <span className="font-lalezar text-cyan-300 shrink-0">
+                      <span className="font-lalezar text-teal-700 dark:text-cyan-300 shrink-0">
                         پرونده {fa(sample.file)}
                       </span>
-                      <span className="text-emerald-400 font-bold truncate">{groupGoodsLabel}</span>
-                      <span className="text-slate-400 shrink-0">{fa(groupDocs.length)} سند</span>
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold truncate">{groupGoodsLabel}</span>
+                      <span className="text-[#5D6E64] dark:text-slate-400 shrink-0">{fa(groupDocs.length)} سند</span>
                     </div>
 
                     <div className="space-y-1.5">
@@ -210,8 +210,8 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                             key={d.id}
                             className={`flex items-center gap-3 p-2.5 rounded-lg border text-xs cursor-pointer transition-all ${
                               isChecked
-                                ? 'border-cyan-400 bg-cyan-400/10 text-slate-100 shadow-sm'
-                                : 'border-white/5 bg-black/20 text-slate-300 hover:border-white/20'
+                                ? 'border-cyan-400 bg-cyan-400/10 text-[#17201B] dark:text-slate-100 shadow-sm'
+                                : 'border-[#E9EFEA] dark:border-white/5 bg-black/20 text-[#3B4B42] dark:text-slate-300 hover:border-white/20'
                             }`}
                           >
                             <input
@@ -221,13 +221,13 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                               onChange={() => toggleSelect(d.id)}
                               className="w-4 h-4 accent-cyan-400 rounded cursor-pointer disabled:cursor-not-allowed"
                             />
-                            <span className="font-lalezar text-sm text-slate-100">
+                            <span className="font-lalezar text-sm text-[#17201B] dark:text-slate-100">
                               {fa(d.cottage)}
                             </span>
-                            <span className="ltr font-mono text-[11px] text-cyan-300">
+                            <span className="ltr font-mono text-[11px] text-teal-700 dark:text-cyan-300">
                               {d.bl}
                             </span>
-                            <span className="text-[11px] text-slate-400 mr-auto">
+                            <span className="text-[11px] text-[#5D6E64] dark:text-slate-400 mr-auto">
                               قبض: {d.receipt.number || '—'} ({fa(d.pallets)} پالت)
                             </span>
                           </label>
@@ -241,19 +241,19 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
           </div>
 
           {/* Merge Control Bar */}
-          <div className="mt-5 pt-4 border-t border-white/10 space-y-3">
+          <div className="mt-5 pt-4 border-t border-[#E2E9E5] dark:border-white/10 space-y-3">
             {!canCreateBatch ? (
-              <div className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 font-semibold text-center">
+              <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 font-semibold text-center">
                 ثبت تجمیع جدید توسط مدیر سامانه (نظری) برای حساب شما محدود شده است.
               </div>
             ) : (
               <>
                 {anchorDoc && (
-                  <div className="text-xs text-slate-300 bg-cyan-400/5 border border-dashed border-cyan-400/30 rounded-xl p-3 backdrop-blur-md">
+                  <div className="text-xs text-[#3B4B42] dark:text-slate-300 bg-cyan-400/5 border border-dashed border-cyan-400/30 rounded-xl p-3 backdrop-blur-md">
                     <div>
-                      پرونده <b className="text-slate-100">{fa(anchorDoc.file)}</b>
+                      پرونده <b className="text-[#17201B] dark:text-slate-100">{fa(anchorDoc.file)}</b>
                       <br />
-                      <span className="text-emerald-400 font-bold">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                         {fa(activeSelected.length)} سند انتخاب‌شده ({fa(totalSelectedPallets)} پالت)
                       </span>
                     </div>
@@ -271,7 +271,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                 </div>
 
                 {errorMsg && (
-                  <p className="text-xs text-rose-400 flex items-center gap-1">
+                  <p className="text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1">
                     <AlertCircle className="w-3.5 h-3.5" />
                     {errorMsg}
                   </p>
@@ -291,12 +291,12 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
 
         {/* Right Side: Existing Batches List */}
         <div className="lg:col-span-7 space-y-4">
-          <h3 className="font-lalezar text-lg text-slate-100">
+          <h3 className="font-lalezar text-lg text-[#17201B] dark:text-slate-100">
             لیست تجمیع‌های ثبت‌شده ({fa(batches.length)})
           </h3>
 
           {batches.length === 0 ? (
-            <div className="glass-panel p-8 rounded-2xl text-center text-slate-400 text-xs">
+            <div className="glass-panel p-8 rounded-2xl text-center text-[#5D6E64] dark:text-slate-400 text-xs">
               هیچ تجمیعی ثبت نشده است. از پانل سمت راست اسناد هم‌پرونده را انتخاب و تجمیع کنید.
             </div>
           ) : (
@@ -317,23 +317,23 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                     {/* Header */}
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-lalezar text-xl text-cyan-300">
+                        <span className="font-lalezar text-xl text-teal-700 dark:text-cyan-300">
                           تجمیع {fa(b.id)}
                         </span>
-                        <span className="bg-amber-500/15 border border-amber-400/40 px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold text-amber-200">
+                        <span className="bg-amber-500/15 border border-amber-400/40 px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold text-amber-800 dark:text-amber-200">
                           پرونده {fa(b.file)}
                         </span>
-                        <span className="bg-white/5 border border-white/10 px-2.5 py-0.5 rounded-lg text-xs ltr font-mono text-cyan-400">
+                        <span className="bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 px-2.5 py-0.5 rounded-lg text-xs ltr font-mono text-teal-600 dark:text-cyan-400">
                           {b.id}
                         </span>
-                        <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs px-2.5 py-0.5 rounded-full font-bold backdrop-blur-md">
+                        <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs px-2.5 py-0.5 rounded-full font-bold backdrop-blur-md">
                           {b.goods}
                         </span>
                         <span
                           className={`text-xs px-3 py-0.5 rounded-full border backdrop-blur-md ${
                             b.finalized
-                              ? 'bg-amber-500/10 border-amber-500/40 text-amber-300 font-bold'
-                              : 'border-white/10 text-slate-300'
+                              ? 'bg-amber-500/10 border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold'
+                              : 'border-[#E2E9E5] dark:border-white/10 text-[#3B4B42] dark:text-slate-300'
                           }`}
                         >
                           {b.finalized ? 'نهایی شده' : 'در انتظار نهایی'}
@@ -343,7 +343,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => handlePrintBatchClick(b, memberDocs)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 hover:bg-cyan-400/20 text-xs transition-colors font-bold backdrop-blur-md cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-400/40 bg-cyan-400/10 text-teal-700 dark:text-cyan-300 hover:bg-cyan-400/20 text-xs transition-colors font-bold backdrop-blur-md cursor-pointer"
                         title="پرینت قبض‌های انبار تجمیع‌شده"
                       >
                         <Printer className="w-3.5 h-3.5" />
@@ -355,7 +355,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs text-right border-collapse">
                         <thead>
-                          <tr className="border-b border-white/10 text-slate-400">
+                          <tr className="border-b border-[#E2E9E5] dark:border-white/10 text-[#5D6E64] dark:text-slate-400">
                             <th className="py-2 px-2 font-medium">کوتاژ</th>
                             <th className="py-2 px-2 font-medium">بارنامه</th>
                             <th className="py-2 px-2 font-medium">قبض انبار</th>
@@ -365,20 +365,20 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                         </thead>
                         <tbody>
                           {memberDocs.map((d) => (
-                            <tr key={d.id} className="border-b border-white/5 hover:bg-white/5">
-                              <td className="py-2 px-2 font-lalezar text-sm text-slate-100">
+                            <tr key={d.id} className="border-b border-[#E9EFEA] dark:border-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/5">
+                              <td className="py-2 px-2 font-lalezar text-sm text-[#17201B] dark:text-slate-100">
                                 {fa(d.cottage)}
                               </td>
-                              <td className="py-2 px-2 ltr font-mono text-cyan-300">
+                              <td className="py-2 px-2 ltr font-mono text-teal-700 dark:text-cyan-300">
                                 {d.bl}
                               </td>
-                              <td className="py-2 px-2 text-slate-300">
+                              <td className="py-2 px-2 text-[#3B4B42] dark:text-slate-300">
                                 {d.receipt.number || '—'}
                               </td>
-                              <td className="py-2 px-2 text-amber-300">
+                              <td className="py-2 px-2 text-amber-700 dark:text-amber-300">
                                 {d.brand || '—'}
                               </td>
-                              <td className="py-2 px-2 text-slate-300">
+                              <td className="py-2 px-2 text-[#3B4B42] dark:text-slate-300">
                                 {fa(d.pallets)}
                               </td>
                             </tr>
@@ -388,7 +388,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                     </div>
 
                     {/* Footer Summary & Actions */}
-                    <div className="flex items-center justify-between gap-3 pt-2 text-xs text-cyan-300 flex-wrap">
+                    <div className="flex items-center justify-between gap-3 pt-2 text-xs text-teal-700 dark:text-cyan-300 flex-wrap">
                       <span>
                         {fa(memberDocs.length)} قبض انبار · {fa(totalPallets)} پالت مجموع
                       </span>
@@ -407,7 +407,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                           <button
                             type="button"
                             onClick={() => onDeleteBatch(b.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 text-xs font-bold transition-colors backdrop-blur-md cursor-pointer"
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 text-xs font-bold transition-colors backdrop-blur-md cursor-pointer"
                             title="حذف این تجمیع"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -435,29 +435,29 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-300">
+                <div className="p-2 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-teal-700 dark:text-cyan-300">
                   <Printer className="w-5 h-5" />
                 </div>
-                <h3 className="font-lalezar text-xl text-slate-100 font-normal">
+                <h3 className="font-lalezar text-xl text-[#17201B] dark:text-slate-100 font-normal">
                   ورود شماره کوتاژ خروج جهت چاپ
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPrintModalBatch(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-white hover:bg-[#E4EEE8] dark:hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
-              برای این تجمیع (پرونده <b className="text-amber-300 font-mono">{fa(printModalBatch.batch.file)}</b>) هنوز سند خروجی ثبت نشده است. شماره کوتاژ خروج اختصاص‌یافته را وارد کنید تا در سربرگ «قبض‌های انبار تجمیع‌شده» چاپ شود.
+            <p className="text-xs text-[#3B4B42] dark:text-slate-300 leading-relaxed">
+              برای این تجمیع (پرونده <b className="text-amber-700 dark:text-amber-300 font-mono">{fa(printModalBatch.batch.file)}</b>) هنوز سند خروجی ثبت نشده است. شماره کوتاژ خروج اختصاص‌یافته را وارد کنید تا در سربرگ «قبض‌های انبار تجمیع‌شده» چاپ شود.
             </p>
 
             <form onSubmit={handleConfirmManualPrint} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-200">
+                <label className="block text-xs font-bold text-[#222E28] dark:text-slate-200">
                   شماره کوتاژ خروج
                 </label>
                 <input
@@ -475,7 +475,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                   }`}
                 />
                 {manualCottageError && (
-                  <p className="text-xs text-rose-400 flex items-center gap-1">
+                  <p className="text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{manualCottageError}</span>
                   </p>
@@ -493,7 +493,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setPrintModalBatch(null)}
-                  className="px-4 py-2.5 rounded-xl ios-glass-btn text-slate-300 hover:text-white text-xs sm:text-sm font-semibold cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl ios-glass-btn text-[#3B4B42] dark:text-slate-300 hover:text-[#17201B] dark:hover:text-white text-xs sm:text-sm font-semibold cursor-pointer"
                 >
                   انصراف
                 </button>

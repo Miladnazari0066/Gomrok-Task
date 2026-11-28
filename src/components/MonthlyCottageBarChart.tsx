@@ -145,42 +145,42 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
     if (active && payload && payload.length) {
       const data: MonthData = payload[0].payload;
       return (
-        <div className="bg-[#0b1324]/95 border border-cyan-500/40 p-3.5 rounded-2xl shadow-2xl backdrop-blur-xl text-slate-100 text-xs min-w-[210px] space-y-2.5">
-          <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <span className="font-lalezar text-cyan-300 text-base flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="bg-white/95 dark:bg-[#17201C]/95 border border-cyan-500/40 p-3.5 rounded-2xl shadow-2xl backdrop-blur-xl text-[#17201B] dark:text-slate-100 text-xs min-w-[210px] space-y-2.5">
+          <div className="flex items-center justify-between border-b border-[#E2E9E5] dark:border-white/10 pb-2">
+            <span className="font-lalezar text-teal-700 dark:text-cyan-300 text-base flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-teal-600 dark:text-cyan-400" />
               ماه {data.monthName} ({fa(selectedYear)})
             </span>
-            <span className="text-[10px] bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full font-mono font-bold border border-cyan-500/30">
+            <span className="text-[10px] bg-cyan-500/20 text-teal-700 dark:text-cyan-300 px-2 py-0.5 rounded-full font-mono font-bold border border-cyan-500/30">
               ماه {fa(data.monthIndex)}
             </span>
           </div>
 
           <div className="space-y-1.5 text-[11px]">
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">تعداد کوتاژ وارد شده:</span>
-              <b className="font-lalezar text-amber-300 text-base">{fa(data.count)}</b>
+              <span className="text-[#5D6E64] dark:text-slate-400">تعداد کوتاژ وارد شده:</span>
+              <b className="font-lalezar text-amber-700 dark:text-amber-300 text-base">{fa(data.count)}</b>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">تعداد کل تریلی‌ها:</span>
-              <b className="text-slate-200 font-bold">{fa(data.trailers)} تریلی</b>
+              <span className="text-[#5D6E64] dark:text-slate-400">تعداد کل تریلی‌ها:</span>
+              <b className="text-[#222E28] dark:text-slate-200 font-bold">{fa(data.trailers)} تریلی</b>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-400">مجموع پالت‌ها:</span>
-              <b className="text-slate-200 font-bold">{fa(data.pallets)} پالت</b>
+              <span className="text-[#5D6E64] dark:text-slate-400">مجموع پالت‌ها:</span>
+              <b className="text-[#222E28] dark:text-slate-200 font-bold">{fa(data.pallets)} پالت</b>
             </div>
           </div>
 
           {totalCottagesInYear > 0 && (
-            <div className="pt-1.5 border-t border-white/5 flex items-center justify-between text-[10px] text-slate-400">
+            <div className="pt-1.5 border-t border-[#E9EFEA] dark:border-white/5 flex items-center justify-between text-[10px] text-[#5D6E64] dark:text-slate-400">
               <span>سهم از کل سال:</span>
-              <span className="text-emerald-400 font-bold">
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                 {fa(Math.round((data.count / totalCottagesInYear) * 100))}%
               </span>
             </div>
           )}
 
-          <div className="text-[10px] text-cyan-400/80 text-center pt-1 border-t border-white/5">
+          <div className="text-[10px] text-cyan-400/80 text-center pt-1 border-t border-[#E9EFEA] dark:border-white/5">
             جهت مشاهده لیست کوتاژها کلیک کنید
           </div>
         </div>
@@ -190,25 +190,25 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
   };
 
   return (
-    <div className="glass-panel p-4 sm:p-5 shadow-xl rounded-2xl border border-white/10 relative overflow-hidden space-y-4">
+    <div className="glass-panel p-4 sm:p-5 shadow-xl rounded-2xl border border-[#E2E9E5] dark:border-white/10 relative overflow-hidden space-y-4">
       {/* Background ambient decorative glow */}
       <div className="absolute top-0 -left-20 w-72 h-72 rounded-full bg-cyan-500/10 blur-[90px] pointer-events-none" />
       <div className="absolute bottom-0 -right-20 w-72 h-72 rounded-full bg-blue-500/10 blur-[90px] pointer-events-none" />
 
       {/* Header and Controls */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-white/10 pb-3.5 relative z-10">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-[#E2E9E5] dark:border-white/10 pb-3.5 relative z-10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 text-cyan-300 flex items-center justify-center shadow-lg shadow-cyan-500/10 shrink-0">
-            <BarChart3 className="w-5 h-5 text-cyan-400" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border border-cyan-500/40 text-teal-700 dark:text-cyan-300 flex items-center justify-center shadow-lg shadow-cyan-500/10 shrink-0">
+            <BarChart3 className="w-5 h-5 text-teal-600 dark:text-cyan-400" />
           </div>
           <div>
-            <h3 className="font-lalezar text-lg sm:text-xl text-slate-100 flex items-center gap-2">
+            <h3 className="font-lalezar text-lg sm:text-xl text-[#17201B] dark:text-slate-100 flex items-center gap-2">
               <span>نمودار تحلیلی ورودی کوتاژها</span>
-              <span className="text-xs font-sans text-cyan-300 font-normal bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full">
+              <span className="text-xs font-sans text-teal-700 dark:text-cyan-300 font-normal bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full">
                 ماه‌های سال شمسی
               </span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-0.5">
               توزیع زمانی و آماری تعداد کوتاژهای ثبت‌شده بر اساس تاریخ تخلیه در ۱۲ ماه سال {fa(selectedYear)}
             </p>
           </div>
@@ -218,14 +218,14 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
         <div className="flex items-center gap-2 flex-wrap self-end md:self-auto">
           {/* File Scope Toggle (if specific file is active) */}
           {selectedFileNo && selectedFileNo !== 'ALL' && (
-            <div className="flex items-center bg-white/5 border border-white/10 rounded-xl p-0.5 text-xs">
+            <div className="flex items-center bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 rounded-xl p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setScope('file')}
                 className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                   scope === 'file'
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 font-bold'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-cyan-500/20 text-teal-800 dark:text-cyan-200 border border-cyan-500/40 font-bold'
+                    : 'text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
                 }`}
               >
                 پرونده {fa(selectedFileNo)}
@@ -235,8 +235,8 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
                 onClick={() => setScope('all')}
                 className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                   scope === 'all'
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-500/40 font-bold'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-cyan-500/20 text-teal-800 dark:text-cyan-200 border border-cyan-500/40 font-bold'
+                    : 'text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
                 }`}
               >
                 کل انبار
@@ -245,19 +245,19 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
           )}
 
           {/* Year Selector */}
-          <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-xl px-2.5 py-1 text-xs">
-            <Calendar className="w-3.5 h-3.5 text-amber-400" />
-            <span className="text-slate-400 text-[11px]">سال:</span>
+          <div className="flex items-center gap-1.5 bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 rounded-xl px-2.5 py-1 text-xs">
+            <Calendar className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <span className="text-[#5D6E64] dark:text-slate-400 text-[11px]">سال:</span>
             <select
               value={selectedYear}
               onChange={(e) => {
                 setSelectedYear(Number(e.target.value));
                 setActiveMonthIndex(null);
               }}
-              className="bg-transparent text-amber-300 font-bold font-mono outline-none cursor-pointer"
+              className="bg-transparent text-amber-700 dark:text-amber-300 font-bold font-mono outline-none cursor-pointer"
             >
               {availableYears.map((yr) => (
-                <option key={yr} value={yr} className="bg-slate-900 text-slate-100">
+                <option key={yr} value={yr} className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-slate-100">
                   {fa(yr)}
                 </option>
               ))}
@@ -268,40 +268,40 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
 
       {/* KPI Highlights Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 relative z-10 text-xs">
-        <div className="bg-white/5 border border-white/10 rounded-xl p-2.5">
-          <div className="text-slate-400 text-[11px] flex items-center justify-between">
+        <div className="bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 rounded-xl p-2.5">
+          <div className="text-[#5D6E64] dark:text-slate-400 text-[11px] flex items-center justify-between">
             <span>کل کوتاژهای سال</span>
-            <Package className="w-3.5 h-3.5 text-cyan-400" />
+            <Package className="w-3.5 h-3.5 text-teal-600 dark:text-cyan-400" />
           </div>
-          <div className="font-lalezar text-xl text-slate-100 mt-1">{fa(totalCottagesInYear)} کوتاژ</div>
+          <div className="font-lalezar text-xl text-[#17201B] dark:text-slate-100 mt-1">{fa(totalCottagesInYear)} کوتاژ</div>
         </div>
 
-        <div className="bg-white/5 border border-white/10 rounded-xl p-2.5">
-          <div className="text-slate-400 text-[11px] flex items-center justify-between">
+        <div className="bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 rounded-xl p-2.5">
+          <div className="text-[#5D6E64] dark:text-slate-400 text-[11px] flex items-center justify-between">
             <span>ماه اوج ورودی</span>
-            <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
+            <TrendingUp className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
           </div>
-          <div className="font-lalezar text-base text-amber-300 mt-1 truncate">
+          <div className="font-lalezar text-base text-amber-700 dark:text-amber-300 mt-1 truncate">
             {peakMonth && peakMonth.count > 0
               ? `${peakMonth.monthName} (${fa(peakMonth.count)})`
               : '—'}
           </div>
         </div>
 
-        <div className="bg-white/5 border border-white/10 rounded-xl p-2.5">
-          <div className="text-slate-400 text-[11px] flex items-center justify-between">
+        <div className="bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 rounded-xl p-2.5">
+          <div className="text-[#5D6E64] dark:text-slate-400 text-[11px] flex items-center justify-between">
             <span>میانگین ماهانه</span>
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="font-lalezar text-xl text-emerald-300 mt-1">{fa(monthlyAverage)} کوتاژ</div>
+          <div className="font-lalezar text-xl text-emerald-700 dark:text-emerald-300 mt-1">{fa(monthlyAverage)} کوتاژ</div>
         </div>
 
-        <div className="bg-white/5 border border-white/10 rounded-xl p-2.5">
-          <div className="text-slate-400 text-[11px] flex items-center justify-between">
+        <div className="bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 rounded-xl p-2.5">
+          <div className="text-[#5D6E64] dark:text-slate-400 text-[11px] flex items-center justify-between">
             <span>ماه‌های فعال</span>
             <Clock className="w-3.5 h-3.5 text-purple-400" />
           </div>
-          <div className="font-lalezar text-xl text-purple-300 mt-1">
+          <div className="font-lalezar text-xl text-purple-700 dark:text-purple-300 mt-1">
             {fa(activeMonthsCount)} از ۱۲ ماه
           </div>
         </div>
@@ -407,13 +407,13 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
       {/* Drill-down Interactive Card: When a month bar is clicked */}
       {activeMonthData && (
         <div className="bg-gradient-to-r from-amber-500/10 via-cyan-500/10 to-transparent border border-amber-500/30 rounded-xl p-3 sm:p-4 text-xs space-y-2.5 animate-in fade-in slide-in-from-top-2 relative z-10">
-          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-2">
+          <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E2E9E5] dark:border-white/10 pb-2">
             <div className="flex items-center gap-2">
-              <span className="font-lalezar text-base text-amber-300 flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-amber-400" />
+              <span className="font-lalezar text-base text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 جزئیات ورودی‌های ماه {activeMonthData.monthName} سال {fa(selectedYear)}
               </span>
-              <span className="bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/40 text-[11px]">
+              <span className="bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold px-2 py-0.5 rounded-full border border-amber-500/40 text-[11px]">
                 {fa(activeMonthData.count)} کوتاژ
               </span>
             </div>
@@ -421,14 +421,14 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
             <button
               type="button"
               onClick={() => setActiveMonthIndex(null)}
-              className="text-slate-400 hover:text-slate-200 text-[11px] underline cursor-pointer"
+              className="text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200 text-[11px] underline cursor-pointer"
             >
               بستن جزئیات ماه
             </button>
           </div>
 
           {activeMonthData.cottages.length === 0 ? (
-            <div className="text-slate-400 py-2 text-center text-xs">
+            <div className="text-[#5D6E64] dark:text-slate-400 py-2 text-center text-xs">
               هیچ کوتاژی در ماه {activeMonthData.monthName} ثبت نشده است.
             </div>
           ) : (
@@ -436,20 +436,20 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
               {activeMonthData.cottages.map((item, i) => (
                 <div
                   key={i}
-                  className="bg-slate-900/80 border border-white/10 rounded-lg p-2.5 space-y-1 hover:border-cyan-500/40 transition-colors"
+                  className="bg-white dark:bg-[#17201C]/85 border border-[#E2E9E5] dark:border-white/10 rounded-lg p-2.5 space-y-1 hover:border-cyan-500/40 transition-colors"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-lalezar text-sm text-cyan-300">
+                    <span className="font-lalezar text-sm text-teal-700 dark:text-cyan-300">
                       کوتاژ: {fa(item.cottage)}
                     </span>
-                    <span className="text-[10px] text-slate-400 bg-white/5 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] text-[#5D6E64] dark:text-slate-400 bg-[#F3F7F5] dark:bg-white/5 px-1.5 py-0.5 rounded">
                       روز {fa(item.day)}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-300 truncate">
-                    کالا: <b className="text-slate-200">{item.goods || '—'}</b>
+                  <div className="text-[11px] text-[#3B4B42] dark:text-slate-300 truncate">
+                    کالا: <b className="text-[#222E28] dark:text-slate-200">{item.goods || '—'}</b>
                   </div>
-                  <div className="text-[10px] text-slate-400 truncate">
+                  <div className="text-[10px] text-[#5D6E64] dark:text-slate-400 truncate">
                     صاحب: {item.importer || '—'}
                   </div>
                 </div>
@@ -460,9 +460,9 @@ export const MonthlyCottageBarChart: React.FC<MonthlyCottageBarChartProps> = ({
       )}
 
       {/* Helpful footer info */}
-      <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-white/5 relative z-10 flex-wrap gap-2">
+      <div className="flex items-center justify-between text-[11px] text-[#5D6E64] dark:text-slate-400 pt-1 border-t border-[#E9EFEA] dark:border-white/5 relative z-10 flex-wrap gap-2">
         <div className="flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+          <Info className="w-3.5 h-3.5 text-teal-600 dark:text-cyan-400 shrink-0" />
           <span>
             برای مشاهده جزئیات ریز هر ماه بر روی ستون مربوطه کلیک کنید. ستون طلایی نشانگر ماه با بیشترین ورودی است.
           </span>

@@ -401,12 +401,12 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#040711] text-slate-100 font-vazir dir-rtl flex flex-col">
+    <div className="min-h-[100dvh] bg-white dark:bg-[#17201C] text-[#17201B] dark:text-slate-100 font-vazir dir-rtl flex flex-col">
       {/* Top Wizard Header */}
-      <header className="sticky top-0 z-30 pt-safe-header bg-[#060b17]/95 border-b border-white/10">
+      <header className="sticky top-0 z-30 pt-safe-header bg-white/95 dark:bg-[#17201C]/95 border-b border-[#E2E9E5] dark:border-white/10">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl overflow-hidden border border-cyan-400/40 bg-[#071A21] shrink-0 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl overflow-hidden border border-cyan-400/40 bg-white dark:bg-[#17201C] shrink-0 flex items-center justify-center">
               <img
                 src={logoUrl || 'pwa-192x192.png'}
                 alt="لوگوی شرکت"
@@ -414,14 +414,14 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               />
             </div>
             <div className="min-w-0">
-              <h1 className="font-lalezar text-lg sm:text-xl text-slate-100 truncate">
+              <h1 className="font-lalezar text-lg sm:text-xl text-[#17201B] dark:text-slate-100 truncate">
                 {mode === 'restart'
                   ? 'بازبینی و اجرای مجدد راه‌اندازی شرکت'
                   : mode === 'claim_legacy'
                     ? 'تکمیل مهاجرت و ثبت شرکت اولیه'
                     : 'راه‌اندازی فضای کاری شرکت جدید'}
               </h1>
-              <p className="text-[11px] text-slate-400 truncate">
+              <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 truncate">
                 مرحله {fa(step)} از {fa(6)} · {STEPS[step - 1].title}
               </p>
             </div>
@@ -431,7 +431,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
             <button
               type="button"
               onClick={onCancel}
-              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-300 shrink-0 cursor-pointer"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F3F7F5] dark:bg-white/5 hover:bg-[#E4EEE8] dark:hover:bg-white/10 border border-[#D7E2DC] dark:border-white/15 text-xs font-bold text-[#3B4B42] dark:text-slate-300 shrink-0 cursor-pointer"
             >
               بازگشت
             </button>
@@ -463,15 +463,15 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                         ? 'bg-emerald-400'
                         : isCurrent
                           ? 'bg-cyan-400'
-                          : 'bg-white/10'
+                          : 'bg-[#E9F1EC] dark:bg-white/10'
                     }`}
                   />
                   <span
                     className={`text-[10px] sm:text-xs font-semibold truncate max-w-full ${
                       isCurrent
-                        ? 'text-cyan-300'
+                        ? 'text-teal-700 dark:text-cyan-300'
                         : isDone
-                          ? 'text-emerald-300'
+                          ? 'text-emerald-700 dark:text-emerald-300'
                           : 'text-slate-500'
                     }`}
                   >
@@ -487,9 +487,9 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
       {/* Main Scrollable Step Content */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:py-7 pb-28">
         {error && (
-          <div className="mb-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 px-4 py-3.5 text-xs text-rose-200 space-y-2.5">
+          <div className="mb-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 px-4 py-3.5 text-xs text-rose-800 dark:text-rose-200 space-y-2.5">
             <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <span className="leading-relaxed">{error}</span>
             </div>
             {errorCode === 'SCHEMA_NOT_READY' && (
@@ -497,25 +497,25 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                 <button
                   type="button"
                   onClick={handleCopySqlFromWizard}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-100 font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-teal-900 dark:text-cyan-100 font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   {copiedSql ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedSql ? 'اسکریپت SQL کپی شد — در SQL Editor اجرا کنید' : 'کپی کامل اسکریپت SQL (v5.1)'}</span>
                 </button>
-                <span className="text-[11px] text-slate-300">
+                <span className="text-[11px] text-[#3B4B42] dark:text-slate-300">
                   پس از اجرا در Supabase SQL Editor، دوباره دکمه «تایید و ایجاد فضای کاری» را بزنید (اطلاعات فرم شما حفظ شده است).
                 </span>
               </div>
             )}
             {errorCode === 'EMAIL_CONFIRMATION_REQUIRED' && (
-              <div className="pt-2 border-t border-rose-400/20 space-y-1.5 text-[11px] text-amber-100">
-                <p className="font-bold text-amber-200">
+              <div className="pt-2 border-t border-rose-400/20 space-y-1.5 text-[11px] text-amber-900 dark:text-amber-100">
+                <p className="font-bold text-amber-800 dark:text-amber-200">
                   راهنمای رفع سریع (۴ قدم در Supabase — اطلاعات فرم شما حفظ شده است):
                 </p>
-                <ol className="list-decimal pr-4 space-y-1 text-slate-200 leading-relaxed">
+                <ol className="list-decimal pr-4 space-y-1 text-[#222E28] dark:text-slate-200 leading-relaxed">
                   <li>در داشبورد Supabase از منوی سمت چپ وارد <b>Authentication</b> شوید.</li>
                   <li>بخش <b>Sign In / Providers</b> (یا <b>Providers</b>) را باز کرده و روی <b>Email</b> کلیک کنید.</li>
-                  <li>گزینه <b>Confirm email</b> را خاموش (<span dir="ltr" className="font-mono text-amber-200">OFF</span>) کرده و <b>Save</b> را بزنید.</li>
+                  <li>گزینه <b>Confirm email</b> را خاموش (<span dir="ltr" className="font-mono text-amber-800 dark:text-amber-200">OFF</span>) کرده و <b>Save</b> را بزنید.</li>
                   <li>سپس در همین صفحه دوباره دکمه <b>«تایید و ایجاد فضای کاری»</b> را بزنید.</li>
                 </ol>
               </div>
@@ -526,19 +526,19 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
         {/* STEP 1: COMPANY INFORMATION */}
         {step === 1 && (
           <div className="glass-panel p-5 sm:p-7 space-y-6">
-            <div className="border-b border-white/10 pb-4">
-              <h2 className="font-lalezar text-xl sm:text-2xl text-slate-100 flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-cyan-400" />
+            <div className="border-b border-[#E2E9E5] dark:border-white/10 pb-4">
+              <h2 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100 flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-teal-600 dark:text-cyan-400" />
                 <span>اطلاعات و هویت شرکت</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-1">
                 نام شرکت، لوگو و اطلاعات تماس برای نمایش در فضای کاری اختصاصی و گزارش‌ها ثبت می‌شود.
               </p>
             </div>
 
             {/* Logo Uploader */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-              <div className="w-20 h-20 rounded-2xl overflow-hidden border border-cyan-400/40 bg-[#071A21] flex items-center justify-center shrink-0">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden border border-cyan-400/40 bg-white dark:bg-[#17201C] flex items-center justify-center shrink-0">
                 <img
                   src={logoUrl || 'pwa-192x192.png'}
                   alt="پیش‌نمایش لوگو"
@@ -546,12 +546,12 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                 />
               </div>
               <div className="flex-1 space-y-2">
-                <p className="text-sm font-bold text-slate-100">لوگوی شرکت (اختیاری)</p>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm font-bold text-[#17201B] dark:text-slate-100">لوگوی شرکت (اختیاری)</p>
+                <p className="text-xs text-[#5D6E64] dark:text-slate-400">
                   فرمت PNG یا JPG. به صورت خودکار برای بارگذاری سریع بهینه‌سازی می‌شود.
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="min-h-[40px] px-3.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-2 cursor-pointer hover:bg-cyan-500/25">
+                  <label className="min-h-[40px] px-3.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-teal-800 dark:text-cyan-200 text-xs font-bold flex items-center gap-2 cursor-pointer hover:bg-cyan-500/25">
                     <Upload className="w-4 h-4" />
                     <span>انتخاب تصویر لوگو</span>
                     <input
@@ -565,7 +565,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                     <button
                       type="button"
                       onClick={() => setLogoUrl('')}
-                      className="min-h-[40px] px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="min-h-[40px] px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-800 dark:text-rose-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>حذف لوگو</span>
@@ -577,8 +577,8 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2 space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">
-                  نام رسمی شرکت <span className="text-rose-400">*</span>
+                <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
+                  نام رسمی شرکت <span className="text-rose-600 dark:text-rose-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -590,7 +590,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">شماره ثبت (اختیاری)</label>
+                <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">شماره ثبت (اختیاری)</label>
                 <input
                   type="text"
                   value={registrationNumber}
@@ -601,7 +601,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">شناسه ملی / کد اقتصادی (اختیاری)</label>
+                <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">شناسه ملی / کد اقتصادی (اختیاری)</label>
                 <input
                   type="text"
                   value={nationalId}
@@ -612,7 +612,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">تلفن تماس (اختیاری)</label>
+                <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">تلفن تماس (اختیاری)</label>
                 <input
                   type="tel"
                   value={phone}
@@ -624,7 +624,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">ایمیل رسمی شرکت (اختیاری)</label>
+                <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">ایمیل رسمی شرکت (اختیاری)</label>
                 <input
                   type="email"
                   value={companyEmail}
@@ -636,7 +636,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               </div>
 
               <div className="sm:col-span-2 space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-300">نشانی دفتر یا گمرک (اختیاری)</label>
+                <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">نشانی دفتر یا گمرک (اختیاری)</label>
                 <textarea
                   rows={2}
                   value={address}
@@ -652,12 +652,12 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
         {/* STEP 2: BUSINESS OPERATIONS */}
         {step === 2 && (
           <div className="glass-panel p-5 sm:p-7 space-y-6">
-            <div className="border-b border-white/10 pb-4">
-              <h2 className="font-lalezar text-xl sm:text-2xl text-slate-100 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-cyan-400" />
+            <div className="border-b border-[#E2E9E5] dark:border-white/10 pb-4">
+              <h2 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-teal-600 dark:text-cyan-400" />
                 <span>انتخاب عملیات گمرکی فعال</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-1">
                 ماژول‌های سامانه و دسترسی‌های پایگاه داده (RLS) به صورت پویا بر اساس انتخاب شما فعال می‌شوند. تغییر این تنظیم در آینده هرگز باعث حذف داده‌های قبلی نمی‌شود.
               </p>
             </div>
@@ -699,25 +699,25 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                     className={`p-5 rounded-2xl border text-right flex flex-col gap-3 transition-all cursor-pointer ${
                       active
                         ? 'bg-cyan-500/15 border-cyan-400/60 shadow-lg shadow-cyan-500/10'
-                        : 'bg-white/[0.03] border-white/10 hover:border-white/25'
+                        : 'bg-white/[0.03] border-[#E2E9E5] dark:border-white/10 hover:border-white/25'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div
                         className={`w-11 h-11 rounded-xl flex items-center justify-center border ${
                           active
-                            ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200'
-                            : 'bg-white/5 border-white/10 text-slate-400'
+                            ? 'bg-cyan-500/20 border-cyan-400/50 text-teal-800 dark:text-cyan-200'
+                            : 'bg-[#F3F7F5] dark:bg-white/5 border-[#E2E9E5] dark:border-white/10 text-[#5D6E64] dark:text-slate-400'
                         }`}
                       >
                         <Icon className="w-5 h-5" />
                       </div>
-                      {active && <CheckCircle2 className="w-5 h-5 text-cyan-300" />}
+                      {active && <CheckCircle2 className="w-5 h-5 text-teal-700 dark:text-cyan-300" />}
                     </div>
                     <div>
-                      <h3 className="font-lalezar text-lg text-slate-100">{opt.title}</h3>
-                      <p className="text-xs text-slate-200 mt-1.5 leading-relaxed">{opt.summary}</p>
-                      <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">{opt.detail}</p>
+                      <h3 className="font-lalezar text-lg text-[#17201B] dark:text-slate-100">{opt.title}</h3>
+                      <p className="text-xs text-[#222E28] dark:text-slate-200 mt-1.5 leading-relaxed">{opt.summary}</p>
+                      <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 mt-1.5 leading-relaxed">{opt.detail}</p>
                     </div>
                   </button>
                 );
@@ -729,12 +729,12 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
         {/* STEP 3: INITIAL ADMINISTRATOR / OWNER ACCOUNT */}
         {step === 3 && (
           <div className="glass-panel p-5 sm:p-7 space-y-6">
-            <div className="border-b border-white/10 pb-4">
-              <h2 className="font-lalezar text-xl sm:text-2xl text-slate-100 flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-cyan-400" />
+            <div className="border-b border-[#E2E9E5] dark:border-white/10 pb-4">
+              <h2 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100 flex items-center gap-2">
+                <UserCheck className="w-5 h-5 text-teal-600 dark:text-cyan-400" />
                 <span>حساب مدیر ارشد و مالک شرکت</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-1">
                 {mode === 'restart'
                   ? 'مالک فعلی شرکت حفظ می‌شود و رمز عبور هیچ کاربری تغییر یا نمایش داده نمی‌شود.'
                   : 'این حساب از طریق Supabase Auth ساخته می‌شود و کنترل کامل فضای کاری شرکت را در اختیار دارد.'}
@@ -743,22 +743,22 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
 
             {mode === 'restart' ? (
               <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 space-y-2 text-xs">
-                <p className="font-bold text-emerald-200 flex items-center gap-2">
+                <p className="font-bold text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4" />
                   <span>مالک تاییدشده فعلی</span>
                 </p>
-                <p className="text-slate-200">
+                <p className="text-[#222E28] dark:text-slate-200">
                   نام: <b>{currentOwner?.fullName || 'مالک شرکت'}</b>
                 </p>
-                <p className="text-slate-300 font-mono" dir="ltr">
+                <p className="text-[#3B4B42] dark:text-slate-300 font-mono" dir="ltr">
                   {currentOwner?.email}
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    نام و نام خانوادگی مدیر ارشد <span className="text-rose-400">*</span>
+                  <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
+                    نام و نام خانوادگی مدیر ارشد <span className="text-rose-600 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -770,8 +770,8 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    ایمیل ورود <span className="text-rose-400">*</span>
+                  <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
+                    ایمیل ورود <span className="text-rose-600 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type="email"
@@ -784,7 +784,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
+                  <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
                     نام کاربری کوتاه (اختیاری)
                   </label>
                   <input
@@ -798,8 +798,8 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    رمز عبور (حداقل ۸ کاراکتر) <span className="text-rose-400">*</span>
+                  <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
+                    رمز عبور (حداقل ۸ کاراکتر) <span className="text-rose-600 dark:text-rose-400">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -813,7 +813,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                     <button
                       type="button"
                       onClick={() => setShowOwnerPass((p) => !p)}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 cursor-pointer"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5D6E64] dark:text-slate-400 cursor-pointer"
                     >
                       {showOwnerPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -821,8 +821,8 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    تکرار رمز عبور <span className="text-rose-400">*</span>
+                  <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
+                    تکرار رمز عبور <span className="text-rose-600 dark:text-rose-400">*</span>
                   </label>
                   <input
                     type={showOwnerPass ? 'text' : 'password'}
@@ -834,8 +834,8 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                   />
                 </div>
 
-                <div className="sm:col-span-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-slate-400 flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="sm:col-span-2 p-3 rounded-xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 text-[11px] text-[#5D6E64] dark:text-slate-400 flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>
                     رمز عبور به صورت رمزنگاری‌شده در Supabase Auth ذخیره می‌شود و هرگز به صورت متن ساده در دیتابیس نگهداری نمی‌شود.
                   </span>
@@ -848,31 +848,31 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
         {/* STEP 4: ADDITIONAL USERS */}
         {step === 4 && (
           <div className="glass-panel p-5 sm:p-7 space-y-6">
-            <div className="border-b border-white/10 pb-4">
-              <h2 className="font-lalezar text-xl sm:text-2xl text-slate-100 flex items-center gap-2">
-                <Users className="w-5 h-5 text-cyan-400" />
+            <div className="border-b border-[#E2E9E5] dark:border-white/10 pb-4">
+              <h2 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100 flex items-center gap-2">
+                <Users className="w-5 h-5 text-teal-600 dark:text-cyan-400" />
                 <span>افزودن کاربران تیم (اختیاری)</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-1">
                 می‌توانید همین حالا اعضای تیم را تعریف کنید یا این مرحله را رد کرده و بعداً از بخش تنظیمات شرکت اضافه کنید.
               </p>
             </div>
 
             {mode === 'restart' && existingMembers.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-slate-400">
+                <p className="text-xs font-semibold text-[#5D6E64] dark:text-slate-400">
                   کاربران فعلی شرکت ({fa(existingMembers.length)} نفر — حفظ می‌شوند):
                 </p>
-                <div className="divide-y divide-white/8 rounded-2xl border border-white/10 bg-white/[0.02]">
+                <div className="divide-y divide-white/8 rounded-2xl border border-[#E2E9E5] dark:border-white/10 bg-white/[0.02]">
                   {existingMembers.map((m) => (
                     <div key={m.id} className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-200 truncate">{m.fullName}</p>
-                        <p className="text-[11px] text-slate-400 truncate" dir="ltr">
+                        <p className="font-bold text-[#222E28] dark:text-slate-200 truncate">{m.fullName}</p>
+                        <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 truncate" dir="ltr">
                           {m.email}
                         </p>
                       </div>
-                      <span className="text-[11px] text-cyan-300 font-semibold shrink-0">
+                      <span className="text-[11px] text-teal-700 dark:text-cyan-300 font-semibold shrink-0">
                         {m.roleName || (m.isOwner ? 'مالک شرکت' : 'عضو')}
                       </span>
                     </div>
@@ -882,8 +882,8 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
             )}
 
             {/* Add New User Form */}
-            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3.5">
-              <p className="text-xs font-bold text-cyan-300">افزودن کاربر جدید به صف راه‌اندازی</p>
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 space-y-3.5">
+              <p className="text-xs font-bold text-teal-700 dark:text-cyan-300">افزودن کاربر جدید به صف راه‌اندازی</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="text"
@@ -920,7 +920,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                   <button
                     type="button"
                     onClick={() => setShowDraftPass((p) => !p)}
-                    className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[34px] min-h-[34px] flex items-center justify-center text-slate-400 cursor-pointer"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[34px] min-h-[34px] flex items-center justify-center text-[#5D6E64] dark:text-slate-400 cursor-pointer"
                   >
                     {showDraftPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -931,7 +931,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                   className="min-h-[44px] px-3 py-2 rounded-xl glass-input text-xs outline-none"
                 >
                   {roles.map((r) => (
-                    <option key={r.key} value={r.key} className="bg-[#0c0e14]">
+                    <option key={r.key} value={r.key} className="bg-white dark:bg-[#17201C]">
                       {r.name}
                     </option>
                   ))}
@@ -946,14 +946,14 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                   }
                   className="min-h-[44px] px-3 py-2 rounded-xl glass-input text-xs outline-none"
                 >
-                  <option value="active" className="bg-[#0c0e14]">وضعیت: فعال</option>
-                  <option value="disabled" className="bg-[#0c0e14]">وضعیت: غیرفعال</option>
+                  <option value="active" className="bg-white dark:bg-[#17201C]">وضعیت: فعال</option>
+                  <option value="disabled" className="bg-white dark:bg-[#17201C]">وضعیت: غیرفعال</option>
                 </select>
               </div>
               <button
                 type="button"
                 onClick={handleAddDraftUser}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-xs font-bold flex items-center gap-2 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/45 text-teal-800 dark:text-cyan-200 text-xs font-bold flex items-center gap-2 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>افزودن به لیست کاربران</span>
@@ -962,14 +962,14 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
 
             {/* Queued Additional Users */}
             {additionalUsers.length > 0 ? (
-              <div className="divide-y divide-white/8 rounded-2xl border border-white/10 bg-white/[0.02]">
+              <div className="divide-y divide-white/8 rounded-2xl border border-[#E2E9E5] dark:border-white/10 bg-white/[0.02]">
                 {additionalUsers.map((u) => {
                   const roleName = roles.find((r) => r.key === u.roleKey)?.name || u.roleKey;
                   return (
                     <div key={u.tempId} className="p-3.5 flex items-center justify-between gap-3 text-xs">
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-100 truncate">{u.fullName}</p>
-                        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <p className="font-bold text-[#17201B] dark:text-slate-100 truncate">{u.fullName}</p>
+                        <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                           {u.email} · {roleName} · {u.status === 'active' ? 'فعال' : 'غیرفعال'}
                         </p>
                       </div>
@@ -978,7 +978,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                         onClick={() =>
                           setAdditionalUsers((prev) => prev.filter((item) => item.tempId !== u.tempId))
                         }
-                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 cursor-pointer shrink-0"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-700 dark:text-rose-300 cursor-pointer shrink-0"
                         aria-label="حذف از لیست"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -988,7 +988,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                 })}
               </div>
             ) : (
-              <p className="text-xs text-slate-400 text-center py-3">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 text-center py-3">
                 هنوز کاربر اضافی اضافه نشده است. می‌توانید بعداً از تنظیمات شرکت کاربران را مدیریت کنید.
               </p>
             )}
@@ -998,12 +998,12 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
         {/* STEP 5: ROLES & PERMISSIONS */}
         {step === 5 && (
           <div className="glass-panel p-5 sm:p-7 space-y-5">
-            <div className="border-b border-white/10 pb-4">
-              <h2 className="font-lalezar text-xl sm:text-2xl text-slate-100 flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-cyan-400" />
+            <div className="border-b border-[#E2E9E5] dark:border-white/10 pb-4">
+              <h2 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100 flex items-center gap-2">
+                <Sliders className="w-5 h-5 text-teal-600 dark:text-cyan-400" />
                 <span>تنظیم نقش‌ها و سطوح دسترسی</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-1">
                 نقش‌های استاندارد را بازبینی کنید یا نقش سفارشی بسازید. نقش مالک شرکت همیشه دارای دسترسی کامل است.
               </p>
             </div>
@@ -1022,25 +1022,25 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                         onClick={() => setSelectedRoleKey(r.key)}
                         className={`w-full min-h-[52px] px-3.5 py-2.5 rounded-xl border text-right flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                           active
-                            ? 'bg-cyan-500/15 border-cyan-400/50 text-cyan-100'
-                            : 'bg-white/[0.03] border-white/10 text-slate-300 hover:bg-white/[0.06]'
+                            ? 'bg-cyan-500/15 border-cyan-400/50 text-teal-900 dark:text-cyan-100'
+                            : 'bg-white/[0.03] border-[#E2E9E5] dark:border-white/10 text-[#3B4B42] dark:text-slate-300 hover:bg-white/[0.06]'
                         }`}
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-bold truncate">{r.name}</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+                          <p className="text-[10px] text-[#5D6E64] dark:text-slate-400 mt-0.5 tabular-nums">
                             {fa(count)} مجوز فعال
                           </p>
                         </div>
-                        {r.isOwnerRole && <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />}
+                        {r.isOwnerRole && <Lock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
 
                 {/* Add Custom Role */}
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
-                  <p className="text-[11px] font-bold text-slate-300">ایجاد نقش سفارشی جدید</p>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 space-y-2">
+                  <p className="text-[11px] font-bold text-[#3B4B42] dark:text-slate-300">ایجاد نقش سفارشی جدید</p>
                   <input
                     type="text"
                     value={newRoleName}
@@ -1058,7 +1058,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                   <button
                     type="button"
                     onClick={handleCreateCustomRole}
-                    className="w-full min-h-[40px] rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-cyan-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full min-h-[40px] rounded-lg bg-[#E9F1EC] dark:bg-white/10 hover:bg-white/15 border border-[#D7E2DC] dark:border-white/15 text-xs font-bold text-teal-800 dark:text-cyan-200 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>افزودن نقش سفارشی</span>
@@ -1070,13 +1070,13 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               <div className="lg:col-span-8 space-y-3">
                 {selectedRole && (
                   <>
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2">
+                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-bold text-slate-100">{selectedRole.name}</p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">{selectedRole.description}</p>
+                        <p className="text-sm font-bold text-[#17201B] dark:text-slate-100">{selectedRole.name}</p>
+                        <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 mt-0.5">{selectedRole.description}</p>
                       </div>
                       {selectedRole.isOwnerRole && (
-                        <span className="text-[11px] font-bold text-amber-300 shrink-0">
+                        <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 shrink-0">
                           دسترسی کامل (قفل‌شده)
                         </span>
                       )}
@@ -1092,14 +1092,14 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                             key={group.id}
                             className={`p-3.5 rounded-xl border space-y-2.5 ${
                               moduleDisabled
-                                ? 'bg-white/[0.015] border-white/8 opacity-55'
-                                : 'bg-white/[0.03] border-white/10'
+                                ? 'bg-white/[0.015] border-[#E5ECE8] dark:border-white/8 opacity-55'
+                                : 'bg-white/[0.03] border-[#E2E9E5] dark:border-white/10'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2 text-xs font-bold text-cyan-200">
+                            <div className="flex items-center justify-between gap-2 text-xs font-bold text-teal-800 dark:text-cyan-200">
                               <span>{group.title}</span>
                               {moduleDisabled && (
-                                <span className="text-[10px] text-amber-300">
+                                <span className="text-[10px] text-amber-700 dark:text-amber-300">
                                   غیرفعال در مرحله عملیات
                                 </span>
                               )}
@@ -1116,9 +1116,9 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                                     className={`min-h-[42px] px-3 py-2 rounded-xl border text-right flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer disabled:cursor-not-allowed ${
                                       checked
                                         ? item.sensitive
-                                          ? 'bg-amber-500/15 border-amber-400/45 text-amber-100'
-                                          : 'bg-cyan-500/15 border-cyan-400/45 text-cyan-100'
-                                        : 'bg-white/[0.02] border-white/10 text-slate-400'
+                                          ? 'bg-amber-500/15 border-amber-400/45 text-amber-900 dark:text-amber-100'
+                                          : 'bg-cyan-500/15 border-cyan-400/45 text-teal-900 dark:text-cyan-100'
+                                        : 'bg-white/[0.02] border-[#E2E9E5] dark:border-white/10 text-[#5D6E64] dark:text-slate-400'
                                     }`}
                                   >
                                     <span className="truncate">{item.label}</span>
@@ -1126,7 +1126,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                                       className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
                                         checked
                                           ? 'bg-cyan-400 text-slate-950'
-                                          : 'bg-white/10 text-transparent'
+                                          : 'bg-[#E9F1EC] dark:bg-white/10 text-transparent'
                                       }`}
                                     >
                                       <Check className="w-3 h-3 stroke-[3]" />
@@ -1149,50 +1149,50 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
         {/* STEP 6: REVIEW & CONFIRMATION */}
         {step === 6 && (
           <div className="glass-panel p-5 sm:p-7 space-y-5">
-            <div className="border-b border-white/10 pb-4">
-              <h2 className="font-lalezar text-xl sm:text-2xl text-slate-100 flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            <div className="border-b border-[#E2E9E5] dark:border-white/10 pb-4">
+              <h2 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100 flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 <span>بازبینی نهایی و تایید راه‌اندازی</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-1">
                 پیش از ایجاد فضای کاری و ذخیره در پایگاه داده، خلاصه تنظیمات را بررسی کنید.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               {/* Company Summary */}
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-cyan-300">۱. اطلاعات شرکت</span>
+                  <span className="font-bold text-teal-700 dark:text-cyan-300">۱. اطلاعات شرکت</span>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-teal-700 dark:text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>ویرایش</span>
                   </button>
                 </div>
-                <p className="text-sm font-bold text-slate-100">{companyName}</p>
-                {registrationNumber && <p className="text-slate-400">شماره ثبت: {registrationNumber}</p>}
-                {phone && <p className="text-slate-400">تلفن: {phone}</p>}
-                {companyEmail && <p className="text-slate-400">ایمیل: {companyEmail}</p>}
+                <p className="text-sm font-bold text-[#17201B] dark:text-slate-100">{companyName}</p>
+                {registrationNumber && <p className="text-[#5D6E64] dark:text-slate-400">شماره ثبت: {registrationNumber}</p>}
+                {phone && <p className="text-[#5D6E64] dark:text-slate-400">تلفن: {phone}</p>}
+                {companyEmail && <p className="text-[#5D6E64] dark:text-slate-400">ایمیل: {companyEmail}</p>}
               </div>
 
               {/* Operations Summary */}
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-cyan-300">۲. عملیات فعال</span>
+                  <span className="font-bold text-teal-700 dark:text-cyan-300">۲. عملیات فعال</span>
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-teal-700 dark:text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>ویرایش</span>
                   </button>
                 </div>
-                <p className="text-sm font-bold text-emerald-300">
+                <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
                   {operationMode === 'import_only'
                     ? 'فقط ورود کالا (ورود کالا و تجمیع)'
                     : operationMode === 'export_only'
@@ -1202,45 +1202,45 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
               </div>
 
               {/* Owner Summary */}
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-cyan-300">۳. مالک شرکت</span>
+                  <span className="font-bold text-teal-700 dark:text-cyan-300">۳. مالک شرکت</span>
                   {mode !== 'restart' && (
                     <button
                       type="button"
                       onClick={() => setStep(3)}
-                      className="text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-teal-700 dark:text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>ویرایش</span>
                     </button>
                   )}
                 </div>
-                <p className="text-sm font-bold text-slate-100">
+                <p className="text-sm font-bold text-[#17201B] dark:text-slate-100">
                   {mode === 'restart' ? currentOwner?.fullName : ownerFullName}
                 </p>
-                <p className="text-slate-400 font-mono" dir="ltr">
+                <p className="text-[#5D6E64] dark:text-slate-400 font-mono" dir="ltr">
                   {mode === 'restart' ? currentOwner?.email : ownerEmail}
                 </p>
               </div>
 
               {/* Users & Roles Summary */}
-              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-[#E2E9E5] dark:border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-cyan-300">۴ و ۵. کاربران و نقش‌ها</span>
+                  <span className="font-bold text-teal-700 dark:text-cyan-300">۴ و ۵. کاربران و نقش‌ها</span>
                   <button
                     type="button"
                     onClick={() => setStep(4)}
-                    className="text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-teal-700 dark:text-cyan-300 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>ویرایش</span>
                   </button>
                 </div>
-                <p className="text-slate-200">
+                <p className="text-[#222E28] dark:text-slate-200">
                   کاربران جدید در صف ایجاد: <b>{fa(additionalUsers.length)}</b> نفر
                 </p>
-                <p className="text-slate-200">
+                <p className="text-[#222E28] dark:text-slate-200">
                   تعداد نقش‌های پیکربندی‌شده: <b>{fa(roles.length)}</b> نقش
                 </p>
               </div>
@@ -1254,7 +1254,7 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
                   onChange={(e) => setConfirmRestartChecked(e.target.checked)}
                   className="mt-1 w-4 h-4 accent-cyan-400"
                 />
-                <span className="text-xs text-amber-100 leading-relaxed">
+                <span className="text-xs text-amber-900 dark:text-amber-100 leading-relaxed">
                   تایید می‌کنم که تنظیمات جدید شرکت اعمال شود. تمامی سوابق تاریخی، کوتاژها، تجمیع‌ها، آزمایشگاه، نامه‌ها و کاربران فعلی بدون هیچ‌گونه حذف حفظ خواهند شد.
                 </span>
               </label>
@@ -1264,13 +1264,13 @@ export const CompanyOnboardingWizard: React.FC<CompanyOnboardingWizardProps> = (
       </main>
 
       {/* Sticky Bottom Wizard Navigation Bar */}
-      <footer className="fixed bottom-0 inset-x-0 z-30 bg-[#070d1a] border-t border-white/12 pb-safe-bar shadow-[0_-8px_24px_rgba(0,0,0,0.75)]">
+      <footer className="fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#17201C] border-t border-[#DCE5E0] dark:border-white/12 pb-safe-bar shadow-[0_-8px_24px_rgba(0,0,0,0.75)]">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={step === 1 ? onCancel : handleBack}
             disabled={submitting || (step === 1 && !onCancel)}
-            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-white/8 hover:bg-white/12 border border-white/15 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-40"
+            className="min-h-[46px] px-4 py-2.5 rounded-xl bg-white/8 hover:bg-white/12 border border-[#D7E2DC] dark:border-white/15 text-[#222E28] dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer disabled:opacity-40"
           >
             <ArrowRight className="w-4 h-4" />
             <span>{step === 1 ? 'انصراف' : 'مرحله قبل'}</span>

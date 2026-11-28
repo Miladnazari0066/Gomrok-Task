@@ -154,13 +154,13 @@ export const EntryForm: React.FC<EntryFormProps> = ({
   };
 
   return (
-    <aside className="ios-glass-card ios-specular p-4 sm:p-6 rounded-3xl border border-white/20 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] lg:sticky lg:top-20">
-      <div className="flex items-center gap-3 pb-4 mb-5 border-b border-white/10">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500/25 to-orange-500/15 border border-amber-400/40 text-amber-300 flex items-center justify-center shadow-lg shadow-amber-500/15">
+    <aside className="ios-glass-card ios-specular p-4 sm:p-6 rounded-3xl border border-[#CFDCD5] dark:border-white/20 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.85)] lg:sticky lg:top-20">
+      <div className="flex items-center gap-3 pb-4 mb-5 border-b border-[#E2E9E5] dark:border-white/10">
+        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500/25 to-orange-500/15 border border-amber-400/40 text-amber-700 dark:text-amber-300 flex items-center justify-center shadow-lg shadow-amber-500/15">
           <FilePlus className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="font-lalezar text-xl text-slate-100 font-normal tracking-wide">
+          <h3 className="font-lalezar text-xl text-[#17201B] dark:text-slate-100 font-normal tracking-wide">
             {editingDoc ? 'ویرایش سند ورود کالا' : 'ثبت سند ورود کالا'}
           </h3>
         </div>
@@ -170,18 +170,18 @@ export const EntryForm: React.FC<EntryFormProps> = ({
         {/* Row 1: Cottage & BL */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300 flex items-center gap-1">
-              شماره کوتاژ <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300 flex items-center gap-1">
+              شماره کوتاژ <span className="text-amber-600 dark:text-amber-400">*</span>
               <button
                 type="button"
                 onClick={() => setActiveHint(activeHint === 'cottage' ? null : 'cottage')}
-                className="text-cyan-400 border border-dashed border-cyan-400/50 rounded-full text-[10px] px-1.5 py-0.5 hover:bg-cyan-400/10"
+                className="text-teal-600 dark:text-cyan-400 border border-dashed border-cyan-400/50 rounded-full text-[10px] px-1.5 py-0.5 hover:bg-cyan-400/10"
               >
                 ؟
               </button>
             </label>
             {activeHint === 'cottage' && (
-              <p className="text-[10px] text-cyan-200 bg-cyan-950/60 p-2.5 rounded-xl border border-cyan-400/30">
+              <p className="text-[10px] text-teal-800 dark:text-cyan-200 bg-cyan-950/60 p-2.5 rounded-xl border border-cyan-400/30">
                 شناسه ۷ رقمی عددی و یکتا برای اظهارنامه گمرکی
               </p>
             )}
@@ -196,22 +196,22 @@ export const EntryForm: React.FC<EntryFormProps> = ({
                 errors.cottage ? 'border-rose-500 ring-2 ring-rose-500/20' : ''
               }`}
             />
-            {errors.cottage && <p className="text-[10px] text-rose-400 font-medium">{errors.cottage}</p>}
+            {errors.cottage && <p className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.cottage}</p>}
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300 flex items-center gap-1">
-              شماره بارنامه <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300 flex items-center gap-1">
+              شماره بارنامه <span className="text-amber-600 dark:text-amber-400">*</span>
               <button
                 type="button"
                 onClick={() => setActiveHint(activeHint === 'bl' ? null : 'bl')}
-                className="text-cyan-400 border border-dashed border-cyan-400/50 rounded-full text-[10px] px-1.5 py-0.5 hover:bg-cyan-400/10"
+                className="text-teal-600 dark:text-cyan-400 border border-dashed border-cyan-400/50 rounded-full text-[10px] px-1.5 py-0.5 hover:bg-cyan-400/10"
               >
                 ؟
               </button>
             </label>
             {activeHint === 'bl' && (
-              <p className="text-[10px] text-cyan-200 bg-cyan-950/60 p-2.5 rounded-xl border border-cyan-400/30">
+              <p className="text-[10px] text-teal-800 dark:text-cyan-200 bg-cyan-950/60 p-2.5 rounded-xl border border-cyan-400/30">
                 با SEETEC شروع می‌شود و با ۵ رقم تمام می‌شود
               </p>
             )}
@@ -225,15 +225,15 @@ export const EntryForm: React.FC<EntryFormProps> = ({
                 errors.bl ? 'border-rose-500 ring-2 ring-rose-500/20' : ''
               }`}
             />
-            {errors.bl && <p className="text-[10px] text-rose-400 font-medium">{errors.bl}</p>}
+            {errors.bl && <p className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.bl}</p>}
           </div>
         </div>
 
         {/* Row 2: File & Date */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              شماره پرونده <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              شماره پرونده <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <input
               type="text"
@@ -246,12 +246,12 @@ export const EntryForm: React.FC<EntryFormProps> = ({
                 errors.file ? 'border-rose-500 ring-2 ring-rose-500/20' : ''
               }`}
             />
-            {errors.file && <p className="text-[10px] text-rose-400 font-medium">{errors.file}</p>}
+            {errors.file && <p className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.file}</p>}
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              تاریخ تخلیه <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              تاریخ تخلیه <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <JalaliDatePicker value={unloadDate} onChange={setUnloadDate} />
           </div>
@@ -307,8 +307,8 @@ export const EntryForm: React.FC<EntryFormProps> = ({
         {/* Row 3: Trailers & Pallets */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">
-              تعداد تریلی <span className="text-amber-400">*</span>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
+              تعداد تریلی <span className="text-amber-600 dark:text-amber-400">*</span>
             </label>
             <input
               type="number"
@@ -320,11 +320,11 @@ export const EntryForm: React.FC<EntryFormProps> = ({
                 errors.trailers ? 'border-rose-500 ring-2 ring-rose-500/20' : ''
               }`}
             />
-            {errors.trailers && <p className="text-[10px] text-rose-400 font-medium">{errors.trailers}</p>}
+            {errors.trailers && <p className="text-[10px] text-rose-600 dark:text-rose-400 font-medium">{errors.trailers}</p>}
           </div>
 
           <div className="space-y-1">
-            <label className="block text-xs font-medium text-slate-300">تعداد کل پالت</label>
+            <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">تعداد کل پالت</label>
             <input
               type="number"
               min={0}
@@ -351,7 +351,7 @@ export const EntryForm: React.FC<EntryFormProps> = ({
             <button
               type="button"
               onClick={onCancelEdit}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl ios-glass-btn text-slate-300 hover:text-white transition-all text-xs font-semibold cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl ios-glass-btn text-[#3B4B42] dark:text-slate-300 hover:text-[#17201B] dark:hover:text-white transition-all text-xs font-semibold cursor-pointer"
             >
               انصراف از ویرایش
             </button>

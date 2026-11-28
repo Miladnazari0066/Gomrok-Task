@@ -502,24 +502,24 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="ios-glass-modal rounded-3xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden border border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.95)] text-slate-100"
+        className="ios-glass-modal rounded-3xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden border border-[#CFDCD5] dark:border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.95)] text-[#17201B] dark:text-slate-100"
       >
         {/* Header */}
-        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-white/10 bg-white/[0.03] flex items-center justify-between gap-2.5 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#E2E9E5] dark:border-white/10 bg-white/[0.03] flex items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-amber-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-amber-500/20 border border-cyan-400/40 flex items-center justify-center text-teal-700 dark:text-cyan-300 shrink-0">
               <Layers className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-lalezar text-base sm:text-xl text-slate-100 tracking-wide">
+                <h3 className="font-lalezar text-base sm:text-xl text-[#17201B] dark:text-slate-100 tracking-wide">
                   ترخیص ۹۰/۱۰ و خروج · کوتاژ {fa(doc.cottage)}
                 </h3>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border ${statusMeta.badgeCls}`}>
                   {statusMeta.label}
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">
+              <p className="text-[11px] sm:text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                 {doc.goods} {doc.mdfThickness ? `· ضخامت ${doc.mdfThickness}` : ''} · پرونده {fa(doc.file)} · بارنامه {doc.bl}
               </p>
             </div>
@@ -529,7 +529,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
             <button
               type="button"
               onClick={() => onCreateFollowUpTask(doc)}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-bold cursor-pointer transition-all"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-800 dark:text-amber-200 text-xs font-bold cursor-pointer transition-all"
             >
               <ClipboardList className="w-3.5 h-3.5" />
               <span>کار پیگیری</span>
@@ -537,7 +537,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-white/10 border border-white/15 cursor-pointer transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#3B4B42] dark:text-slate-300 hover:text-[#17201B] dark:hover:text-white hover:bg-[#E4EEE8] dark:hover:bg-white/10 border border-[#D7E2DC] dark:border-white/15 cursor-pointer transition-colors"
               aria-label="بستن پنجره ۹۰/۱۰"
             >
               <X className="w-5 h-5" />
@@ -546,14 +546,14 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
         </div>
 
         {/* 5-KPI Tabular Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 px-4 sm:px-5 py-3 bg-slate-950/50 border-b border-white/10 shrink-0">
-          <div className="bg-white/5 border border-white/10 rounded-xl p-2.5 text-center">
-            <span className="text-[10px] text-slate-400 block">کل پالت محموله</span>
-            <b className="font-mono tabular-nums text-base text-slate-100">{fa(balances.totalPallets)}</b>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 px-4 sm:px-5 py-3 bg-[#F5F8F6] dark:bg-[#111916]/50 border-b border-[#E2E9E5] dark:border-white/10 shrink-0">
+          <div className="bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 rounded-xl p-2.5 text-center">
+            <span className="text-[10px] text-[#5D6E64] dark:text-slate-400 block">کل پالت محموله</span>
+            <b className="font-mono tabular-nums text-base text-[#17201B] dark:text-slate-100">{fa(balances.totalPallets)}</b>
           </div>
           <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-2.5 text-center">
-            <span className="text-[10px] text-cyan-300 block">سهمیه ۹۰٪ اول</span>
-            <b className="font-mono tabular-nums text-base text-cyan-200">
+            <span className="text-[10px] text-teal-700 dark:text-cyan-300 block">سهمیه ۹۰٪ اول</span>
+            <b className="font-mono tabular-nums text-base text-teal-800 dark:text-cyan-200">
               {fa(balances.firstStagePallets)} <span className="text-[10px] font-normal">(مانده: {fa(balances.firstStageRemaining)})</span>
             </b>
           </div>
@@ -564,11 +564,11 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                 : 'bg-indigo-500/10 border-indigo-400/40'
             }`}
           >
-            <span className="text-[10px] text-amber-200 flex items-center justify-center gap-1">
-              {balances.remainingStageLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3 text-emerald-400" />}
+            <span className="text-[10px] text-amber-800 dark:text-amber-200 flex items-center justify-center gap-1">
+              {balances.remainingStageLocked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
               سهمیه ۱۰٪ باقی‌مانده
             </span>
-            <b className="font-mono tabular-nums text-base text-amber-100">
+            <b className="font-mono tabular-nums text-base text-amber-900 dark:text-amber-100">
               {fa(balances.remainingPallets)}{' '}
               <span className="text-[10px] font-normal">
                 ({balances.remainingStageLocked ? 'قفل تا ساتا' : `آزاد: ${fa(balances.remainingStageAvailable)}`})
@@ -576,17 +576,17 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
             </b>
           </div>
           <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5 text-center">
-            <span className="text-[10px] text-emerald-300 block">خروج فیزیکی ثبت‌شده</span>
-            <b className="font-mono tabular-nums text-base text-emerald-200">{fa(balances.totalExited)}</b>
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-300 block">خروج فیزیکی ثبت‌شده</span>
+            <b className="font-mono tabular-nums text-base text-emerald-800 dark:text-emerald-200">{fa(balances.totalExited)}</b>
           </div>
           <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-2.5 text-center col-span-2 sm:col-span-1">
-            <span className="text-[10px] text-purple-300 block">کل پالت باقی‌مانده</span>
-            <b className="font-mono tabular-nums text-base text-purple-200">{fa(balances.totalRemaining)}</b>
+            <span className="text-[10px] text-purple-700 dark:text-purple-300 block">کل پالت باقی‌مانده</span>
+            <b className="font-mono tabular-nums text-base text-purple-800 dark:text-purple-200">{fa(balances.totalRemaining)}</b>
           </div>
         </div>
 
         {/* Section Selector Bar */}
-        <div className="flex items-center gap-2 px-5 py-2.5 bg-slate-900/50 border-b border-white/10 overflow-x-auto no-scrollbar shrink-0">
+        <div className="flex items-center gap-2 px-5 py-2.5 bg-[#F7FAF8] dark:bg-[#17201C]/55 border-b border-[#E2E9E5] dark:border-white/10 overflow-x-auto no-scrollbar shrink-0">
           {[
             { id: 'first90', label: '۱. ترخیص ۹۰٪ اول' },
             { id: 'sata10', label: '۲. ۱۰٪ باقی‌مانده و ساتا' },
@@ -599,8 +599,8 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
               onClick={() => setActiveSection(tab.id as DrawerSection)}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition-all cursor-pointer ${
                 activeSection === tab.id
-                  ? 'bg-cyan-500/25 border-cyan-400/60 text-cyan-200 shadow-sm'
-                  : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200 hover:bg-white/10'
+                  ? 'bg-cyan-500/25 border-cyan-400/60 text-teal-800 dark:text-cyan-200 shadow-sm'
+                  : 'bg-[#F3F7F5] dark:bg-white/5 border-[#E2E9E5] dark:border-white/10 text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200 hover:bg-[#E4EEE8] dark:hover:bg-white/10'
               }`}
             >
               {tab.label}
@@ -612,11 +612,11 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {isClosed && (
             <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 flex items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5 text-emerald-200">
-                <FolderCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-200">
+                <FolderCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <div>
                   <p className="font-bold">این پرونده در تاریخ {fmtJ(clearance.closure.closedDate)} توسط «{clearance.closure.closedBy || 'مدیر'}» به‌صورت قطعی مختومه شده است.</p>
-                  <p className="text-[11px] text-slate-300 mt-0.5">تمامی تاریخچه ترخیص، تایید ساتا و تراکنش‌های خروج فیزیکی به‌صورت آرشیو قابل مشاهده است.</p>
+                  <p className="text-[11px] text-[#3B4B42] dark:text-slate-300 mt-0.5">تمامی تاریخچه ترخیص، تایید ساتا و تراکنش‌های خروج فیزیکی به‌صورت آرشیو قابل مشاهده است.</p>
                 </div>
               </div>
             </div>
@@ -625,11 +625,11 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
           {/* SECTION 1: FIRST STAGE 90% */}
           {activeSection === 'first90' && (
             <form onSubmit={handleSaveFirstStage} className="space-y-4">
-              <div className="ios-glass-card p-4 rounded-2xl border border-white/10 space-y-4">
-                <div className="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
+              <div className="ios-glass-card p-4 rounded-2xl border border-[#E2E9E5] dark:border-white/10 space-y-4">
+                <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#E2E9E5] dark:border-white/10 pb-3">
                   <div>
-                    <h4 className="font-bold text-sm text-cyan-200">مدیریت مستقل مرحله اول (۹۰٪ سهمیه کل)</h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <h4 className="font-bold text-sm text-teal-800 dark:text-cyan-200">مدیریت مستقل مرحله اول (۹۰٪ سهمیه کل)</h4>
+                    <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 mt-0.5">
                       سهمیه محاسبه‌شده: {fa(balances.firstStagePallets)} پالت · خارج‌شده فیزیکی: {fa(balances.firstStageExited)} پالت · باقی‌مانده مجاز: {fa(balances.firstStageRemaining)} پالت
                     </p>
                   </div>
@@ -637,7 +637,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">وضعیت ترخیص ۹۰٪ اول:</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">وضعیت ترخیص ۹۰٪ اول:</label>
                     <select
                       value={firstStatus}
                       disabled={!canEditClearance || balances.firstStagePallets === 0}
@@ -650,14 +650,14 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                       }}
                       className="w-full glass-input rounded-xl px-3 py-2.5 text-xs outline-none"
                     >
-                      <option value="pending" className="bg-slate-900">در انتظار ترخیص اولیه</option>
-                      <option value="in_progress" className="bg-slate-900">در حال انجام ترخیص</option>
-                      <option value="completed" className="bg-slate-900">ترخیص ۹۰٪ تکمیل شده</option>
+                      <option value="pending" className="bg-white dark:bg-[#17201C]">در انتظار ترخیص اولیه</option>
+                      <option value="in_progress" className="bg-white dark:bg-[#17201C]">در حال انجام ترخیص</option>
+                      <option value="completed" className="bg-white dark:bg-[#17201C]">ترخیص ۹۰٪ تکمیل شده</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">تاریخ ترخیص ۹۰٪:</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">تاریخ ترخیص ۹۰٪:</label>
                     <JalaliDatePicker
                       value={firstDate}
                       onChange={setFirstDate}
@@ -667,7 +667,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">پالت مجاز برای خروج (حداکثر {fa(balances.firstStagePallets)}):</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">پالت مجاز برای خروج (حداکثر {fa(balances.firstStagePallets)}):</label>
                     <input
                       type="number"
                       min={balances.firstStageExited}
@@ -682,7 +682,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">مدارک مرتبط (جداشده با ویرگول):</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">مدارک مرتبط (جداشده با ویرگول):</label>
                     <input
                       type="text"
                       disabled={!canEditClearance}
@@ -694,7 +694,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">یادداشت ترخیص ۹۰٪:</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">یادداشت ترخیص ۹۰٪:</label>
                     <input
                       type="text"
                       disabled={!canEditClearance}
@@ -727,17 +727,17 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
               <div
                 className={`p-4 rounded-2xl border flex items-center justify-between gap-3 flex-wrap text-xs ${
                   balances.sataConfirmed
-                    ? 'bg-emerald-500/10 border-emerald-400/40 text-emerald-200'
+                    ? 'bg-emerald-500/10 border-emerald-400/40 text-emerald-800 dark:text-emerald-200'
                     : balances.sataReceived
                     ? 'bg-orange-500/15 border-orange-400/40 text-orange-200'
-                    : 'bg-amber-500/10 border-amber-400/40 text-amber-200'
+                    : 'bg-amber-500/10 border-amber-400/40 text-amber-800 dark:text-amber-200'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   {balances.sataConfirmed ? (
-                    <Unlock className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <Unlock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   ) : (
-                    <Lock className="w-5 h-5 text-amber-400 shrink-0" />
+                    <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                   )}
                   <div>
                     <p className="font-bold">
@@ -752,17 +752,17 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
               </div>
 
               {/* Step A: Record Sata Code Received */}
-              <form onSubmit={handleRecordSataReceived} className="ios-glass-card p-4 rounded-2xl border border-white/10 space-y-4 text-xs">
-                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                  <h4 className="font-bold text-sm text-amber-200">الف) ثبت دریافت کد ساتا (بدون آزادسازی خودکار)</h4>
+              <form onSubmit={handleRecordSataReceived} className="ios-glass-card p-4 rounded-2xl border border-[#E2E9E5] dark:border-white/10 space-y-4 text-xs">
+                <div className="flex items-center justify-between border-b border-[#E2E9E5] dark:border-white/10 pb-2.5">
+                  <h4 className="font-bold text-sm text-amber-800 dark:text-amber-200">الف) ثبت دریافت کد ساتا (بدون آزادسازی خودکار)</h4>
                   {clearance.sata.receivedBy && (
-                    <span className="text-[11px] text-slate-400">ثبت‌کننده: {clearance.sata.receivedBy}</span>
+                    <span className="text-[11px] text-[#5D6E64] dark:text-slate-400">ثبت‌کننده: {clearance.sata.receivedBy}</span>
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">کد ساتا:</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">کد ساتا:</label>
                     <input
                       type="text"
                       disabled={!canEditClearance || balances.sataConfirmed}
@@ -773,7 +773,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">تاریخ دریافت ساتا:</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">تاریخ دریافت ساتا:</label>
                     <JalaliDatePicker
                       value={sataReceivedDate}
                       onChange={setSataReceivedDate}
@@ -781,7 +781,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">شماره نامه مرجع:</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">شماره نامه مرجع:</label>
                     <input
                       type="text"
                       disabled={!canEditClearance || balances.sataConfirmed}
@@ -795,7 +795,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">مدارک ساتا (ویرگول جدا):</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">مدارک ساتا (ویرگول جدا):</label>
                     <input
                       type="text"
                       disabled={!canEditClearance || balances.sataConfirmed}
@@ -806,7 +806,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1.5">توضیحات ساتا:</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">توضیحات ساتا:</label>
                     <input
                       type="text"
                       disabled={!canEditClearance || balances.sataConfirmed}
@@ -822,7 +822,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                   {canEditClearance && !balances.sataConfirmed && (
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-bold cursor-pointer transition-all"
+                      className="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-800 dark:text-amber-200 font-bold cursor-pointer transition-all"
                     >
                       ثبت دریافت کد ساتا (بدون تایید)
                     </button>
@@ -845,27 +845,27 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
               {/* Step B: Remaining 10% clearance status (only after Sata confirmed) */}
               {balances.sataConfirmed && (
                 <div className="ios-glass-card p-4 rounded-2xl border border-indigo-400/30 space-y-3 text-xs">
-                  <h4 className="font-bold text-sm text-indigo-200">ب) ترخیص ۱۰٪ باقی‌مانده پس از تایید ساتا</h4>
+                  <h4 className="font-bold text-sm text-indigo-800 dark:text-indigo-200">ب) ترخیص ۱۰٪ باقی‌مانده پس از تایید ساتا</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1.5">وضعیت ترخیص ۱۰٪:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">وضعیت ترخیص ۱۰٪:</label>
                       <select
                         value={remStatus}
                         disabled={!canEditClearance}
                         onChange={(e) => setRemStatus(e.target.value as any)}
                         className="w-full glass-input rounded-xl px-3 py-2.5 text-xs outline-none"
                       >
-                        <option value="ready" className="bg-slate-900">آماده ترخیص ۱۰٪</option>
-                        <option value="in_progress" className="bg-slate-900">ترخیص باقی‌مانده در حال انجام</option>
-                        <option value="completed" className="bg-slate-900">ترخیص ۱۰٪ کامل شد</option>
+                        <option value="ready" className="bg-white dark:bg-[#17201C]">آماده ترخیص ۱۰٪</option>
+                        <option value="in_progress" className="bg-white dark:bg-[#17201C]">ترخیص باقی‌مانده در حال انجام</option>
+                        <option value="completed" className="bg-white dark:bg-[#17201C]">ترخیص ۱۰٪ کامل شد</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1.5">تاریخ ترخیص ۱۰٪:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">تاریخ ترخیص ۱۰٪:</label>
                       <JalaliDatePicker value={remClearanceDate} onChange={setRemClearanceDate} allowClear />
                     </div>
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1.5">یادداشت مرحله ۱۰٪:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1.5">یادداشت مرحله ۱۰٪:</label>
                       <input
                         type="text"
                         disabled={!canEditClearance}
@@ -896,9 +896,9 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
             <div className="space-y-4">
               {!isViewOnly && !isClosed && permissions.canCreateExit && (
                 <form onSubmit={handleSubmitPhysicalExit} className="ios-glass-card p-4 rounded-2xl border border-cyan-400/25 space-y-3 text-xs">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                    <h4 className="font-bold text-sm text-cyan-200 flex items-center gap-2">
-                      <Truck className="w-4 h-4 text-cyan-400" />
+                  <div className="flex items-center justify-between border-b border-[#E2E9E5] dark:border-white/10 pb-2">
+                    <h4 className="font-bold text-sm text-teal-800 dark:text-cyan-200 flex items-center gap-2">
+                      <Truck className="w-4 h-4 text-teal-600 dark:text-cyan-400" />
                       <span>{editingTxId ? 'ویرایش تراکنش خروج فیزیکی' : 'ثبت تراکنش جدید خروج فیزیکی تریلی'}</span>
                     </h4>
                     {editingTxId && (
@@ -908,7 +908,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                           setEditingTxId(null);
                           setTxError('');
                         }}
-                        className="text-slate-400 hover:text-white cursor-pointer"
+                        className="text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-white cursor-pointer"
                       >
                         انصراف از ویرایش
                       </button>
@@ -917,23 +917,23 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">مرحله سهمیه خروج:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">مرحله سهمیه خروج:</label>
                       <select
                         value={txStage}
                         onChange={(e) => setTxStage(e.target.value as 'first_90' | 'remaining_10')}
                         className="w-full glass-input rounded-xl px-3 py-2 text-xs outline-none"
                       >
-                        <option value="first_90" className="bg-slate-900">
+                        <option value="first_90" className="bg-white dark:bg-[#17201C]">
                           ۹۰٪ اول (مانده مجاز: {fa(balances.firstStageRemaining)} پالت)
                         </option>
-                        <option value="remaining_10" className="bg-slate-900">
+                        <option value="remaining_10" className="bg-white dark:bg-[#17201C]">
                           ۱۰٪ باقی‌مانده ({balances.sataConfirmed ? `آزاد: ${fa(balances.remainingStageAvailable)} پالت` : 'قفل تا تایید ساتا'})
                         </option>
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">تعداد پالت خروجی (عدد صحیح):</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">تعداد پالت خروجی (عدد صحیح):</label>
                       <input
                         type="number"
                         step={1}
@@ -946,14 +946,14 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">تاریخ خروج فیزیکی:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">تاریخ خروج فیزیکی:</label>
                       <JalaliDatePicker value={txDate} onChange={setTxDate} />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">مشخصات تریلی / پلاک:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">مشخصات تریلی / پلاک:</label>
                       <input
                         type="text"
                         value={txTruck}
@@ -963,7 +963,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">راننده / باربری:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">راننده / باربری:</label>
                       <input
                         type="text"
                         value={txDriver}
@@ -973,15 +973,15 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">اتصال به سند خروج (اختیاری):</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">اتصال به سند خروج (اختیاری):</label>
                       <select
                         value={txExitDocId}
                         onChange={(e) => setTxExitDocId(e.target.value)}
                         className="w-full glass-input rounded-xl px-3 py-2 text-xs outline-none"
                       >
-                        <option value="" className="bg-slate-900">— خروج مستقیم کوتاژ (بدون سند خروج) —</option>
+                        <option value="" className="bg-white dark:bg-[#17201C]">— خروج مستقیم کوتاژ (بدون سند خروج) —</option>
                         {linkedExits.map((ex) => (
-                          <option key={ex.id} value={ex.id} className="bg-slate-900">
+                          <option key={ex.id} value={ex.id} className="bg-white dark:bg-[#17201C]">
                             سند خروج {fa(ex.cottage)} ({ex.bl})
                           </option>
                         ))}
@@ -991,7 +991,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">مدارک خروج (بیجک / بارنامه):</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">مدارک خروج (بیجک / بارنامه):</label>
                       <input
                         type="text"
                         value={txDocsInput}
@@ -1001,7 +1001,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-300 font-semibold mb-1">یادداشت:</label>
+                      <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">یادداشت:</label>
                       <input
                         type="text"
                         value={txNotes}
@@ -1013,8 +1013,8 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                   </div>
 
                   {txError && (
-                    <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 flex items-center gap-2 font-semibold">
-                      <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                    <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-800 dark:text-rose-200 flex items-center gap-2 font-semibold">
+                      <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                       <span>{txError}</span>
                     </div>
                   )}
@@ -1032,18 +1032,18 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
               )}
 
               {/* History Table */}
-              <div className="ios-glass-card p-4 rounded-2xl border border-white/10 space-y-3">
+              <div className="ios-glass-card p-4 rounded-2xl border border-[#E2E9E5] dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-sm text-slate-200">
+                  <h4 className="font-bold text-sm text-[#222E28] dark:text-slate-200">
                     تاریخچه تراکنش‌های خروج فیزیکی ({fa(docPhysicalExits.length)})
                   </h4>
-                  <span className="text-xs text-slate-400 font-mono tabular-nums">
+                  <span className="text-xs text-[#5D6E64] dark:text-slate-400 font-mono tabular-nums">
                     مجموع خارج‌شده: {fa(balances.totalExited)} از {fa(balances.totalPallets)} پالت
                   </span>
                 </div>
 
                 {docPhysicalExits.length === 0 ? (
-                  <div className="text-center py-8 text-xs text-slate-400">
+                  <div className="text-center py-8 text-xs text-[#5D6E64] dark:text-slate-400">
                     هنوز هیچ خروج فیزیکی برای این کوتاژ ثبت نشده است.
                   </div>
                 ) : (
@@ -1053,38 +1053,38 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                       return (
                         <div
                           key={tx.id}
-                          className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-3 flex-wrap text-xs"
+                          className="p-3 rounded-xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 flex items-center justify-between gap-3 flex-wrap text-xs"
                         >
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-mono tabular-nums font-bold text-emerald-300">
+                              <span className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-300">
                                 {fa(tx.pallets)} پالت
                               </span>
                               <span className="text-slate-500">·</span>
                               <span
                                 className={`font-semibold ${
-                                  tx.stage === 'first_90' ? 'text-cyan-300' : 'text-indigo-300'
+                                  tx.stage === 'first_90' ? 'text-teal-700 dark:text-cyan-300' : 'text-indigo-700 dark:text-indigo-300'
                                 }`}
                               >
                                 {tx.stage === 'first_90' ? 'مرحله اول (۹۰٪)' : 'سهمیه ۱۰٪ باقی‌مانده'}
                               </span>
                               <span className="text-slate-500">·</span>
-                              <span className="text-slate-200 font-semibold">{tx.truckInfo}</span>
+                              <span className="text-[#222E28] dark:text-slate-200 font-semibold">{tx.truckInfo}</span>
                               {tx.driverInfo && (
                                 <>
                                   <span className="text-slate-500">·</span>
-                                  <span className="text-slate-300">{tx.driverInfo}</span>
+                                  <span className="text-[#3B4B42] dark:text-slate-300">{tx.driverInfo}</span>
                                 </>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
+                            <div className="flex items-center gap-2 flex-wrap text-[11px] text-[#5D6E64] dark:text-slate-400">
                               <span>تاریخ: {fmtJ(tx.exitDate)}</span>
                               <span>·</span>
                               <span>مسئول: {tx.responsibleUser}</span>
                               {linkedEx && (
                                 <>
                                   <span>·</span>
-                                  <span className="text-blue-300">متصل به سند خروج {fa(linkedEx.cottage)}</span>
+                                  <span className="text-sky-700 dark:text-blue-300">متصل به سند خروج {fa(linkedEx.cottage)}</span>
                                 </>
                               )}
                               {tx.documents.length > 0 && (
@@ -1096,7 +1096,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                               {tx.notes && (
                                 <>
                                   <span>·</span>
-                                  <span className="text-slate-300">{tx.notes}</span>
+                                  <span className="text-[#3B4B42] dark:text-slate-300">{tx.notes}</span>
                                 </>
                               )}
                             </div>
@@ -1107,7 +1107,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleStartEditTx(tx)}
-                                className="p-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 cursor-pointer"
+                                className="p-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-teal-700 dark:text-cyan-300 cursor-pointer"
                                 title="ویرایش (نیازمند رمز مدیر)"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -1116,7 +1116,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteTx(tx)}
-                                  className="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 cursor-pointer"
+                                  className="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-700 dark:text-rose-300 cursor-pointer"
                                   title="حذف (نیازمند رمز مدیر)"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1135,36 +1135,36 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
 
           {/* SECTION 4: FINAL CASE CLOSURE */}
           {activeSection === 'closure' && (
-            <div className="ios-glass-card p-5 rounded-2xl border border-white/10 space-y-4 text-xs">
-              <div className="border-b border-white/10 pb-3">
-                <h4 className="font-bold text-sm text-emerald-200 flex items-center gap-2">
-                  <FolderCheck className="w-4 h-4 text-emerald-400" />
+            <div className="ios-glass-card p-5 rounded-2xl border border-[#E2E9E5] dark:border-white/10 space-y-4 text-xs">
+              <div className="border-b border-[#E2E9E5] dark:border-white/10 pb-3">
+                <h4 className="font-bold text-sm text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+                  <FolderCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>بررسی شروط و اختتام نهایی پرونده</span>
                 </h4>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 mt-1">
                   پرونده هرگز با تکمیل تشریفات گمرکی به‌صورت خودکار بسته نمی‌شود و نیازمند خروج فیزیکی ۱۰۰٪ پالت‌ها و تایید کاربر مجاز است.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10">
                   <span>تطبیق خروج فیزیکی کل پالت‌ها ({fa(balances.totalExited)} از {fa(balances.totalPallets)})</span>
-                  <span className={balances.isFullyExited ? 'text-emerald-300 font-bold' : 'text-amber-300 font-bold'}>
+                  <span className={balances.isFullyExited ? 'text-emerald-700 dark:text-emerald-300 font-bold' : 'text-amber-700 dark:text-amber-300 font-bold'}>
                     {balances.isFullyExited ? 'تکمیل شده ✓' : `${fa(balances.totalRemaining)} پالت باقی‌مانده`}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10">
                   <span>تکمیل ترخیص ۹۰٪ اول</span>
-                  <span className={balances.firstStagePallets === 0 || clearance.firstStage.status === 'completed' ? 'text-emerald-300 font-bold' : 'text-amber-300 font-bold'}>
+                  <span className={balances.firstStagePallets === 0 || clearance.firstStage.status === 'completed' ? 'text-emerald-700 dark:text-emerald-300 font-bold' : 'text-amber-700 dark:text-amber-300 font-bold'}>
                     {balances.firstStagePallets === 0 || clearance.firstStage.status === 'completed' ? 'تکمیل شده ✓' : 'در انتظار تکمیل'}
                   </span>
                 </div>
 
                 {balances.remainingPallets > 0 && (
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10">
                     <span>تایید نهایی ساتا و تکمیل ترخیص ۱۰٪</span>
-                    <span className={balances.sataConfirmed && clearance.remainingStage.status === 'completed' ? 'text-emerald-300 font-bold' : 'text-amber-300 font-bold'}>
+                    <span className={balances.sataConfirmed && clearance.remainingStage.status === 'completed' ? 'text-emerald-700 dark:text-emerald-300 font-bold' : 'text-amber-700 dark:text-amber-300 font-bold'}>
                       {balances.sataConfirmed && clearance.remainingStage.status === 'completed'
                         ? 'تایید و تکمیل شده ✓'
                         : !balances.sataConfirmed
@@ -1176,7 +1176,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
               </div>
 
               {!closureCheck.canClose && !isClosed && (
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 space-y-1">
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 space-y-1">
                   <p className="font-bold">موانع اختتام پرونده:</p>
                   <ul className="list-disc list-inside space-y-0.5 text-[11px]">
                     {closureCheck.reasons.map((r, i) => (
@@ -1189,7 +1189,7 @@ export const Clearance9010Drawer: React.FC<Clearance9010DrawerProps> = ({
               {!isClosed && !isViewOnly && (
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">یادداشت اختتام نهایی (اختیاری):</label>
+                    <label className="block text-[#3B4B42] dark:text-slate-300 font-semibold mb-1">یادداشت اختتام نهایی (اختیاری):</label>
                     <input
                       type="text"
                       value={closureNotes}

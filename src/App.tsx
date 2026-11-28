@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Navbar } from './components/Navbar';
+import { SidebarRail } from './components/SidebarRail';
+import { DashboardView } from './components/DashboardView';
 import { LoginGate, UserRole } from './components/LoginGate';
 import { CompanyOnboardingWizard } from './components/CompanyOnboardingWizard';
 import { CompanySettingsModal } from './components/CompanySettingsModal';
@@ -27,6 +29,8 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileToolsView } from './components/MobileToolsView';
 import { useDeviceEnvironment } from './hooks/useDeviceEnvironment';
+import { useTheme } from './hooks/useTheme';
+import { printBatchReceipts } from './utils/print';
 import {
   initializeSecurity,
   getIdleTimeoutMinutes,
@@ -121,6 +125,7 @@ import {
 
 export default function App() {
   const device = useDeviceEnvironment();
+  const { theme, toggleTheme } = useTheme();
   const [previewBypassed, setPreviewBypassed] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem('ctm_preview_bypass') === '1';
@@ -150,9 +155,21 @@ export default function App() {
   const enableImport = company ? company.enableImport : false;
   const enableExport = company ? company.enableExport : false;
 
-  const [mainTab, setMainTab] = useState<MainTabType>('entry');
+  const [mainTab, setMainTab] = useState<MainTabType>('dashboard');
   const [entrySubTab, setEntrySubTab] = useState<EntrySubTab>('docs');
   const [exitSubTab, setExitSubTab] = useState<ExitSubTab>('docs');
+
+  const lettersCount = React.useMemo(() => {
+    try {
+      const key = companyId ? `gm_t_${companyId}_customs_letters` : 'gm_customs_letters_user';
+      const raw = localStorage.getItem(key);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.length : 0;
+    } catch {
+      return 0;
+    }
+  }, [companyId, mainTab]);
 
   // Modals State
   const [isCloudDbModalOpen, setIsCloudDbModalOpen] = useState(false);
@@ -661,16 +678,13 @@ export default function App() {
     const mq = window.matchMedia('(min-width: 768px)');
     const fallbackIfDesktop = () => {
       if (mq.matches) {
-        if (enableImport && activePermissions.canViewEntry) setMainTab('entry');
-        else if (enableExport && activePermissions.canViewExit) setMainTab('exit');
-        else if (activePermissions.canViewReports) setMainTab('reports');
-        else setMainTab('letters');
+        setMainTab('dashboard');
       }
     };
     fallbackIfDesktop();
     mq.addEventListener('change', fallbackIfDesktop);
     return () => mq.removeEventListener('change', fallbackIfDesktop);
-  }, [mainTab, enableImport, enableExport, activePermissions]);
+  }, [mainTab]);
 
   const handleLoginSuccess = async () => {
     setAuthExternalError('');
@@ -2384,11 +2398,43 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-transparent text-[#f1f5f9] pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-24 relative overflow-x-clip selection:bg-cyan-500/30">
+    <div className="min-h-[100dvh] bg-transparent text-[#17201B] dark:text-[#EEF3F0] pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-16 md:pr-[100px] relative overflow-x-clip selection:bg-emerald-500/25">
       <OfflineIndicator />
 
-      {/* Top Bar (Desktop full toolbar; Mobile slim title-only header) */}
+      {/* Desktop Floating RTL Vertical Sidebar Rail (V22 Style) */}
+      <SidebarRail
+        activeTab={mainTab}
+        onSelectTab={(tab) => {
+          setMainTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        company={company}
+        canViewEntry={enableImport && activePermissions.canViewEntry}
+        canViewExit={enableExport && activePermissions.canViewExit}
+        canViewReports={activePermissions.canViewReports}
+        canViewLetters={activePermissions.canViewLetters !== false}
+        entryCount={docs.length}
+        exitCount={exits.length}
+        unreadNotificationsCount={unreadNotificationsCount}
+        pendingTasksCount={pendingTasksCount}
+        overdueTasksCount={overdueTasksCount}
+        onOpenNotifications={() => setIsNotificationDrawerOpen(true)}
+        onOpenDailyTasks={() => setIsDailyTasksDrawerOpen(true)}
+        onOpenCompanySettings={canOpenCompanySettings ? () => setIsCompanySettingsOpen(true) : undefined}
+        onOpenSecurityCenter={() => setIsSecurityModalOpen(true)}
+        onOpenSummaryModal={activePermissions.canViewSummaryModal ? () => setIsSummaryModalOpen(true) : undefined}
+        onOpenCloudDb={activePermissions.canAccessCloudDb ? () => setIsCloudDbModalOpen(true) : undefined}
+        isCloudSyncing={isCloudSyncing}
+        onLogout={handleLogout}
+      />
+
+      {/* Sleek 3-Zone Top Header Bar */}
       <Navbar
+        activeTab={mainTab}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onLogout={handleLogout}
         onClearAllData={handleClearAllData}
         onOpenCloudDb={activePermissions.canAccessCloudDb ? () => setIsCloudDbModalOpen(true) : undefined}
@@ -2398,6 +2444,28 @@ export default function App() {
         onOpenCompanySettings={canOpenCompanySettings ? () => setIsCompanySettingsOpen(true) : undefined}
         onOpenNotifications={() => setIsNotificationDrawerOpen(true)}
         onOpenDailyTasks={() => setIsDailyTasksDrawerOpen(true)}
+        onQuickCreateEntry={
+          enableImport && activePermissions.canCreateEntry && userRole !== 'viewer'
+            ? () => {
+                setEditingDoc(null);
+                setMainTab('entry');
+                setEntrySubTab('docs');
+                setMobileEntryMode('form');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            : undefined
+        }
+        onQuickCreateExit={
+          enableExport && activePermissions.canCreateExit && userRole !== 'viewer'
+            ? () => {
+                setEditingExitDoc(null);
+                setMainTab('exit');
+                setExitSubTab('docs');
+                setMobileExitMode('form');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            : undefined
+        }
         unreadNotificationsCount={unreadNotificationsCount}
         pendingTasksCount={pendingTasksCount}
         overdueTasksCount={overdueTasksCount}
@@ -2410,160 +2478,81 @@ export default function App() {
         isCloudSyncing={isCloudSyncing}
       />
 
-      {/* Tabs Navigation - Desktop & Tablet Floating Glass Capsule Dock (mobile uses MobileBottomNav) */}
-      <nav className="hidden md:block relative z-10 max-w-[1460px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
-        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-white/8">
-          <div className="w-full sm:w-auto ios-glass-pill p-1.5 sm:p-2 rounded-2xl sm:rounded-full grid grid-cols-2 sm:grid-cols-4 lg:flex lg:items-center gap-1.5 sm:gap-2">
-            {/* Section 1: ورود کالا (Import Module) */}
-            {enableImport && activePermissions.canViewEntry && (
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setMainTab('entry')}
-                className={`relative min-h-[44px] flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full font-bold transition-colors duration-200 cursor-pointer ${
-                  mainTab === 'entry'
-                    ? 'text-white'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                {mainTab === 'entry' && (
-                  <motion.div
-                    layoutId="mainTabIndicator"
-                    className="absolute inset-0 rounded-xl sm:rounded-full bg-gradient-to-b from-cyan-400/35 via-cyan-500/20 to-transparent border border-cyan-300/60"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
-                  />
-                )}
-                <div className={`relative z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors ${
-                  mainTab === 'entry' ? 'bg-cyan-400/25 text-cyan-200 shadow-[0_0_10px_rgba(6,182,212,0.6)]' : 'bg-white/5 text-slate-400'
-                }`}>
-                  <PackageCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400" />
-                </div>
-                <span className="relative z-10 font-lalezar text-xs sm:text-sm md:text-base tracking-wide whitespace-nowrap drop-shadow-xs">
-                  ورود کالا
-                </span>
-                <span className={`relative z-10 hidden md:inline-flex text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border transition-colors ${
-                  mainTab === 'entry'
-                    ? 'bg-cyan-400/20 border-cyan-400/50 text-cyan-200 shadow-xs'
-                    : 'bg-white/5 border-white/10 text-slate-400'
-                }`}>
-                  {fa(docs.length)}
-                </span>
-              </motion.button>
-            )}
-
-            {/* Section 2: خروج کالا (Export Module) */}
-            {enableExport && activePermissions.canViewExit && (
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setMainTab('exit')}
-                className={`relative min-h-[44px] flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full font-bold transition-colors duration-200 cursor-pointer ${
-                  mainTab === 'exit'
-                    ? 'text-white'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                {mainTab === 'exit' && (
-                  <motion.div
-                    layoutId="mainTabIndicator"
-                    className="absolute inset-0 rounded-xl sm:rounded-full bg-gradient-to-b from-blue-500/35 via-indigo-500/20 to-transparent border border-blue-400/60"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
-                  />
-                )}
-                <div className={`relative z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors ${
-                  mainTab === 'exit' ? 'bg-blue-500/25 text-blue-200' : 'bg-white/5 text-slate-400'
-                }`}>
-                  <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-400" />
-                </div>
-                <span className="relative z-10 font-lalezar text-xs sm:text-sm md:text-base tracking-wide whitespace-nowrap">
-                  خروج کالا
-                </span>
-                <span className={`relative z-10 hidden md:inline-flex text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border transition-colors ${
-                  mainTab === 'exit'
-                    ? 'bg-blue-500/20 border-blue-400/50 text-blue-200'
-                    : 'bg-white/5 border-white/10 text-slate-400'
-                }`}>
-                  {fa(exits.length)}
-                </span>
-              </motion.button>
-            )}
-
-            {/* Section 3: گزارش‌گیری */}
-            {activePermissions.canViewReports && (
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setMainTab('reports')}
-                className={`relative min-h-[44px] flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full font-bold transition-colors duration-200 cursor-pointer ${
-                  mainTab === 'reports'
-                    ? 'text-white'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                {mainTab === 'reports' && (
-                  <motion.div
-                    layoutId="mainTabIndicator"
-                    className="absolute inset-0 rounded-xl sm:rounded-full bg-gradient-to-b from-emerald-500/35 via-teal-500/20 to-transparent border border-emerald-400/60"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
-                  />
-                )}
-                <div className={`relative z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors ${
-                  mainTab === 'reports' ? 'bg-emerald-500/25 text-emerald-200' : 'bg-white/5 text-slate-400'
-                }`}>
-                  <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
-                </div>
-                <span className="relative z-10 font-lalezar text-xs sm:text-sm md:text-base tracking-wide whitespace-nowrap">
-                  گزارش‌گیری
-                </span>
-                <span className={`relative z-10 hidden md:inline-flex text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border transition-colors ${
-                  mainTab === 'reports'
-                    ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200'
-                    : 'bg-white/5 border-white/10 text-slate-400'
-                }`}>
-                  تحلیلی
-                </span>
-              </motion.button>
-            )}
-
-            {/* Section 4: بانک نامه‌ها و الگوهای گمرکی */}
-            {activePermissions.canViewLetters !== false && (
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                onClick={() => setMainTab('letters')}
-                className={`relative min-h-[44px] flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-full font-bold transition-colors duration-200 cursor-pointer ${
-                  mainTab === 'letters'
-                    ? 'text-white'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
-                }`}
-              >
-                {mainTab === 'letters' && (
-                  <motion.div
-                    layoutId="mainTabIndicator"
-                    className="absolute inset-0 rounded-xl sm:rounded-full bg-gradient-to-b from-amber-500/35 via-orange-500/20 to-transparent border border-amber-400/60"
-                    transition={{ type: 'spring', bounce: 0.15, duration: 0.35 }}
-                  />
-                )}
-                <div className={`relative z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-colors ${
-                  mainTab === 'letters' ? 'bg-amber-500/25 text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.6)]' : 'bg-white/5 text-slate-400'
-                }`}>
-                  <FileSignature className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
-                </div>
-                <span className="relative z-10 font-lalezar text-xs sm:text-sm md:text-base tracking-wide whitespace-nowrap drop-shadow-xs">
-                  آرشیو تصاویر نامه‌ها
-                </span>
-                <span className={`relative z-10 hidden md:inline-flex text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border transition-colors ${
-                  mainTab === 'letters'
-                    ? 'bg-amber-500/25 border-amber-400/50 text-amber-200 shadow-xs'
-                    : 'bg-white/5 border-white/10 text-slate-400'
-                }`}>
-                  تصاویر و جستجو
-                </span>
-              </motion.button>
-            )}
-          </div>
-        </div>
-      </nav>
-
       {/* Main Content Area (no z-index stacking trap so child modals/lightboxes paint above bars) */}
-      <main className="relative max-w-[1460px] mx-auto px-3 sm:px-6 pt-3 sm:pt-5 md:pt-6">
+      <main className="relative max-w-[1440px] mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6">
         <AnimatePresence mode="wait">
+          {/* SECTION 0: V22 BENTO DASHBOARD (DEFAULT HOME) */}
+          {mainTab === 'dashboard' && (
+            <motion.div
+              key="main-tab-dashboard"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <DashboardView
+                theme={theme}
+                company={company}
+                member={workspace?.member || null}
+                docs={docs}
+                batches={batches}
+                exits={exits}
+                labRecords={labRecords}
+                physicalExits={physicalExits}
+                dailyTasks={dailyTasks}
+                notifications={notifications}
+                lettersCount={lettersCount}
+                enableImport={enableImport && activePermissions.canViewEntry}
+                enableExport={enableExport && activePermissions.canViewExit}
+                canCreateEntry={activePermissions.canCreateEntry && userRole !== 'viewer'}
+                canCreateExit={activePermissions.canCreateExit && userRole !== 'viewer'}
+                onNavigate={(tab, sub) => {
+                  setMainTab(tab);
+                  if (tab === 'entry' && sub) setEntrySubTab(sub);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onQuickCreateEntry={() => {
+                  setEditingDoc(null);
+                  setMainTab('entry');
+                  setEntrySubTab('docs');
+                  setMobileEntryMode('form');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onQuickCreateExit={() => {
+                  setEditingExitDoc(null);
+                  setMainTab('exit');
+                  setExitSubTab('docs');
+                  setMobileExitMode('form');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenDailyTasks={() => setIsDailyTasksDrawerOpen(true)}
+                onOpenNotifications={() => setIsNotificationDrawerOpen(true)}
+                onToggleTaskComplete={(taskId) => {
+                  const target = dailyTasks.find((t) => t.id === taskId);
+                  if (!target) return;
+                  const nextStatus = target.status === 'completed' ? 'pending' : 'completed';
+                  handleUpdateDailyTask({
+                    ...target,
+                    status: nextStatus,
+                    completionDate: nextStatus === 'completed' ? todayJ() : null,
+                    completedAt: nextStatus === 'completed' ? Date.now() : undefined,
+                  });
+                }}
+                onPrintBatch={(batch, memberDocs, exitCottage) => {
+                  if (exitCottage) {
+                    printBatchReceipts(batch, memberDocs, {
+                      exitCottage,
+                      ownerCompany: company?.name || '',
+                    });
+                  } else {
+                    setMainTab('entry');
+                    setEntrySubTab('consolidation');
+                  }
+                }}
+              />
+            </motion.div>
+          )}
+
           {/* SECTION 1: GOODS ENTRY (ورود کالا - Import Module) */}
           {mainTab === 'entry' && enableImport && activePermissions.canViewEntry && (
             <motion.div
@@ -2571,34 +2560,34 @@ export default function App() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.24, ease: 'easeOut' }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-5 sm:space-y-6"
             >
               {/* Sub-Tabs for Goods Entry */}
-              <div className="flex items-center gap-1.5 sm:gap-2 ios-glass-pill p-1.5 rounded-full w-fit max-w-full overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5 ios-glass-pill p-1.5 rounded-2xl w-fit max-w-full overflow-x-auto no-scrollbar">
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setEntrySubTab('docs')}
-                  className={`min-h-[40px] flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold shrink-0 transition-colors ${
+                  className={`min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-colors cursor-pointer ${
                     entrySubTab === 'docs'
-                      ? 'bg-gradient-to-b from-cyan-400/30 to-cyan-500/15 text-cyan-200 border border-cyan-400/60'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent'
+                      ? 'bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017] shadow-sm'
+                      : 'text-[#4B5B52] dark:text-[#9DB0A5] hover:text-[#17201B] dark:hover:text-white hover:bg-[#EDF3EF] dark:hover:bg-white/6'
                   }`}
                 >
-                  <PackageCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400" />
+                  <PackageCheck className="w-4 h-4" />
                   <span>ثبت ورود کالا</span>
                 </motion.button>
 
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setEntrySubTab('consolidation')}
-                  className={`min-h-[40px] flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold shrink-0 transition-colors ${
+                  className={`min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-colors cursor-pointer ${
                     entrySubTab === 'consolidation'
-                      ? 'bg-gradient-to-b from-amber-400/30 to-orange-500/15 text-amber-200 border border-amber-400/60'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent'
+                      ? 'bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017] shadow-sm'
+                      : 'text-[#4B5B52] dark:text-[#9DB0A5] hover:text-[#17201B] dark:hover:text-white hover:bg-[#EDF3EF] dark:hover:bg-white/6'
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+                  <Layers className="w-4 h-4" />
                   <span>تجمیع</span>
                 </motion.button>
               </div>
@@ -2607,35 +2596,35 @@ export default function App() {
             {entrySubTab === 'docs' && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <h2 className="font-lalezar text-2xl font-normal text-slate-100 tracking-wide">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#17201B] dark:text-white">
                     ثبت و مدیریت کوتاژهای ورودی
                   </h2>
                 </div>
 
                 {/* Mobile View Mode Switcher (< lg) */}
-                <div className="lg:hidden flex items-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-2xl">
+                <div className="lg:hidden flex items-center gap-1.5 p-1.5 bg-white dark:bg-[#17201C] border border-[#E2E9E5] dark:border-white/10 rounded-2xl">
                   <button
                     type="button"
                     onClick={() => setMobileEntryMode('list')}
-                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
+                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                       mobileEntryMode === 'list'
-                        ? 'bg-gradient-to-r from-cyan-500/30 to-blue-500/20 text-cyan-200 border border-cyan-400/50'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017]'
+                        : 'text-[#4B5B52] dark:text-[#9DB0A5]'
                     }`}
                   >
-                    <ListFilter className="w-4 h-4 text-cyan-400" />
+                    <ListFilter className="w-4 h-4" />
                     <span>مشاهده لیست اسناد ({fa(filteredEntryDocs.length)})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setMobileEntryMode('form')}
-                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
+                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                       mobileEntryMode === 'form'
-                        ? 'bg-gradient-to-r from-amber-500/30 to-amber-600/20 text-amber-200 border border-amber-400/50'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#10B981] text-white dark:bg-[#34D399] dark:text-[#052017]'
+                        : 'text-[#4B5B52] dark:text-[#9DB0A5]'
                     }`}
                   >
-                    <PlusCircle className="w-4 h-4 text-amber-400" />
+                    <PlusCircle className="w-4 h-4" />
                     <span>{editingDoc ? 'ویرایش کوتاژ' : 'ثبت کوتاژ ورودی جدید'}</span>
                   </button>
                 </div>
@@ -2691,7 +2680,7 @@ export default function App() {
                           {entrySearch && (
                             <button
                               onClick={() => setEntrySearch('')}
-                              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
+                              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#65776D] hover:text-[#17201B] dark:text-slate-400 dark:hover:text-white p-1"
                               title="پاکسازی جست‌وجو"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -2702,24 +2691,21 @@ export default function App() {
                         {/* Toggle Date Range Filter Button */}
                         <button
                           onClick={() => setShowEntryDateFilter(!showEntryDateFilter)}
-                          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
+                          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                             entryStartDate || entryEndDate
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-md shadow-amber-500/10 font-bold'
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/45 font-bold'
                               : showEntryDateFilter
-                              ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                              : 'border-white/10 text-slate-400 hover:text-white hover:bg-white/5'
+                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40'
+                              : 'border-[#DCE5E0] dark:border-white/10 text-[#4B5B52] dark:text-slate-300 hover:bg-[#EDF3EF] dark:hover:bg-white/5'
                           }`}
                         >
-                          <Calendar className="w-4 h-4 text-amber-400" />
+                          <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span>بازه زمانی</span>
-                          {(entryStartDate || entryEndDate) && (
-                            <span className="w-2 h-2 rounded-full bg-amber-400" />
-                          )}
                         </button>
                       </div>
 
                       {/* Status Filter Chips */}
-                      <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-white/5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#E8EFEA] dark:border-white/8">
                         <div className="flex gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap text-xs max-w-full pb-0.5">
                           {[
                             { id: 'all', label: 'همه' },
@@ -2732,10 +2718,10 @@ export default function App() {
                             <button
                               key={f.id}
                               onClick={() => setEntryFilter(f.id as EntryFilterType)}
-                              className={`min-h-[40px] px-3 py-1.5 rounded-xl border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                              className={`min-h-[38px] px-3 py-1.5 rounded-xl border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                                 entryFilter === f.id
-                                  ? 'bg-cyan-500/20 text-cyan-300 font-bold border-cyan-500/40'
-                                  : 'border-white/10 text-slate-400 hover:text-white hover:bg-white/5'
+                                  ? 'bg-[#1F2723] text-white border-[#1F2723] dark:bg-[#34D399] dark:text-[#052017] dark:border-[#34D399] font-bold'
+                                  : 'border-[#DCE5E0] dark:border-white/10 text-[#4B5B52] dark:text-slate-300 hover:bg-[#EDF3EF] dark:hover:bg-white/5'
                               }`}
                             >
                               {f.label}
@@ -2743,16 +2729,16 @@ export default function App() {
                           ))}
                         </div>
 
-                        <div className="text-[11px] text-slate-400 font-mono">
+                        <div className="text-[11px] text-[#65776D] dark:text-slate-400 font-mono tabular-nums">
                           نمایش {fa(filteredEntryDocs.length)} از {fa(docs.length)} سند
                         </div>
                       </div>
 
                       {/* Expandable Date Range Box */}
                       {(showEntryDateFilter || entryStartDate || entryEndDate) && (
-                        <div className="p-3 bg-slate-950/60 rounded-xl border border-white/10 space-y-3 animate-in fade-in slide-in-from-top-1">
-                          <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-                            <div className="flex items-center gap-1.5 text-amber-300">
+                        <div className="p-3 bg-[#F6F9F7] dark:bg-[#111916] rounded-xl border border-[#DCE5E0] dark:border-white/10 space-y-3">
+                          <div className="flex items-center justify-between text-xs font-semibold text-[#17201B] dark:text-slate-200">
+                            <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
                               <Calendar className="w-3.5 h-3.5" />
                               <span>فیلتر بر اساس تاریخ تخلیه / ورود</span>
                             </div>
@@ -2762,7 +2748,7 @@ export default function App() {
                                   setEntryStartDate(null);
                                   setEntryEndDate(null);
                                 }}
-                                className="flex items-center gap-1 text-[11px] text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg border border-rose-500/30 transition-colors"
+                                className="flex items-center gap-1 text-[11px] text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg border border-rose-500/30 transition-colors cursor-pointer"
                               >
                                 <X className="w-3 h-3" />
                                 <span>حذف فیلتر تاریخ</span>
@@ -2772,7 +2758,7 @@ export default function App() {
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[11px] text-slate-400 mb-1">از تاریخ:</label>
+                              <label className="block text-[11px] text-[#5A6B62] dark:text-slate-400 mb-1">از تاریخ:</label>
                               <JalaliDatePicker
                                 value={entryStartDate}
                                 onChange={setEntryStartDate}
@@ -2782,7 +2768,7 @@ export default function App() {
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-slate-400 mb-1">تا تاریخ:</label>
+                              <label className="block text-[11px] text-[#5A6B62] dark:text-slate-400 mb-1">تا تاریخ:</label>
                               <JalaliDatePicker
                                 value={entryEndDate}
                                 onChange={setEntryEndDate}
@@ -2793,29 +2779,29 @@ export default function App() {
                           </div>
 
                           {/* Quick Presets */}
-                          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-white/5 text-xs">
-                            <span className="text-[11px] text-slate-400">میانبرهای زمان:</span>
+                          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#E2E9E5] dark:border-white/8 text-xs">
+                            <span className="text-[11px] text-[#5A6B62] dark:text-slate-400">میانبرهای زمان:</span>
                             <button
                               onClick={() => setEntryPreset('today')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               امروز
                             </button>
                             <button
                               onClick={() => setEntryPreset('7days')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               ۷ روز اخیر
                             </button>
                             <button
                               onClick={() => setEntryPreset('30days')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               ۳۰ روز اخیر
                             </button>
                             <button
                               onClick={() => setEntryPreset('thisYear')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               امسال ({fa(todayJ().jy)})
                             </button>
@@ -2826,13 +2812,13 @@ export default function App() {
 
                     {/* Cards List */}
                     {filteredEntryDocs.length === 0 ? (
-                      <div className="glass-panel rounded-3xl p-10 sm:p-14 text-center space-y-4 border border-cyan-500/20 relative overflow-hidden">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/10 border border-cyan-400/40 flex items-center justify-center mx-auto shadow-[0_0_25px_rgba(6,182,212,0.25)]">
-                          <PackageCheck className="w-8 h-8 text-cyan-400" />
+                      <div className="glass-panel rounded-3xl p-10 sm:p-14 text-center space-y-4">
+                        <div className="w-16 h-16 rounded-2xl bg-[#E6F4EE] dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center mx-auto">
+                          <PackageCheck className="w-8 h-8 text-[#059669] dark:text-emerald-400" />
                         </div>
                         <div>
-                          <h4 className="font-lalezar text-xl text-slate-100 font-normal">کوتاژ ورودی یافت نشد</h4>
-                          <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1 leading-relaxed">
+                          <h4 className="text-lg font-bold text-[#17201B] dark:text-white">کوتاژ ورودی یافت نشد</h4>
+                          <p className="text-xs text-[#65776D] dark:text-slate-400 max-w-sm mx-auto mt-1 leading-relaxed">
                             عبارت جست‌وجو یا فیلترهای بازه تاریخی را تغییر دهید یا از طریق فرم، کوتاژ جدیدی ثبت کنید.
                           </p>
                         </div>
@@ -2844,7 +2830,7 @@ export default function App() {
                               setEntryStartDate(null);
                               setEntryEndDate(null);
                             }}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition-all shadow-sm"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017] text-xs font-bold transition-all cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                             <span>پاکسازی فیلترها و جست‌وجو</span>
@@ -2946,17 +2932,17 @@ export default function App() {
               className="space-y-5 sm:space-y-6"
             >
               {/* Sub-Tabs for Goods Exit */}
-              <div className="flex items-center gap-1.5 sm:gap-2 ios-glass-pill p-1.5 rounded-full w-fit max-w-full overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-1.5 ios-glass-pill p-1.5 rounded-2xl w-fit max-w-full overflow-x-auto no-scrollbar">
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setExitSubTab('docs')}
-                  className={`min-h-[40px] flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold shrink-0 transition-colors ${
+                  className={`min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-colors cursor-pointer ${
                     exitSubTab === 'docs'
-                      ? 'bg-gradient-to-b from-blue-500/35 to-indigo-500/20 text-blue-200 border border-blue-400/60'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent'
+                      ? 'bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017] shadow-sm'
+                      : 'text-[#4B5B52] dark:text-[#9DB0A5] hover:text-[#17201B] dark:hover:text-white hover:bg-[#EDF3EF] dark:hover:bg-white/6'
                   }`}
                 >
-                  <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-400" />
+                  <LogOut className="w-4 h-4" />
                   <span>ترخیص کالا</span>
                 </motion.button>
 
@@ -2964,13 +2950,13 @@ export default function App() {
                   <motion.button
                     whileTap={{ scale: 0.97 }}
                     onClick={() => setExitSubTab('lab')}
-                    className={`min-h-[40px] flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold shrink-0 transition-colors ${
+                    className={`min-h-[40px] flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition-colors cursor-pointer ${
                       exitSubTab === 'lab'
-                        ? 'bg-gradient-to-b from-purple-500/35 to-pink-500/20 text-purple-200 border border-purple-400/60'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-white/5 border border-transparent'
+                        ? 'bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017] shadow-sm'
+                        : 'text-[#4B5B52] dark:text-[#9DB0A5] hover:text-[#17201B] dark:hover:text-white hover:bg-[#EDF3EF] dark:hover:bg-white/6'
                     }`}
                   >
-                    <FlaskConical className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-400" />
+                    <FlaskConical className="w-4 h-4" />
                     <span>سوابق آزمایشگاه</span>
                   </motion.button>
                 )}
@@ -2980,35 +2966,35 @@ export default function App() {
             {exitSubTab === 'docs' && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <h2 className="font-lalezar text-2xl font-normal text-slate-100 tracking-wide">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[#17201B] dark:text-white">
                     ثبت و مدیریت اسناد خروجی
                   </h2>
                 </div>
 
                 {/* Mobile View Mode Switcher (< lg) */}
-                <div className="lg:hidden flex items-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-2xl">
+                <div className="lg:hidden flex items-center gap-1.5 p-1.5 bg-white dark:bg-[#17201C] border border-[#E2E9E5] dark:border-white/10 rounded-2xl">
                   <button
                     type="button"
                     onClick={() => setMobileExitMode('list')}
-                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
+                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                       mobileExitMode === 'list'
-                        ? 'bg-gradient-to-r from-emerald-500/30 to-teal-500/20 text-emerald-200 border border-emerald-400/50'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017]'
+                        : 'text-[#4B5B52] dark:text-[#9DB0A5]'
                     }`}
                   >
-                    <ListFilter className="w-4 h-4 text-emerald-400" />
+                    <ListFilter className="w-4 h-4" />
                     <span>مشاهده اسناد خروج ({fa(filteredExits.length)})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setMobileExitMode('form')}
-                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
+                    className={`min-h-[44px] flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                       mobileExitMode === 'form'
-                        ? 'bg-gradient-to-r from-amber-500/30 to-amber-600/20 text-amber-200 border border-amber-400/50'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#10B981] text-white dark:bg-[#34D399] dark:text-[#052017]'
+                        : 'text-[#4B5B52] dark:text-[#9DB0A5]'
                     }`}
                   >
-                    <PlusCircle className="w-4 h-4 text-amber-400" />
+                    <PlusCircle className="w-4 h-4" />
                     <span>{editingExitDoc ? 'ویرایش کوتاژ خروجی' : 'ثبت کوتاژ خروجی جدید'}</span>
                   </button>
                 </div>
@@ -3065,7 +3051,7 @@ export default function App() {
                           {exitSearch && (
                             <button
                               onClick={() => setExitSearch('')}
-                              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
+                              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#65776D] hover:text-[#17201B] dark:text-slate-400 dark:hover:text-white p-1"
                               title="پاکسازی جست‌وجو"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -3076,24 +3062,21 @@ export default function App() {
                         {/* Toggle Date Range Filter Button */}
                         <button
                           onClick={() => setShowExitDateFilter(!showExitDateFilter)}
-                          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all ${
+                          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
                             exitStartDate || exitEndDate
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-md shadow-amber-500/10 font-bold'
+                              ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/45 font-bold'
                               : showExitDateFilter
-                              ? 'bg-blue-500/20 text-blue-300 border-blue-500/40'
-                              : 'border-white/10 text-slate-400 hover:text-white hover:bg-white/5'
+                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40'
+                              : 'border-[#DCE5E0] dark:border-white/10 text-[#4B5B52] dark:text-slate-300 hover:bg-[#EDF3EF] dark:hover:bg-white/5'
                           }`}
                         >
-                          <Calendar className="w-4 h-4 text-amber-400" />
+                          <Calendar className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                           <span>بازه زمانی</span>
-                          {(exitStartDate || exitEndDate) && (
-                            <span className="w-2 h-2 rounded-full bg-amber-400" />
-                          )}
                         </button>
                       </div>
 
                       {/* Status Filter Chips */}
-                      <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-white/5">
+                      <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#E8EFEA] dark:border-white/8">
                         <div className="flex gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap text-xs max-w-full pb-0.5">
                           {[
                             { id: 'all', label: 'همه' },
@@ -3104,10 +3087,10 @@ export default function App() {
                             <button
                               key={f.id}
                               onClick={() => setExitFilter(f.id as ExitFilterType)}
-                              className={`min-h-[40px] px-3 py-1.5 rounded-xl border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                              className={`min-h-[38px] px-3 py-1.5 rounded-xl border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                                 exitFilter === f.id
-                                  ? 'bg-blue-500/20 text-blue-300 font-bold border-blue-500/40'
-                                  : 'border-white/10 text-slate-400 hover:text-white hover:bg-white/5'
+                                  ? 'bg-[#1F2723] text-white border-[#1F2723] dark:bg-[#34D399] dark:text-[#052017] dark:border-[#34D399] font-bold'
+                                  : 'border-[#DCE5E0] dark:border-white/10 text-[#4B5B52] dark:text-slate-300 hover:bg-[#EDF3EF] dark:hover:bg-white/5'
                               }`}
                             >
                               {f.label}
@@ -3115,16 +3098,16 @@ export default function App() {
                           ))}
                         </div>
 
-                        <div className="text-[11px] text-slate-400 font-mono">
+                        <div className="text-[11px] text-[#65776D] dark:text-slate-400 font-mono tabular-nums">
                           نمایش {fa(filteredExits.length)} از {fa(exits.length)} سند
                         </div>
                       </div>
 
                       {/* Expandable Date Range Box */}
                       {(showExitDateFilter || exitStartDate || exitEndDate) && (
-                        <div className="p-3 bg-slate-950/60 rounded-xl border border-white/10 space-y-3 animate-in fade-in slide-in-from-top-1">
-                          <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-                            <div className="flex items-center gap-1.5 text-amber-300">
+                        <div className="p-3 bg-[#F6F9F7] dark:bg-[#111916] rounded-xl border border-[#DCE5E0] dark:border-white/10 space-y-3">
+                          <div className="flex items-center justify-between text-xs font-semibold text-[#17201B] dark:text-slate-200">
+                            <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-300">
                               <Calendar className="w-3.5 h-3.5" />
                               <span>فیلتر بر اساس تاریخ تخلیه / خروج</span>
                             </div>
@@ -3134,7 +3117,7 @@ export default function App() {
                                   setExitStartDate(null);
                                   setExitEndDate(null);
                                 }}
-                                className="flex items-center gap-1 text-[11px] text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg border border-rose-500/30 transition-colors"
+                                className="flex items-center gap-1 text-[11px] text-rose-700 dark:text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg border border-rose-500/30 transition-colors cursor-pointer"
                               >
                                 <X className="w-3 h-3" />
                                 <span>حذف فیلتر تاریخ</span>
@@ -3144,7 +3127,7 @@ export default function App() {
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[11px] text-slate-400 mb-1">از تاریخ:</label>
+                              <label className="block text-[11px] text-[#5A6B62] dark:text-slate-400 mb-1">از تاریخ:</label>
                               <JalaliDatePicker
                                 value={exitStartDate}
                                 onChange={setExitStartDate}
@@ -3154,7 +3137,7 @@ export default function App() {
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-slate-400 mb-1">تا تاریخ:</label>
+                              <label className="block text-[11px] text-[#5A6B62] dark:text-slate-400 mb-1">تا تاریخ:</label>
                               <JalaliDatePicker
                                 value={exitEndDate}
                                 onChange={setExitEndDate}
@@ -3165,29 +3148,29 @@ export default function App() {
                           </div>
 
                           {/* Quick Presets */}
-                          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-white/5 text-xs">
-                            <span className="text-[11px] text-slate-400">میانبرهای زمان:</span>
+                          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#E2E9E5] dark:border-white/8 text-xs">
+                            <span className="text-[11px] text-[#5A6B62] dark:text-slate-400">میانبرهای زمان:</span>
                             <button
                               onClick={() => setExitPreset('today')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               امروز
                             </button>
                             <button
                               onClick={() => setExitPreset('7days')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               ۷ روز اخیر
                             </button>
                             <button
                               onClick={() => setExitPreset('30days')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               ۳۰ روز اخیر
                             </button>
                             <button
                               onClick={() => setExitPreset('thisYear')}
-                              className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-[11px] transition-colors"
+                              className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/5 hover:bg-[#EDF3EF] dark:hover:bg-white/10 text-[#2C3A33] dark:text-slate-300 border border-[#DCE5E0] dark:border-white/10 text-[11px] transition-colors cursor-pointer"
                             >
                               امسال ({fa(todayJ().jy)})
                             </button>
@@ -3197,13 +3180,13 @@ export default function App() {
                     </div>
 
                     {filteredExits.length === 0 ? (
-                      <div className="glass-panel rounded-3xl p-10 sm:p-14 text-center space-y-4 border border-blue-500/20 relative overflow-hidden">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-500/20 to-purple-500/10 border border-blue-400/40 flex items-center justify-center mx-auto shadow-[0_0_25px_rgba(59,130,246,0.25)]">
-                          <LogOut className="w-8 h-8 text-blue-400" />
+                      <div className="glass-panel rounded-3xl p-10 sm:p-14 text-center space-y-4">
+                        <div className="w-16 h-16 rounded-2xl bg-[#E6F4EE] dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center mx-auto">
+                          <LogOut className="w-8 h-8 text-[#059669] dark:text-emerald-400" />
                         </div>
                         <div>
-                          <h4 className="font-lalezar text-xl text-slate-100 font-normal">سند خروجی یافت نشد</h4>
-                          <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1 leading-relaxed">
+                          <h4 className="text-lg font-bold text-[#17201B] dark:text-white">سند خروجی یافت نشد</h4>
+                          <p className="text-xs text-[#65776D] dark:text-slate-400 max-w-sm mx-auto mt-1 leading-relaxed">
                             سندی مطابق با شماره پرونده، بارنامه یا فیلترهای انتخابی یافت نشد.
                           </p>
                         </div>
@@ -3215,7 +3198,7 @@ export default function App() {
                               setExitStartDate(null);
                               setExitEndDate(null);
                             }}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-400/40 text-blue-200 text-xs font-bold transition-all shadow-sm"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017] text-xs font-bold transition-all cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                             <span>پاکسازی فیلترها و جست‌وجو</span>

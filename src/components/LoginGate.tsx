@@ -133,13 +133,13 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   const isConnectionError = Boolean(liveStatus && !liveStatus.connectionOk);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-clip p-3 sm:p-6 pt-safe pb-safe bg-[#040711] select-none text-slate-100 font-vazir dir-rtl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-clip p-3 sm:p-6 pt-safe pb-safe bg-white dark:bg-[#17201C] select-none text-[#17201B] dark:text-slate-100 font-vazir dir-rtl">
       <div className="w-full max-w-[480px] my-auto space-y-4">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="ios-glass-card p-6 sm:p-8 border border-white/15 shadow-[0_24px_70px_rgba(0,0,0,0.85)] space-y-6 relative"
+          className="ios-glass-card p-6 sm:p-8 border border-[#D7E2DC] dark:border-white/15 shadow-[0_24px_70px_rgba(0,0,0,0.85)] space-y-6 relative"
         >
           {/* Minimal Supabase Connection Indicator Light Only (No Text) */}
           <div className="absolute top-5 left-5 flex items-center justify-center">
@@ -174,7 +174,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
 
           {/* Brand Header */}
           <div className="flex flex-col items-center text-center space-y-3">
-            <div className="w-16 h-16 rounded-2xl overflow-hidden border border-cyan-400/45 bg-[#071A21] shadow-lg shadow-cyan-500/15 flex items-center justify-center">
+            <div className="w-16 h-16 rounded-2xl overflow-hidden border border-cyan-400/45 bg-white dark:bg-[#17201C] shadow-lg shadow-cyan-500/15 flex items-center justify-center">
               <img
                 src="pwa-192x192.png"
                 alt="لوگوی مدیریت کارهای گمرک"
@@ -182,7 +182,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
               />
             </div>
             <div>
-              <h1 className="font-lalezar text-2xl sm:text-3xl text-slate-100 tracking-wide">
+              <h1 className="font-lalezar text-2xl sm:text-3xl text-[#17201B] dark:text-slate-100 tracking-wide">
                 مدیریت کارهای گمرک
               </h1>
             </div>
@@ -190,16 +190,16 @@ export const LoginGate: React.FC<LoginGateProps> = ({
 
           {isLoggingOut ? (
             <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-              <Loader2 className="w-8 h-8 text-cyan-400 animate-spin" />
-              <p className="text-sm font-bold text-slate-200">در حال خروج امن از فضای کاری...</p>
+              <Loader2 className="w-8 h-8 text-teal-600 dark:text-cyan-400 animate-spin" />
+              <p className="text-sm font-bold text-[#222E28] dark:text-slate-200">در حال خروج امن از فضای کاری...</p>
             </div>
           ) : isAccessGranted ? (
             <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
-              <p className="font-lalezar text-xl text-emerald-300">ورود تایید شد</p>
-              <p className="text-xs text-slate-400">در حال بارگذاری فضای کاری شرکت شما...</p>
+              <p className="font-lalezar text-xl text-emerald-700 dark:text-emerald-300">ورود تایید شد</p>
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400">در حال بارگذاری فضای کاری شرکت شما...</p>
             </div>
           ) : (
             <>
@@ -207,12 +207,12 @@ export const LoginGate: React.FC<LoginGateProps> = ({
               {hasUnclaimedLegacy && (
                 <div className="rounded-2xl bg-amber-500/12 border border-amber-400/40 p-4 space-y-2.5">
                   <div className="flex items-start gap-2.5">
-                    <Sparkles className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+                    <Sparkles className="w-5 h-5 text-amber-700 dark:text-amber-300 shrink-0 mt-0.5" />
                     <div className="text-xs space-y-1">
-                      <p className="font-bold text-amber-200">
+                      <p className="font-bold text-amber-800 dark:text-amber-200">
                         داده‌های قبلی سامانه شناسایی شد
                       </p>
-                      <p className="text-slate-300 leading-relaxed">
+                      <p className="text-[#3B4B42] dark:text-slate-300 leading-relaxed">
                         سوابق موجود به فضای کاری «{legacyCompanyName || 'شرکت اولیه'}» منتقل شده‌اند. برای حفظ و دسترسی به تمام اسناد قبلی، حساب مالک شرکت را تکمیل کنید.
                       </p>
                     </div>
@@ -231,11 +231,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
               {/* Login Form */}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
+                  <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
                     ایمیل یا نام کاربری
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#5D6E64] dark:text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={identifier}
@@ -252,11 +252,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-300">
+                  <label className="block text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
                     رمز عبور
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#5D6E64] dark:text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
@@ -272,7 +272,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-slate-200 cursor-pointer"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200 cursor-pointer"
                       aria-label={showPassword ? 'مخفی کردن رمز' : 'نمایش رمز'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -281,8 +281,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 </div>
 
                 {error && (
-                  <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200 flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  <div className="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                     <span className="leading-relaxed">{error}</span>
                   </div>
                 )}
@@ -308,8 +308,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
 
               {/* Divider */}
               <div className="relative py-1">
-                <div className="h-px bg-white/10" />
-                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 bg-[#09101f] text-[11px] text-slate-400 whitespace-nowrap">
+                <div className="h-px bg-[#E9F1EC] dark:bg-white/10" />
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 bg-white dark:bg-[#17201C] text-[11px] text-[#5D6E64] dark:text-slate-400 whitespace-nowrap">
                   شرکت جدید هستید؟
                 </span>
               </div>
@@ -318,9 +318,9 @@ export const LoginGate: React.FC<LoginGateProps> = ({
               <button
                 type="button"
                 onClick={handleStartNewCompany}
-                className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-cyan-400/35 text-cyan-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-cyan-400/35 text-teal-800 dark:text-cyan-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Building2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                <Building2 className="w-4 h-4 text-teal-600 dark:text-cyan-400 shrink-0" />
                 <span>ثبت شرکت جدید و راه‌اندازی فضای کاری</span>
               </button>
             </>

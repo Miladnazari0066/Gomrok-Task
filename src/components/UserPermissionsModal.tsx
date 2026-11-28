@@ -123,19 +123,19 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="ios-glass-modal rounded-3xl p-4 sm:p-7 max-w-2xl w-full max-h-[90dvh] flex flex-col space-y-4 sm:space-y-5 text-slate-100 shadow-[0_30px_90px_rgba(0,0,0,0.9)] border border-white/20 overflow-hidden"
+        className="ios-glass-modal rounded-3xl p-4 sm:p-7 max-w-2xl w-full max-h-[90dvh] flex flex-col space-y-4 sm:space-y-5 text-[#17201B] dark:text-slate-100 shadow-[0_30px_90px_rgba(0,0,0,0.9)] border border-[#CFDCD5] dark:border-white/20 overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4 shrink-0">
+        <div className="flex items-center justify-between border-b border-[#E2E9E5] dark:border-white/10 pb-4 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-blue-500/20 border border-cyan-400/40 text-cyan-300 shadow-lg shadow-cyan-500/20 backdrop-blur-xl">
+            <div className="p-3 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-blue-500/20 border border-cyan-400/40 text-teal-700 dark:text-cyan-300 shadow-lg shadow-cyan-500/20 backdrop-blur-xl">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-lalezar text-xl sm:text-2xl text-slate-100">
+              <h3 className="font-lalezar text-xl sm:text-2xl text-[#17201B] dark:text-slate-100">
                 مدیریت سطوح دسترسی کاربران (توسط نظری)
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-0.5">
                 تعیین دقیق اختیارات و مجوزهای دسترسی برای کاربران «یوسفی» و «افسر»
               </p>
             </div>
@@ -143,29 +143,29 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2.5 text-slate-400 hover:text-white rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+            className="p-2.5 text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-white rounded-xl bg-[#F3F7F5] dark:bg-white/5 hover:bg-[#E4EEE8] dark:hover:bg-white/10 border border-[#E2E9E5] dark:border-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Notice Banner */}
-        <div className="ios-glass-card border border-cyan-400/30 bg-cyan-500/10 rounded-2xl p-3 flex items-center gap-2.5 text-xs text-cyan-200 shrink-0">
-          <UserCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+        <div className="ios-glass-card border border-cyan-400/30 bg-cyan-500/10 rounded-2xl p-3 flex items-center gap-2.5 text-xs text-teal-800 dark:text-cyan-200 shrink-0">
+          <UserCheck className="w-4 h-4 text-teal-600 dark:text-cyan-400 shrink-0" />
           <span>
             شما با حساب <b>«نظری»</b> وارد شده‌اید. تغییرات سطوح دسترسی بلافاصله پس از ذخیره برای کاربران اعمال می‌شود.
           </span>
         </div>
 
         {/* User Selector Tabs */}
-        <div className="flex items-center gap-2 bg-slate-950/60 p-1.5 rounded-2xl border border-white/10 shrink-0 backdrop-blur-xl">
+        <div className="flex items-center gap-2 bg-[#F5F8F6] dark:bg-[#111916]/60 p-1.5 rounded-2xl border border-[#E2E9E5] dark:border-white/10 shrink-0 backdrop-blur-xl">
           <button
             type="button"
             onClick={() => setTargetUser('یوسفی')}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               targetUser === 'یوسفی'
-                ? 'bg-gradient-to-r from-cyan-500/30 via-blue-500/30 to-cyan-500/20 text-cyan-200 border border-cyan-400/50 shadow-md shadow-cyan-500/20'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-gradient-to-r from-cyan-500/30 via-blue-500/30 to-cyan-500/20 text-teal-800 dark:text-cyan-200 border border-cyan-400/50 shadow-md shadow-cyan-500/20'
+                : 'text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
             }`}
           >
             <User className="w-4 h-4" />
@@ -177,8 +177,8 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
             onClick={() => setTargetUser('افسر')}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               targetUser === 'افسر'
-                ? 'bg-gradient-to-r from-amber-500/30 via-orange-500/30 to-amber-500/20 text-amber-200 border border-amber-400/50 shadow-md shadow-amber-500/20'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-gradient-to-r from-amber-500/30 via-orange-500/30 to-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-400/50 shadow-md shadow-amber-500/20'
+                : 'text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
             }`}
           >
             <User className="w-4 h-4" />
@@ -187,20 +187,20 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
         </div>
 
         {/* Presets Row */}
-        <div className="flex items-center justify-between gap-2 shrink-0 ios-glass-card p-2.5 rounded-2xl border border-white/10">
-          <span className="text-xs text-slate-400 font-semibold">قالب‌های آماده دسترسی:</span>
+        <div className="flex items-center justify-between gap-2 shrink-0 ios-glass-card p-2.5 rounded-2xl border border-[#E2E9E5] dark:border-white/10">
+          <span className="text-xs text-[#5D6E64] dark:text-slate-400 font-semibold">قالب‌های آماده دسترسی:</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => handleApplyPreset('full')}
-              className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition-colors cursor-pointer backdrop-blur-md"
+              className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 transition-colors cursor-pointer backdrop-blur-md"
             >
               اعمال دسترسی کامل
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset('view_only')}
-              className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-colors cursor-pointer backdrop-blur-md"
+              className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 transition-colors cursor-pointer backdrop-blur-md"
             >
               اعمال فقط مشاهده
             </button>
@@ -210,9 +210,9 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
         {/* Scrollable Permissions List */}
         <div className="flex-1 overflow-y-auto pr-1 space-y-4">
           {/* Section 1: Entry Goods */}
-          <div className="ios-glass-card p-4 rounded-2xl border border-white/10 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 border-b border-white/10 pb-2">
-              <PackageCheck className="w-4 h-4 text-cyan-400" />
+          <div className="ios-glass-card p-4 rounded-2xl border border-[#E2E9E5] dark:border-white/10 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-teal-700 dark:text-cyan-300 border-b border-[#E2E9E5] dark:border-white/10 pb-2">
+              <PackageCheck className="w-4 h-4 text-teal-600 dark:text-cyan-400" />
               <span>مجوزهای بخش ورود کالا</span>
             </div>
 
@@ -241,9 +241,9 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
           </div>
 
           {/* Section 2: Exit Goods */}
-          <div className="ios-glass-card p-4 rounded-2xl border border-white/10 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-blue-300 border-b border-white/10 pb-2">
-              <LogOut className="w-4 h-4 text-blue-400" />
+          <div className="ios-glass-card p-4 rounded-2xl border border-[#E2E9E5] dark:border-white/10 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-blue-300 border-b border-[#E2E9E5] dark:border-white/10 pb-2">
+              <LogOut className="w-4 h-4 text-sky-600 dark:text-blue-400" />
               <span>مجوزهای بخش خروج کالا</span>
             </div>
 
@@ -277,9 +277,9 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
           </div>
 
           {/* Section 3: Reports, Tools & System Operations */}
-          <div className="ios-glass-card p-4 rounded-2xl border border-white/10 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-emerald-300 border-b border-white/10 pb-2">
-              <Sliders className="w-4 h-4 text-emerald-400" />
+          <div className="ios-glass-card p-4 rounded-2xl border border-[#E2E9E5] dark:border-white/10 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 border-b border-[#E2E9E5] dark:border-white/10 pb-2">
+              <Sliders className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>مجوزهای گزارش‌گیری و ابزارها</span>
             </div>
 
@@ -320,8 +320,8 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
 
           {/* Section 4: 90/10 Clearance, Sata, Closure, Daily Tasks & Notifications */}
           <div className="ios-glass-card p-4 rounded-2xl border border-amber-500/20 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-300 border-b border-white/10 pb-2">
-              <ShieldCheck className="w-4 h-4 text-amber-400" />
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300 border-b border-[#E2E9E5] dark:border-white/10 pb-2">
+              <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span>مجوزهای ترخیص ۹۰/۱۰، تایید ساتا، اختتام و وظایف</span>
             </div>
 
@@ -364,14 +364,14 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="pt-3 border-t border-white/10 flex items-center justify-between shrink-0">
+        <div className="pt-3 border-t border-[#E2E9E5] dark:border-white/10 flex items-center justify-between shrink-0">
           {savedSuccess ? (
-            <div className="flex items-center gap-1.5 text-xs text-emerald-300 font-bold bg-emerald-500/15 px-3 py-1.5 rounded-xl border border-emerald-400/40 backdrop-blur-md">
+            <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300 font-bold bg-emerald-500/15 px-3 py-1.5 rounded-xl border border-emerald-400/40 backdrop-blur-md">
               <CheckCircle2 className="w-4 h-4" />
               <span>سطوح دسترسی کاربر {targetUser} با موفقیت ذخیره شد.</span>
             </div>
           ) : (
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-[#5D6E64] dark:text-slate-400">
               تغییرات فوق فقط برای کاربر {targetUser} اعمال خواهد شد.
             </span>
           )}
@@ -380,7 +380,7 @@ export const UserPermissionsModal: React.FC<UserPermissionsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl ios-glass-btn text-slate-300 font-bold text-xs cursor-pointer"
+              className="px-4 py-2.5 rounded-xl ios-glass-btn text-[#3B4B42] dark:text-slate-300 font-bold text-xs cursor-pointer"
             >
               انصراف
             </button>
@@ -417,9 +417,9 @@ const PermissionToggleItem: React.FC<PermissionToggleItemProps> = ({
       className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer backdrop-blur-md ${
         checked
           ? danger
-            ? 'bg-rose-500/20 border-rose-400/40 text-rose-100 shadow-sm shadow-rose-500/20'
-            : 'bg-cyan-500/20 border-cyan-400/40 text-cyan-100 shadow-sm shadow-cyan-500/20'
-          : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-slate-200'
+            ? 'bg-rose-500/20 border-rose-400/40 text-rose-900 dark:text-rose-100 shadow-sm shadow-rose-500/20'
+            : 'bg-cyan-500/20 border-cyan-400/40 text-teal-900 dark:text-cyan-100 shadow-sm shadow-cyan-500/20'
+          : 'bg-[#F3F7F5] dark:bg-white/5 border-[#E2E9E5] dark:border-white/10 text-[#5D6E64] dark:text-slate-400 hover:bg-[#E4EEE8] dark:hover:bg-white/10 hover:text-[#17201B] dark:hover:text-slate-200'
       }`}
     >
       <span className="font-semibold text-xs">{label}</span>
@@ -429,7 +429,7 @@ const PermissionToggleItem: React.FC<PermissionToggleItemProps> = ({
             ? danger
               ? 'bg-rose-500 text-slate-950 shadow-md shadow-rose-500/40'
               : 'bg-cyan-400 text-slate-950 shadow-md shadow-cyan-400/40'
-            : 'bg-white/10 text-transparent'
+            : 'bg-[#E9F1EC] dark:bg-white/10 text-transparent'
         }`}
       >
         <Check className="w-3.5 h-3.5 stroke-[3]" />

@@ -92,38 +92,38 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
       {/* Screen Header + Live Clock */}
       <div className="flex items-end justify-between gap-3 px-1">
         <div>
-          <h2 className="font-lalezar text-2xl text-slate-100 leading-tight">
+          <h2 className="font-lalezar text-2xl text-[#17201B] dark:text-slate-100 leading-tight">
             ابزارها و تنظیمات
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#5D6E64] dark:text-slate-400 mt-1">
             {dateStr}
           </p>
         </div>
-        <span className="font-mono tabular-nums text-sm font-bold text-cyan-300 tracking-wider">
+        <span className="font-mono tabular-nums text-sm font-bold text-teal-700 dark:text-cyan-300 tracking-wider">
           {timeStr}
         </span>
       </div>
 
       {/* Section 1: Active Account & Company Workspace */}
       <div className="space-y-2">
-        <p className="px-1 text-xs font-semibold text-slate-400">
+        <p className="px-1 text-xs font-semibold text-[#5D6E64] dark:text-slate-400">
           حساب کاربری و فضای کاری فعال
         </p>
         <div className="glass-panel p-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-teal-700 dark:text-cyan-300 shrink-0">
                 {member?.isOwner ? (
-                  <Crown className="w-5 h-5 text-amber-400" />
+                  <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                 ) : (
                   <UserCheck className="w-5 h-5" />
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-100 truncate">
+                <p className="text-sm font-bold text-[#17201B] dark:text-slate-100 truncate">
                   {member?.fullName || 'کاربر سیستم'}
                 </p>
-                <p className="text-xs text-slate-400 truncate mt-0.5 font-mono" dir="ltr">
+                <p className="text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5 font-mono" dir="ltr">
                   {member?.email || company?.name || ''}
                 </p>
               </div>
@@ -131,16 +131,16 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
           </div>
 
           {allMemberships.length > 1 && onSwitchCompany && company && (
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3">
-              <span className="text-xs text-slate-400 shrink-0">شرکت فعال:</span>
+            <div className="pt-3 border-t border-[#E2E9E5] dark:border-white/10 flex items-center justify-between gap-3">
+              <span className="text-xs text-[#5D6E64] dark:text-slate-400 shrink-0">شرکت فعال:</span>
               <select
                 value={company.id}
                 onChange={(e) => onSwitchCompany(e.target.value)}
                 aria-label="تغییر شرکت فعال"
-                className="min-h-[42px] flex-1 px-3 py-2 rounded-xl bg-[#0c162b] border border-indigo-400/40 text-indigo-200 font-bold text-xs outline-none cursor-pointer"
+                className="min-h-[42px] flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#17201C] border border-indigo-400/40 text-indigo-800 dark:text-indigo-200 font-bold text-xs outline-none cursor-pointer"
               >
                 {allMemberships.map((ms) => (
-                  <option key={ms.companyId} value={ms.companyId} className="bg-[#0c0e14] text-slate-100">
+                  <option key={ms.companyId} value={ms.companyId} className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-slate-100">
                     {ms.companyName}
                   </option>
                 ))}
@@ -153,7 +153,7 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
       {/* Section 2: Notifications & Daily Tasks */}
       {(onOpenNotifications || onOpenDailyTasks) && (
         <div className="space-y-2">
-          <p className="px-1 text-xs font-semibold text-slate-400">
+          <p className="px-1 text-xs font-semibold text-[#5D6E64] dark:text-slate-400">
             پیگیری و اعلان‌ها
           </p>
           <div className="glass-panel overflow-hidden divide-y divide-white/8">
@@ -164,14 +164,14 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                 className="w-full min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-right transition-colors active:bg-white/[0.06] cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
                     <Bell className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-100 truncate">
+                    <p className="text-sm font-bold text-[#17201B] dark:text-slate-100 truncate">
                       اعلان‌های هوشمند
                     </p>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                       {unreadNotificationsCount > 0
                         ? `${fa(unreadNotificationsCount)} اعلان خوانده‌نشده در انتظار بررسی`
                         : 'همه اعلان‌ها بررسی شده‌اند'}
@@ -197,14 +197,14 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                 className="w-full min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-right transition-colors active:bg-white/[0.06] cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
                     <ClipboardList className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-100 truncate">
+                    <p className="text-sm font-bold text-[#17201B] dark:text-slate-100 truncate">
                       کارهای روزانه
                     </p>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                       {overdueTasksCount > 0
                         ? `${fa(overdueTasksCount)} کار معوق · ${fa(pendingTasksCount)} در جریان`
                         : pendingTasksCount > 0
@@ -237,7 +237,7 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
       {/* Section 3: Company & System Management */}
       {(onOpenCompanySettings || onOpenSummaryModal || onOpenSecurityCenter || onOpenCloudDb) && (
         <div className="space-y-2">
-          <p className="px-1 text-xs font-semibold text-slate-400">
+          <p className="px-1 text-xs font-semibold text-[#5D6E64] dark:text-slate-400">
             مدیریت شرکت و تنظیمات سامانه
           </p>
           <div className="glass-panel overflow-hidden divide-y divide-white/8">
@@ -248,14 +248,14 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                 className="w-full min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-right transition-colors active:bg-white/[0.06] cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-teal-700 dark:text-cyan-300 shrink-0">
                     <Building2 className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-100 truncate">
+                    <p className="text-sm font-bold text-[#17201B] dark:text-slate-100 truncate">
                       تنظیمات شرکت و کاربران
                     </p>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                       پروفایل، ورود/خروج، مدیریت کاربران، نقش‌ها و راه‌اندازی
                     </p>
                   </div>
@@ -271,14 +271,14 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                 className="w-full min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-right transition-colors active:bg-white/[0.06] cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-teal-700 dark:text-cyan-300 shrink-0">
                     <PieChart className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-100 truncate">
+                    <p className="text-sm font-bold text-[#17201B] dark:text-slate-100 truncate">
                       آمار تفکیکی کالاها
                     </p>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                       نمای کلی کوتاژها، پالت‌ها و وضعیت ترخیص
                     </p>
                   </div>
@@ -294,14 +294,14 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                 className="w-full min-h-[64px] px-4 py-3 flex items-center justify-between gap-3 text-right transition-colors active:bg-white/[0.06] cursor-pointer"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-100 truncate">
+                    <p className="text-sm font-bold text-[#17201B] dark:text-slate-100 truncate">
                       مرکز امنیت و گزارش‌ها
                     </p>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                       قفل خودکار نشست و گزارش رویدادهای امنیتی
                     </p>
                   </div>
@@ -320,10 +320,10 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                   <div
                     className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
                       !isCloud
-                        ? 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                        ? 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
                         : isCloudSyncing
-                          ? 'bg-amber-500/15 border-amber-400/35 text-amber-300'
-                          : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
+                          ? 'bg-amber-500/15 border-amber-400/35 text-amber-700 dark:text-amber-300'
+                          : 'bg-emerald-500/15 border-emerald-400/30 text-emerald-700 dark:text-emerald-300'
                     }`}
                   >
                     {!isCloud ? (
@@ -335,10 +335,10 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-100 truncate">
+                    <p className="text-sm font-bold text-[#17201B] dark:text-slate-100 truncate">
                       {isCloud ? 'پایگاه داده ابری' : 'اتصال به دیتابیس ابری'}
                     </p>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 truncate mt-0.5">
                       {isCloudSyncing ? 'در حال همگام‌سازی اطلاعات...' : lastSyncLabel}
                     </p>
                   </div>
@@ -348,10 +348,10 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
                   <span
                     className={`text-xs font-bold ${
                       !isCloud
-                        ? 'text-rose-300'
+                        ? 'text-rose-700 dark:text-rose-300'
                         : isCloudSyncing
-                          ? 'text-amber-300'
-                          : 'text-emerald-300'
+                          ? 'text-amber-700 dark:text-amber-300'
+                          : 'text-emerald-700 dark:text-emerald-300'
                     }`}
                   >
                     {!isCloud ? 'آفلاین' : isCloudSyncing ? 'همگام‌سازی' : 'متصل'}
@@ -374,9 +374,9 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
         <button
           type="button"
           onClick={onLogout}
-          className="w-full min-h-[54px] px-4 py-3 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-200 font-bold text-sm flex items-center justify-center gap-2.5 transition-colors active:scale-[0.98] active:bg-rose-500/25 cursor-pointer"
+          className="w-full min-h-[54px] px-4 py-3 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-rose-800 dark:text-rose-200 font-bold text-sm flex items-center justify-center gap-2.5 transition-colors active:scale-[0.98] active:bg-rose-500/25 cursor-pointer"
         >
-          <LogOut className="w-5 h-5 text-rose-400" />
+          <LogOut className="w-5 h-5 text-rose-600 dark:text-rose-400" />
           <span>خروج از سامانه</span>
         </button>
       </div>

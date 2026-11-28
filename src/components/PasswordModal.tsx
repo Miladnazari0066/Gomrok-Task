@@ -110,35 +110,35 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.92, y: 12 }}
             transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-            className={`w-full max-w-md ios-glass-modal p-6 sm:p-7 shadow-[0_30px_90px_rgba(0,0,0,0.9)] rounded-3xl border border-white/20 ${
+            className={`w-full max-w-md ios-glass-modal p-6 sm:p-7 shadow-[0_30px_90px_rgba(0,0,0,0.9)] rounded-3xl border border-[#CFDCD5] dark:border-white/20 ${
               shake ? 'animate-shake' : ''
             }`}
           >
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 shadow-lg shadow-amber-500/15 backdrop-blur-xl">
+              <div className="p-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-700 dark:text-amber-300 shadow-lg shadow-amber-500/15 backdrop-blur-xl">
                 <Lock className="w-5 h-5" />
               </div>
-              <h3 className="font-lalezar text-2xl font-normal text-slate-100">
+              <h3 className="font-lalezar text-2xl font-normal text-[#17201B] dark:text-slate-100">
                 تأیید مجوز مدیریت
               </h3>
             </div>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">{message}</p>
+            <p className="text-xs sm:text-sm text-[#3B4B42] dark:text-slate-300 leading-relaxed mb-4">{message}</p>
 
             {isLocked ? (
-              <div className="p-3 rounded-2xl bg-rose-500/20 border border-rose-500/50 text-rose-200 text-xs text-center space-y-2 mb-4 backdrop-blur-xl">
-                <div className="flex items-center justify-center gap-1.5 font-bold text-rose-300">
-                  <ShieldAlert className="w-4 h-4 text-rose-400" />
+              <div className="p-3 rounded-2xl bg-rose-500/20 border border-rose-500/50 text-rose-800 dark:text-rose-200 text-xs text-center space-y-2 mb-4 backdrop-blur-xl">
+                <div className="flex items-center justify-center gap-1.5 font-bold text-rose-700 dark:text-rose-300">
+                  <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   <span>سیستم موقتاً مسدود است</span>
                 </div>
-                <div className="flex items-center justify-center gap-1 font-mono text-sm font-bold text-rose-300">
-                  <Clock className="w-4 h-4 animate-spin text-rose-400" />
+                <div className="flex items-center justify-center gap-1 font-mono text-sm font-bold text-rose-700 dark:text-rose-300">
+                  <Clock className="w-4 h-4 animate-spin text-rose-600 dark:text-rose-400" />
                   <span>{lockoutSec} ثانیه</span>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="relative">
-                  <KeyRound className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <KeyRound className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5D6E64] dark:text-slate-400" />
                   <input
                     type="password"
                     value={password}
@@ -151,15 +151,15 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({
                 </div>
 
                 {error && (
-                  <div className="text-xs text-rose-300 bg-rose-500/20 border border-rose-400/30 p-2.5 rounded-xl font-medium text-center backdrop-blur-md flex items-center justify-center gap-1.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                  <div className="text-xs text-rose-700 dark:text-rose-300 bg-rose-500/20 border border-rose-400/30 p-2.5 rounded-xl font-medium text-center backdrop-blur-md flex items-center justify-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
                     <span>{error}</span>
                   </div>
                 )}
 
                 {isDefault && (
                   <div className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 p-2 rounded-xl text-center backdrop-blur-md flex items-center justify-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                     <span>رمز پیش‌فرض اولیه: milad یا 12345 (قابل تغییر در امنیت)</span>
                   </div>
                 )}
@@ -175,7 +175,7 @@ export const PasswordModal: React.FC<PasswordModalProps> = ({
                   <button
                     type="button"
                     onClick={onCancel}
-                    className="flex-1 py-3 px-4 rounded-xl ios-glass-btn text-slate-300 hover:text-slate-100 text-sm font-semibold cursor-pointer"
+                    className="flex-1 py-3 px-4 rounded-xl ios-glass-btn text-[#3B4B42] dark:text-slate-300 hover:text-[#17201B] dark:hover:text-slate-100 text-sm font-semibold cursor-pointer"
                   >
                     انصراف
                   </button>

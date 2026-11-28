@@ -339,29 +339,29 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl rounded-3xl ios-glass-modal border border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col max-h-[90dvh]"
+        className="relative w-full max-w-3xl rounded-3xl ios-glass-modal border border-[#CFDCD5] dark:border-white/20 shadow-[0_30px_90px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col max-h-[90dvh]"
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between bg-white/[0.03] backdrop-blur-md">
+        <div className="px-6 py-5 border-b border-[#E2E9E5] dark:border-white/10 flex items-center justify-between bg-white/[0.03] backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-blue-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-lg shadow-cyan-500/20 backdrop-blur-xl">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500/25 to-blue-500/20 border border-cyan-400/40 flex items-center justify-center text-teal-700 dark:text-cyan-300 shadow-lg shadow-cyan-500/20 backdrop-blur-xl">
               <Cloud className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-base font-bold text-[#17201B] dark:text-slate-100 flex items-center gap-2">
                 مدیریت دیتابیس ابری و پشتیبان‌گیری
                 {isConfigured ? (
-                  <span className="text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 flex items-center gap-1">
+                  <span className="text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-400/40 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     ذخیره‌سازی خودکار (هر ۲ ثانیه)
                   </span>
                 ) : (
-                  <span className="text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                  <span className="text-[11px] font-normal px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-400/40">
                     آفلاین (حافظه محلی)
                   </span>
                 )}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#5D6E64] dark:text-slate-400">
                 همگام‌سازی ابری سریع، دانلود فایل پشتیبان کامل و ساخت اسکریپت SQL
               </p>
             </div>
@@ -369,26 +369,26 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-2.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+            className="p-2.5 rounded-xl text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-100 hover:bg-[#E4EEE8] dark:hover:bg-white/10 border border-[#E2E9E5] dark:border-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-white/10 bg-slate-950/40 px-6 gap-2 pt-2 backdrop-blur-md">
+        <div className="flex border-b border-[#E2E9E5] dark:border-white/10 bg-[#F7FAF8] dark:bg-[#111916]/40 px-6 gap-2 pt-2 backdrop-blur-md">
           <button
             onClick={() => setActiveTab('connection')}
             className={`px-4 py-3 text-xs font-bold rounded-t-2xl transition-all flex items-center gap-2 border-b-2 ${
               activeTab === 'connection'
-                ? 'border-cyan-400 text-cyan-200 bg-white/10 shadow-sm backdrop-blur-md'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-cyan-400 text-teal-800 dark:text-cyan-200 bg-[#E9F1EC] dark:bg-white/10 shadow-sm backdrop-blur-md'
+                : 'border-transparent text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
             }`}
           >
             {isConfigured ? (
-              <CloudCheck className="w-4 h-4 text-emerald-400" />
+              <CloudCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             ) : (
-              <CloudOff className="w-4 h-4 text-amber-400" />
+              <CloudOff className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             )}
             <span>اتصال و وضعیت ابری</span>
           </button>
@@ -397,8 +397,8 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
             onClick={() => setActiveTab('backup')}
             className={`px-4 py-3 text-xs font-bold rounded-t-2xl transition-all flex items-center gap-2 border-b-2 ${
               activeTab === 'backup'
-                ? 'border-cyan-400 text-cyan-200 bg-white/10 shadow-sm backdrop-blur-md'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-cyan-400 text-teal-800 dark:text-cyan-200 bg-[#E9F1EC] dark:bg-white/10 shadow-sm backdrop-blur-md'
+                : 'border-transparent text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
             }`}
           >
             <HardDrive className="w-4 h-4 text-purple-400" />
@@ -409,17 +409,17 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
             onClick={() => setActiveTab('sql')}
             className={`px-4 py-3 text-xs font-bold rounded-t-2xl transition-all flex items-center gap-2 border-b-2 ${
               activeTab === 'sql'
-                ? 'border-cyan-400 text-cyan-200 bg-white/10 shadow-sm backdrop-blur-md'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-cyan-400 text-teal-800 dark:text-cyan-200 bg-[#E9F1EC] dark:bg-white/10 shadow-sm backdrop-blur-md'
+                : 'border-transparent text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200'
             }`}
           >
-            <FileCode className="w-4 h-4 text-blue-400" />
+            <FileCode className="w-4 h-4 text-sky-600 dark:text-blue-400" />
             <span>اسکریپت SQL جداول</span>
           </button>
         </div>
 
         {/* Modal Content */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1 text-slate-200">
+        <div className="p-6 overflow-y-auto space-y-6 flex-1 text-[#222E28] dark:text-slate-200">
           {/* TAB 1: Connection & Auto Sync Status */}
           {activeTab === 'connection' && (
             <div className="space-y-6 animate-in fade-in duration-200">
@@ -427,21 +427,21 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
               <div
                 className={`p-4 rounded-2xl border flex items-center justify-between ${
                   isConfigured
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
-                    : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+                    : 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                      isConfigured ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
+                      isConfigured ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
                     }`}
                   >
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs text-slate-300 block">آخرین زمان ذخیره‌سازی اطلاعات:</span>
-                    <strong className="text-sm font-mono text-cyan-300">
+                    <span className="text-xs text-[#3B4B42] dark:text-slate-300 block">آخرین زمان ذخیره‌سازی اطلاعات:</span>
+                    <strong className="text-sm font-mono text-teal-700 dark:text-cyan-300">
                       {formatTimestamp(lastCloudSyncTime)}
                     </strong>
                   </div>
@@ -449,11 +449,11 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
 
                 <div className="text-left text-xs">
                   {isConfigured ? (
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                    <span className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold">
                       ذخیره خودکار ابری فعال
                     </span>
                   ) : (
-                    <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                    <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                       ذخیره‌سازی روی حافظه مرورگر
                     </span>
                   )}
@@ -462,36 +462,36 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
 
               {/* Data Statistics Summary */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center text-xs">
-                <div className="bg-slate-800/80 p-3 rounded-2xl border border-white/5 space-y-1">
-                  <span className="text-slate-400 text-[11px]">اسناد ورود:</span>
-                  <b className="text-cyan-300 text-base block font-mono">{fa(safeLocalData.docs.length)}</b>
+                <div className="bg-[#EDF3EF] dark:bg-[#1E2A25]/85 p-3 rounded-2xl border border-[#E9EFEA] dark:border-white/5 space-y-1">
+                  <span className="text-[#5D6E64] dark:text-slate-400 text-[11px]">اسناد ورود:</span>
+                  <b className="text-teal-700 dark:text-cyan-300 text-base block font-mono">{fa(safeLocalData.docs.length)}</b>
                 </div>
-                <div className="bg-slate-800/80 p-3 rounded-2xl border border-white/5 space-y-1">
-                  <span className="text-slate-400 text-[11px]">اسناد خروج:</span>
-                  <b className="text-emerald-300 text-base block font-mono">{fa(safeLocalData.exits.length)}</b>
+                <div className="bg-[#EDF3EF] dark:bg-[#1E2A25]/85 p-3 rounded-2xl border border-[#E9EFEA] dark:border-white/5 space-y-1">
+                  <span className="text-[#5D6E64] dark:text-slate-400 text-[11px]">اسناد خروج:</span>
+                  <b className="text-emerald-700 dark:text-emerald-300 text-base block font-mono">{fa(safeLocalData.exits.length)}</b>
                 </div>
-                <div className="bg-slate-800/80 p-3 rounded-2xl border border-white/5 space-y-1">
-                  <span className="text-slate-400 text-[11px]">کدهای تجمیع:</span>
-                  <b className="text-amber-300 text-base block font-mono">{fa(safeLocalData.batches.length)}</b>
+                <div className="bg-[#EDF3EF] dark:bg-[#1E2A25]/85 p-3 rounded-2xl border border-[#E9EFEA] dark:border-white/5 space-y-1">
+                  <span className="text-[#5D6E64] dark:text-slate-400 text-[11px]">کدهای تجمیع:</span>
+                  <b className="text-amber-700 dark:text-amber-300 text-base block font-mono">{fa(safeLocalData.batches.length)}</b>
                 </div>
-                <div className="bg-slate-800/80 p-3 rounded-2xl border border-white/5 space-y-1">
-                  <span className="text-slate-400 text-[11px]">آزمایشگاه:</span>
-                  <b className="text-purple-300 text-base block font-mono">{fa(safeLocalData.labRecords.length)}</b>
+                <div className="bg-[#EDF3EF] dark:bg-[#1E2A25]/85 p-3 rounded-2xl border border-[#E9EFEA] dark:border-white/5 space-y-1">
+                  <span className="text-[#5D6E64] dark:text-slate-400 text-[11px]">آزمایشگاه:</span>
+                  <b className="text-purple-700 dark:text-purple-300 text-base block font-mono">{fa(safeLocalData.labRecords.length)}</b>
                 </div>
-                <div className="bg-slate-800/80 p-3 rounded-2xl border border-white/5 space-y-1">
-                  <span className="text-slate-400 text-[11px]">خروج فیزیکی:</span>
+                <div className="bg-[#EDF3EF] dark:bg-[#1E2A25]/85 p-3 rounded-2xl border border-[#E9EFEA] dark:border-white/5 space-y-1">
+                  <span className="text-[#5D6E64] dark:text-slate-400 text-[11px]">خروج فیزیکی:</span>
                   <b className="text-teal-300 text-base block font-mono">{fa(safeLocalData.physicalExits?.length || 0)}</b>
                 </div>
-                <div className="bg-slate-800/80 p-3 rounded-2xl border border-white/5 space-y-1">
-                  <span className="text-slate-400 text-[11px]">کارهای روزانه:</span>
-                  <b className="text-indigo-300 text-base block font-mono">{fa(safeLocalData.dailyTasks?.length || 0)}</b>
+                <div className="bg-[#EDF3EF] dark:bg-[#1E2A25]/85 p-3 rounded-2xl border border-[#E9EFEA] dark:border-white/5 space-y-1">
+                  <span className="text-[#5D6E64] dark:text-slate-400 text-[11px]">کارهای روزانه:</span>
+                  <b className="text-indigo-700 dark:text-indigo-300 text-base block font-mono">{fa(safeLocalData.dailyTasks?.length || 0)}</b>
                 </div>
               </div>
 
               {/* Table Missing Warning */}
               {tableMissing && (
-                <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs space-y-2">
-                  <div className="flex items-center gap-2 font-bold text-amber-300">
+                <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs space-y-2">
+                  <div className="flex items-center gap-2 font-bold text-amber-700 dark:text-amber-300">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>جداول Supabase هنوز ساخت‌یافته نیستند!</span>
                   </div>
@@ -503,22 +503,22 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
               )}
 
               {/* Credentials Form */}
-              <div className="p-5 rounded-2xl bg-slate-800/50 border border-white/10 space-y-4">
-                <h3 className="text-xs font-bold text-slate-200 flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-cyan-400" />
+              <div className="p-5 rounded-2xl bg-[#F2F6F4] dark:bg-[#1E2A25]/55 border border-[#E2E9E5] dark:border-white/10 space-y-4">
+                <h3 className="text-xs font-bold text-[#222E28] dark:text-slate-200 flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-teal-600 dark:text-cyan-400" />
                   تنظیمات اتصال به Supabase
                 </h3>
 
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="block text-slate-400 mb-1 font-medium">Supabase Project URL:</label>
+                    <label className="block text-[#5D6E64] dark:text-slate-400 mb-1 font-medium">Supabase Project URL:</label>
                     <div className="relative">
                       <input
                         type="text"
                         value={urlInput}
                         onChange={(e) => setUrlInput(e.target.value)}
                         placeholder="https://xyzcompany.supabase.co"
-                        className="w-full glass-input pr-9 pl-3 py-2.5 text-xs font-mono text-cyan-300"
+                        className="w-full glass-input pr-9 pl-3 py-2.5 text-xs font-mono text-teal-700 dark:text-cyan-300"
                         dir="ltr"
                       />
                       <Globe className="w-4 h-4 text-slate-500 absolute right-3 top-3" />
@@ -526,7 +526,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 mb-1 font-medium">
+                    <label className="block text-[#5D6E64] dark:text-slate-400 mb-1 font-medium">
                       Publishable Key (جدید) یا Anon Public Key:
                     </label>
                     <div className="relative">
@@ -535,7 +535,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                         value={keyInput}
                         onChange={(e) => setKeyInput(e.target.value)}
                         placeholder="sb_publishable_... یا eyJhbGciOi..."
-                        className="w-full glass-input pr-9 pl-3 py-2.5 text-xs font-mono text-amber-300"
+                        className="w-full glass-input pr-9 pl-3 py-2.5 text-xs font-mono text-amber-700 dark:text-amber-300"
                         dir="ltr"
                       />
                       <Key className="w-4 h-4 text-slate-500 absolute right-3 top-3" />
@@ -562,7 +562,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                     type="button"
                     onClick={handleRunLiveDiagnostic}
                     disabled={testing}
-                    className="px-4 py-2.5 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/35 font-bold text-xs rounded-xl transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="px-4 py-2.5 bg-cyan-500/15 hover:bg-cyan-500/25 text-teal-800 dark:text-cyan-200 border border-cyan-400/35 font-bold text-xs rounded-xl transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     <Activity className="w-4 h-4" />
                     <span>تست زنده اتصال</span>
@@ -574,7 +574,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                         type="button"
                         onClick={handleFetchLatest}
                         disabled={loading}
-                        className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-slate-200 font-bold text-xs rounded-xl transition-all border border-white/10 flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                        className="px-4 py-2.5 bg-[#E9F1EC] dark:bg-white/10 hover:bg-white/20 text-[#222E28] dark:text-slate-200 font-bold text-xs rounded-xl transition-all border border-[#E2E9E5] dark:border-white/10 flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                       >
                         <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                         <span>دریافت آخرین اطلاعات از ابر</span>
@@ -584,7 +584,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                         type="button"
                         onClick={handleManualPushCloud}
                         disabled={loading}
-                        className="px-4 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs rounded-xl transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                        className="px-4 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 font-bold text-xs rounded-xl transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                       >
                         <UploadCloud className="w-4 h-4" />
                         <span>ذخیره دستی سریع به ابر</span>
@@ -594,7 +594,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                         <button
                           type="button"
                           onClick={handleResetToDefault}
-                          className="px-3 py-2.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-xs mr-auto flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 py-2.5 text-[#3B4B42] dark:text-slate-300 hover:text-[#17201B] dark:hover:text-white hover:bg-[#E4EEE8] dark:hover:bg-white/10 rounded-xl transition-colors text-xs mr-auto flex items-center gap-1.5 cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>بازگشت به پیش‌فرض</span>
@@ -606,7 +606,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
 
                 {/* Live 3-Stage Diagnostic Result inside Cloud DB panel */}
                 {liveTestResult && (
-                  <div className="pt-3 border-t border-white/10 space-y-2">
+                  <div className="pt-3 border-t border-[#E2E9E5] dark:border-white/10 space-y-2">
                     {[
                       liveTestResult.steps.connection,
                       liveTestResult.steps.authConfig,
@@ -616,20 +616,20 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                         key={idx}
                         className={`rounded-xl p-3 border text-xs flex items-start gap-2 ${
                           step.status === 'ok'
-                            ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-100'
+                            ? 'bg-emerald-500/10 border-emerald-400/30 text-emerald-900 dark:text-emerald-100'
                             : step.status === 'warn'
-                              ? 'bg-amber-500/10 border-amber-400/35 text-amber-100'
+                              ? 'bg-amber-500/10 border-amber-400/35 text-amber-900 dark:text-amber-100'
                               : step.status === 'error'
-                                ? 'bg-rose-500/12 border-rose-500/40 text-rose-100'
-                                : 'bg-white/[0.02] border-white/10 text-slate-400'
+                                ? 'bg-rose-500/12 border-rose-500/40 text-rose-900 dark:text-rose-100'
+                                : 'bg-white/[0.02] border-[#E2E9E5] dark:border-white/10 text-[#5D6E64] dark:text-slate-400'
                         }`}
                       >
                         {step.status === 'ok' ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         ) : step.status === 'warn' ? (
-                          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                         ) : (
-                          <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                          <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                         )}
                         <div className="min-w-0 space-y-0.5">
                           <p className="font-bold">{step.title}</p>
@@ -646,12 +646,12 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
           {/* TAB 2: Backup & Restore */}
           {activeTab === 'backup' && (
             <div className="space-y-6 animate-in fade-in duration-200">
-              <div className="p-4 rounded-2xl bg-slate-800/60 border border-white/10 space-y-2 text-xs">
-                <h3 className="font-bold text-purple-300 flex items-center gap-2 text-sm">
+              <div className="p-4 rounded-2xl bg-[#EDF3EF] dark:bg-[#1E2A25]/65 border border-[#E2E9E5] dark:border-white/10 space-y-2 text-xs">
+                <h3 className="font-bold text-purple-700 dark:text-purple-300 flex items-center gap-2 text-sm">
                   <HardDrive className="w-4 h-4" />
                   پشتیبان‌گیری کامل و بازیابی اطلاعات سامانه
                 </h3>
-                <p className="text-slate-300">
+                <p className="text-[#3B4B42] dark:text-slate-300">
                   شما می‌توانید در هر زمان، یک فایل بکاپ شامل تمام اسناد ورود، خروج، کدهای تجمیع، سوابق
                   آزمایشگاه و لیست‌های اختصاصی دانلود کرده و در صورت نیاز دوباره آن را به سامانه ایمپورت
                   کنید.
@@ -665,8 +665,8 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                     <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
                       <DownloadCloud className="w-5 h-5" />
                     </div>
-                    <h4 className="font-bold text-sm text-purple-200">دانلود فایل بکاپ کامل (JSON)</h4>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <h4 className="font-bold text-sm text-purple-800 dark:text-purple-200">دانلود فایل بکاپ کامل (JSON)</h4>
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 leading-relaxed">
                       دانلود تمامی اسناد و لیست‌های سامانه در قالب یک فایل استاندارد JSON جهت نگهداری امن
                       روی رایانه شما.
                     </p>
@@ -684,11 +684,11 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                 {/* Import Card */}
                 <div className="p-5 rounded-2xl bg-gradient-to-b from-cyan-500/10 to-slate-800/80 border border-cyan-500/30 space-y-4 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-teal-600 dark:text-cyan-400 flex items-center justify-center">
                       <UploadCloud className="w-5 h-5" />
                     </div>
-                    <h4 className="font-bold text-sm text-cyan-200">بازیابی و ایمپورت بکاپ</h4>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <h4 className="font-bold text-sm text-teal-800 dark:text-cyan-200">بازیابی و ایمپورت بکاپ</h4>
+                    <p className="text-xs text-[#5D6E64] dark:text-slate-400 leading-relaxed">
                       بارگذاری فایل بکاپ قبلی جهت بازگردانی آنی تمام داده‌ها به سامانه و دیتابیس ابری.
                     </p>
                   </div>
@@ -713,8 +713,8 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
             <div className="space-y-4 animate-in fade-in duration-200 text-xs">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-bold text-slate-200 text-sm">اسکریپت کد ساخت جداول در Supabase</h3>
-                  <p className="text-slate-400 text-[11px]">
+                  <h3 className="font-bold text-[#222E28] dark:text-slate-200 text-sm">اسکریپت کد ساخت جداول در Supabase</h3>
+                  <p className="text-[#5D6E64] dark:text-slate-400 text-[11px]">
                     این کد را کپی کرده و در بخش SQL Editor پنل Supabase اجرا کنید.
                   </p>
                 </div>
@@ -728,7 +728,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                 </button>
               </div>
 
-              <div className="relative rounded-2xl bg-slate-950 border border-white/10 p-4 font-mono text-[11px] text-cyan-300 max-h-80 overflow-y-auto leading-relaxed dir-ltr">
+              <div className="relative rounded-2xl bg-[#F5F8F6] dark:bg-[#111916] border border-[#E2E9E5] dark:border-white/10 p-4 font-mono text-[11px] text-teal-700 dark:text-cyan-300 max-h-80 overflow-y-auto leading-relaxed dir-ltr">
                 <pre>{SUPABASE_SQL_SCHEMA}</pre>
               </div>
             </div>
@@ -736,15 +736,15 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.03] backdrop-blur-md flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-slate-400">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="px-6 py-4 border-t border-[#E2E9E5] dark:border-white/10 bg-white/[0.03] backdrop-blur-md flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 text-[#5D6E64] dark:text-slate-400">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>سامانه گمرک — همگام‌سازی و ذخیره‌سازی اطلاعات</span>
           </div>
 
           <button
             onClick={onClose}
-            className="px-5 py-2.5 ios-glass-btn text-slate-200 font-bold rounded-xl cursor-pointer"
+            className="px-5 py-2.5 ios-glass-btn text-[#222E28] dark:text-slate-200 font-bold rounded-xl cursor-pointer"
           >
             بستن
           </button>
