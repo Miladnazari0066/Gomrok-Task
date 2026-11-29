@@ -2598,7 +2598,7 @@ export default function App() {
   return (
     <div
       key={companyId}
-      className="min-h-[100dvh] bg-transparent text-[#17201B] dark:text-[#EEF3F0] pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-16 md:pr-[72px] relative overflow-x-clip selection:bg-emerald-500/25"
+      className="min-h-[100dvh] bg-transparent text-[#17201B] dark:text-[#EEF3F0] pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-16 md:pr-[84px] relative overflow-x-clip selection:bg-emerald-500/25"
     >
       <OfflineIndicator />
 

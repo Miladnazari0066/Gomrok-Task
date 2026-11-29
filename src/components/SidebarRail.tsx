@@ -77,47 +77,25 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
   onLogout,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const closeTimerRef = useRef<number | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const railRef = useRef<HTMLElement | null>(null);
 
   const isCloud = isSupabaseConfigured();
   const companyMeta = getCompanyWorkspaceMeta(company?.name);
   const isMelamine = companyMeta.kind === 'melamine';
-
   const totalAlerts = unreadNotificationsCount + overdueTasksCount;
-
-  const clearCloseTimer = () => {
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  };
-
-  const handleOpen = () => {
-    clearCloseTimer();
-    setIsOpen(true);
-  };
-
-  const handleScheduleClose = () => {
-    clearCloseTimer();
-    closeTimerRef.current = window.setTimeout(() => {
-      setIsOpen(false);
-    }, 180);
-  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsOpen(false);
     };
     const handleClickOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (railRef.current && !railRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
-      clearCloseTimer();
       window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mousedown', handleClickOutside);
     };
@@ -175,262 +153,287 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
 
   return (
     <aside
-      ref={containerRef}
-      aria-label="منوی شناور سامانه"
-      onMouseEnter={handleOpen}
-      onMouseLeave={handleScheduleClose}
-      className="hidden md:block fixed top-2.5 right-3.5 z-40 select-none print:hidden"
+      ref={railRef}
+      aria-label="ناوبری اصلی سامانه"
+      className="hidden md:flex fixed top-2.5 right-3.5 z-40 w-[62px] flex-col items-center py-2 px-1.5 rounded-[24px] bg-white/95 dark:bg-[#17201C]/95 border border-[#E2E9E5] dark:border-white/10 shadow-[0_12px_36px_-14px_rgba(20,32,26,0.18)] dark:shadow-[0_16px_40px_-14px_rgba(0,0,0,0.72)] backdrop-blur-md select-none print:hidden"
     >
-      {/* Collapsed Floating Logo Trigger */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        onFocus={handleOpen}
-        aria-expanded={isOpen}
-        aria-label="باز کردن منوی سامانه"
-        title={company?.name || 'منوی سامانه'}
-        className={`relative w-12 h-12 rounded-2xl overflow-visible bg-white/95 dark:bg-[#17201C]/95 border-2 shadow-[0_10px_28px_-10px_rgba(20,32,26,0.22)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)] flex items-center justify-center transition-transform duration-150 hover:scale-[1.04] active:scale-95 cursor-pointer ${
-          isMelamine
-            ? 'border-teal-500/55 dark:border-teal-400/55'
-            : 'border-emerald-600/45 dark:border-emerald-400/50'
-        }`}
-      >
-        <span className="w-10 h-10 rounded-xl overflow-hidden bg-[#1F2723] dark:bg-[#24322B] flex items-center justify-center">
+      {/* Top Floating Logo Trigger (Click to Unfurl / Collapse Downward) */}
+      <div className="relative group w-full flex justify-center">
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-label={isOpen ? 'بستن منوی سامانه' : 'باز کردن منوی سامانه'}
+          className={`relative w-10 h-10 rounded-2xl overflow-hidden bg-[#1F2723] dark:bg-[#24322B] border-2 shadow-sm flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer shrink-0 ${
+            isMelamine
+              ? 'border-teal-400/65'
+              : 'border-emerald-500/45'
+          }`}
+        >
           <img
             src={company?.logoUrl || 'pwa-192x192.png'}
-            alt={company?.name || 'لوگوی سامانه'}
+            alt={company?.name || 'لوگو'}
             className="w-full h-full object-cover"
           />
-        </span>
+        </button>
 
         {totalAlerts > 0 && !isOpen && (
-          <span className="absolute -top-1.5 -left-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-mono tabular-nums font-bold flex items-center justify-center shadow-sm">
+          <span className="pointer-events-none absolute -top-1 -left-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-mono tabular-nums font-bold flex items-center justify-center shadow-sm">
             {fa(totalAlerts)}
           </span>
         )}
-      </button>
 
-      {/* Hover / Focus Expanded Compact Floating Navigation Panel */}
-      <AnimatePresence>
+        <div className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] dark:bg-[#24322C] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+          {isOpen ? 'بستن منو' : 'باز کردن منو'}
+        </div>
+      </div>
+
+      {/* Unfurling Slim Vertical Icon Rail (Compact Height ~580px Total — Fits 100% Without Zooming) */}
+      <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformOrigin: 'top right' }}
-            className="absolute top-12 right-0 pt-2 w-[264px]"
+            key="vertical-rail-body"
+            initial={{ opacity: 0, y: -8, scaleY: 0.92 }}
+            animate={{ opacity: 1, y: 0, scaleY: 1 }}
+            exit={{ opacity: 0, y: -8, scaleY: 0.92 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformOrigin: 'top center' }}
+            className="w-full flex flex-col items-center"
           >
-            <div className="max-h-[calc(100dvh-76px)] overflow-y-auto rounded-[24px] bg-white/98 dark:bg-[#151E1A]/98 border border-[#DCE5E0] dark:border-white/12 shadow-[0_22px_50px_-14px_rgba(16,28,22,0.24)] dark:shadow-[0_24px_56px_-14px_rgba(0,0,0,0.78)] backdrop-blur-xl p-3 space-y-2.5">
-            {/* Active Workspace Header */}
-            <div className="flex items-center gap-2.5 px-2 pb-2 border-b border-[#E8EFEA] dark:border-white/8">
-              <div
-                className={`w-9 h-9 rounded-xl overflow-hidden bg-[#1F2723] border shrink-0 flex items-center justify-center ${
-                  isMelamine ? 'border-teal-400/50' : 'border-emerald-500/40'
-                }`}
-              >
-                <img
-                  src={company?.logoUrl || 'pwa-192x192.png'}
-                  alt={company?.name || 'لوگو'}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold text-[#17201B] dark:text-[#EEF3F0] truncate">
-                  {company?.name || 'مدیریت کارهای گمرک'}
-                </p>
-                <p className="text-[11px] text-[#5A6B62] dark:text-[#96A89E] truncate">
-                  منوی دسترسی سریع
-                </p>
-              </div>
-            </div>
+            <div className="w-7 h-px bg-[#E2E9E5] dark:bg-white/10 my-1.5" />
 
-            {/* Primary Navigation Links */}
-            <nav className="space-y-1">
+            {/* Primary Nav Icons */}
+            <nav className="flex flex-col items-center gap-1 w-full">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => runAndClose(() => onSelectTab(item.id))}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`w-full h-10 px-3 rounded-xl flex items-center justify-between gap-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? 'bg-[#1F2723] text-white dark:bg-[#34D399] dark:text-[#052017] shadow-sm'
-                        : 'text-[#394A41] dark:text-[#C5D4CC] hover:bg-[#EDF3EF] dark:hover:bg-white/8 hover:text-[#17201B] dark:hover:text-white'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-[17px] h-[17px] shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {typeof item.count === 'number' && (
-                      <span
-                        className={`text-[11px] font-mono tabular-nums ${
-                          isActive
-                            ? 'text-emerald-300 dark:text-[#052017]/80'
-                            : 'text-[#65776D] dark:text-[#8FA298]'
-                        }`}
-                      >
-                        {fa(item.count)}
-                      </span>
-                    )}
-                  </button>
+                  <div key={item.id} className="relative group w-full flex justify-center">
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.94 }}
+                      onClick={() => runAndClose(() => onSelectTab(item.id))}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={item.label}
+                      className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+                        isActive
+                          ? 'text-white dark:text-[#071F17]'
+                          : 'text-[#5A6B62] dark:text-[#96A89E] hover:text-[#17201B] dark:hover:text-white hover:bg-[#EDF3EF] dark:hover:bg-white/8'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="sidebarRailActivePill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-xl bg-[#1F2723] dark:bg-[#34D399] shadow-[0_6px_16px_-6px_rgba(31,39,35,0.45)] dark:shadow-[0_6px_16px_-6px_rgba(52,211,153,0.45)]"
+                        />
+                      )}
+                      <Icon className="relative z-10 w-[18px] h-[18px]" />
+                    </motion.button>
+
+                    {/* Crisp Hover Tooltip (RTL Left Side of Rail) */}
+                    <div className="pointer-events-none opacity-0 group-hover:opacity-100 translate-x-1 group-hover:translate-x-0 transition-all duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-3 py-1.5 rounded-xl bg-[#1F2723] dark:bg-[#24322C] text-white text-xs font-semibold whitespace-nowrap shadow-lg flex items-center gap-2">
+                      <span>{item.label}</span>
+                      {typeof item.count === 'number' && (
+                        <span className="text-[11px] text-emerald-300 font-mono tabular-nums">
+                          {fa(item.count)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </nav>
 
-            {/* Compact 2-Column Utility Tools Grid (Fits 100% on Every Laptop Height) */}
-            <div className="pt-2 border-t border-[#E8EFEA] dark:border-white/8 grid grid-cols-2 gap-1.5">
-              {onOpenDailyTasks && (
-                <button
-                  type="button"
-                  onClick={() => runAndClose(onOpenDailyTasks)}
-                  className="h-9 px-2.5 rounded-xl bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-[#2E3E36] dark:text-[#CEDBD4] text-[11px] font-semibold flex items-center justify-between gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <ClipboardList className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span className="truncate">کارها</span>
-                  </span>
-                  {(pendingTasksCount > 0 || overdueTasksCount > 0) && (
-                    <span
-                      className={`text-[10px] font-mono tabular-nums font-bold ${
-                        overdueTasksCount > 0
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-emerald-700 dark:text-emerald-300'
-                      }`}
-                    >
-                      {fa(pendingTasksCount)}
-                    </span>
-                  )}
-                </button>
-              )}
+            <div className="w-7 h-px bg-[#E2E9E5] dark:bg-white/10 my-1.5" />
 
-              {onOpenNotifications && (
-                <button
+            {/* Compact Bottom Utility Dock */}
+            <div className="flex flex-col items-center gap-0.5 w-full">
+              {/* Theme Switcher */}
+              <div className="relative group w-full flex justify-center">
+                <motion.button
                   type="button"
-                  onClick={() => runAndClose(onOpenNotifications)}
-                  className="h-9 px-2.5 rounded-xl bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-[#2E3E36] dark:text-[#CEDBD4] text-[11px] font-semibold flex items-center justify-between gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  whileTap={{ scale: 0.92 }}
+                  onClick={onToggleTheme}
+                  aria-label={theme === 'light' ? 'تغییر به حالت تاریک' : 'تغییر به حالت روشن'}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B5B52] dark:text-[#B0BEB6] hover:bg-[#EDF3EF] dark:hover:bg-white/8 hover:text-[#17201B] dark:hover:text-white transition-colors cursor-pointer"
                 >
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <Bell className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                    <span className="truncate">اعلان‌ها</span>
-                  </span>
-                  {unreadNotificationsCount > 0 && (
-                    <span className="text-[10px] font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400">
-                      {fa(unreadNotificationsCount)}
-                    </span>
-                  )}
-                </button>
-              )}
-
-              {onOpenCompanySelector && (
-                <button
-                  type="button"
-                  onClick={() => runAndClose(onOpenCompanySelector)}
-                  className="h-9 px-2.5 rounded-xl bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-[#2E3E36] dark:text-[#CEDBD4] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <ArrowLeftRight
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      isMelamine
-                        ? 'text-teal-600 dark:text-teal-400'
-                        : 'text-emerald-600 dark:text-emerald-400'
-                    }`}
-                  />
-                  <span className="truncate">تغییر میزکار</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={onToggleTheme}
-                className="h-9 px-2.5 rounded-xl bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-[#2E3E36] dark:text-[#CEDBD4] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                {theme === 'light' ? (
-                  <>
-                    <Moon className="w-3.5 h-3.5 shrink-0 text-slate-600" />
-                    <span className="truncate">حالت تاریک</span>
-                  </>
-                ) : (
-                  <>
-                    <Sun className="w-3.5 h-3.5 shrink-0 text-amber-300" />
-                    <span className="truncate">حالت روشن</span>
-                  </>
-                )}
-              </button>
-
-              {onOpenSummaryModal && (
-                <button
-                  type="button"
-                  onClick={() => runAndClose(onOpenSummaryModal)}
-                  className="h-9 px-2.5 rounded-xl bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-[#2E3E36] dark:text-[#CEDBD4] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <PieChart className="w-3.5 h-3.5 shrink-0 text-teal-600 dark:text-teal-400" />
-                  <span className="truncate">آمار کالاها</span>
-                </button>
-              )}
-
-              {onOpenCompanySettings && (
-                <button
-                  type="button"
-                  onClick={() => runAndClose(onOpenCompanySettings)}
-                  className="h-9 px-2.5 rounded-xl bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-[#2E3E36] dark:text-[#CEDBD4] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <Building2 className="w-3.5 h-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                  <span className="truncate">تنظیمات</span>
-                </button>
-              )}
-
-              {onOpenSecurityCenter && (
-                <button
-                  type="button"
-                  onClick={() => runAndClose(onOpenSecurityCenter)}
-                  className="h-9 px-2.5 rounded-xl bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-[#2E3E36] dark:text-[#CEDBD4] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span className="truncate">مرکز امنیت</span>
-                </button>
-              )}
-
-              {onOpenCloudDb && (
-                <button
-                  type="button"
-                  onClick={() => runAndClose(onOpenCloudDb)}
-                  className={`h-9 px-2.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                    !isCloud
-                      ? 'bg-rose-50 dark:bg-rose-500/12 text-rose-700 dark:text-rose-300'
-                      : isCloudSyncing
-                        ? 'bg-amber-50 dark:bg-amber-500/12 text-amber-700 dark:text-amber-300'
-                        : 'bg-[#F5F8F6] dark:bg-white/[0.04] hover:bg-[#E7F0EB] dark:hover:bg-white/10 text-emerald-800 dark:text-emerald-300'
-                  }`}
-                >
-                  {!isCloud ? (
-                    <CloudOff className="w-3.5 h-3.5 shrink-0" />
-                  ) : isCloudSyncing ? (
-                    <RefreshCw className="w-3.5 h-3.5 shrink-0 animate-spin" />
+                  {theme === 'light' ? (
+                    <Moon className="w-4 h-4" />
                   ) : (
-                    <CloudCheck className="w-3.5 h-3.5 shrink-0" />
+                    <Sun className="w-4 h-4 text-amber-300" />
                   )}
-                  <span className="truncate">
-                    {!isCloud ? 'حالت آفلاین' : isCloudSyncing ? 'همگام‌سازی' : 'دیتابیس ابری'}
-                  </span>
-                </button>
-              )}
-            </div>
+                </motion.button>
+                <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                  {theme === 'light' ? 'حالت تاریک' : 'حالت روشن'}
+                </div>
+              </div>
 
-            {/* Sign Out Row */}
-            <div className="pt-2 border-t border-[#E8EFEA] dark:border-white/8">
-              <button
-                type="button"
-                onClick={() => runAndClose(onLogout)}
-                className="w-full h-9 px-3 rounded-xl bg-rose-50/90 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>خروج از حساب</span>
-              </button>
-            </div>
+              {/* Daily Tasks */}
+              {onOpenDailyTasks && (
+                <div className="relative group w-full flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => runAndClose(onOpenDailyTasks)}
+                    aria-label="کارهای روزانه"
+                    className="relative w-8 h-8 rounded-xl flex items-center justify-center text-[#4B5B52] dark:text-[#B0BEB6] hover:bg-[#EDF3EF] dark:hover:bg-white/8 hover:text-[#17201B] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ClipboardList className="w-4 h-4" />
+                    {(pendingTasksCount > 0 || overdueTasksCount > 0) && (
+                      <span
+                        className={`absolute -top-0.5 -left-0.5 min-w-[15px] h-[15px] px-0.5 rounded-full text-[9px] font-mono tabular-nums font-bold flex items-center justify-center ${
+                          overdueTasksCount > 0
+                            ? 'bg-rose-600 text-white'
+                            : 'bg-emerald-600 text-white dark:bg-emerald-400 dark:text-[#052017]'
+                        }`}
+                      >
+                        {fa(pendingTasksCount)}
+                      </span>
+                    )}
+                  </button>
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                    کارهای روزانه
+                  </div>
+                </div>
+              )}
+
+              {/* Notifications */}
+              {onOpenNotifications && (
+                <div className="relative group w-full flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => runAndClose(onOpenNotifications)}
+                    aria-label="اعلان‌ها"
+                    className="relative w-8 h-8 rounded-xl flex items-center justify-center text-[#4B5B52] dark:text-[#B0BEB6] hover:bg-[#EDF3EF] dark:hover:bg-white/8 hover:text-[#17201B] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Bell className="w-4 h-4" />
+                    {unreadNotificationsCount > 0 && (
+                      <span className="absolute -top-0.5 -left-0.5 min-w-[15px] h-[15px] px-0.5 rounded-full bg-rose-600 text-white text-[9px] font-mono tabular-nums font-bold flex items-center justify-center">
+                        {fa(unreadNotificationsCount)}
+                      </span>
+                    )}
+                  </button>
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                    مرکز اعلان‌ها
+                  </div>
+                </div>
+              )}
+
+              {/* Commodity Summary */}
+              {onOpenSummaryModal && (
+                <div className="relative group w-full flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => runAndClose(onOpenSummaryModal)}
+                    aria-label="آمار تفکیکی کالاها"
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B5B52] dark:text-[#B0BEB6] hover:bg-[#EDF3EF] dark:hover:bg-white/8 hover:text-[#17201B] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    <PieChart className="w-4 h-4" />
+                  </button>
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                    آمار تفکیکی کالاها
+                  </div>
+                </div>
+              )}
+
+              {/* Switch Workspace */}
+              {onOpenCompanySelector && (
+                <div className="relative group w-full flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => runAndClose(onOpenCompanySelector)}
+                    aria-label="تغییر میزکار"
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                      isMelamine
+                        ? 'text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-500/15'
+                        : 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15'
+                    }`}
+                  >
+                    <ArrowLeftRight className="w-4 h-4" />
+                  </button>
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                    تغییر میزکار
+                  </div>
+                </div>
+              )}
+
+              {/* Company Settings */}
+              {onOpenCompanySettings && (
+                <div className="relative group w-full flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => runAndClose(onOpenCompanySettings)}
+                    aria-label="تنظیمات شرکت"
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B5B52] dark:text-[#B0BEB6] hover:bg-[#EDF3EF] dark:hover:bg-white/8 hover:text-[#17201B] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Building2 className="w-4 h-4" />
+                  </button>
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                    تنظیمات شرکت و اعضا
+                  </div>
+                </div>
+              )}
+
+              {/* Security Center */}
+              {onOpenSecurityCenter && (
+                <div className="relative group w-full flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => runAndClose(onOpenSecurityCenter)}
+                    aria-label="مرکز امنیت"
+                    className="w-8 h-8 rounded-xl flex items-center justify-center text-[#4B5B52] dark:text-[#B0BEB6] hover:bg-[#EDF3EF] dark:hover:bg-white/8 hover:text-[#17201B] dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                  </button>
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                    امنیت و گزارش فعالیت
+                  </div>
+                </div>
+              )}
+
+              {/* Cloud Sync */}
+              {onOpenCloudDb && (
+                <div className="relative group w-full flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => runAndClose(onOpenCloudDb)}
+                    aria-label="دیتابیس ابری"
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                      !isCloud
+                        ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15'
+                        : isCloudSyncing
+                          ? 'text-amber-600 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15'
+                          : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15'
+                    }`}
+                  >
+                    {!isCloud ? (
+                      <CloudOff className="w-4 h-4" />
+                    ) : isCloudSyncing ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <CloudCheck className="w-4 h-4" />
+                    )}
+                  </button>
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                    {isCloud ? 'همگام‌سازی ابری متصل' : 'حالت آفلاین'}
+                  </div>
+                </div>
+              )}
+
+              {/* Logout */}
+              <div className="relative group w-full flex justify-center pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => runAndClose(onLogout)}
+                  aria-label="خروج از سامانه"
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+                <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+                  خروج از حساب
+                </div>
+              </div>
             </div>
           </motion.div>
         )}
