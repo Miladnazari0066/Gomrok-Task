@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Building2,
   ArrowLeftRight,
   Sun,
   Moon,
@@ -75,7 +74,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   company,
   member,
   allMemberships = [],
-  onSwitchCompany,
   onOpenCompanySelector,
 }) => {
   const [timeStr, setTimeStr] = useState('');
@@ -131,14 +129,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
           </div>
           <div className="min-w-0 flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                isMelamine
-                  ? 'bg-teal-500 dark:bg-teal-400'
-                  : 'bg-emerald-600 dark:bg-emerald-400'
-              }`}
-            />
             <h1 className="text-[14px] sm:text-[17px] font-bold text-[#17201B] dark:text-[#EEF3F0] whitespace-nowrap truncate">
               {displayTitle}
             </h1>
@@ -160,50 +150,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </div>
 
-        {/* Zone 3: Company Switcher, Primary Action & Compact Utilities */}
+        {/* Zone 3: Single Workspace Switcher, Primary Action & Compact Utilities */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {activeMemberships.length > 1 && onSwitchCompany && company && (
-            <div
-              className={`hidden md:flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-xl border bg-white dark:bg-[#17201C] text-[#17201B] dark:text-[#EEF3F0] ${
-                isMelamine
-                  ? 'border-teal-500/35 dark:border-teal-400/30'
-                  : 'border-[#DCE5E0] dark:border-white/12'
-              }`}
-            >
-              <Building2
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  isMelamine
-                    ? 'text-teal-600 dark:text-teal-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-                }`}
-              />
-              <select
-                value={company.id}
-                onChange={(e) => onSwitchCompany(e.target.value)}
-                className="bg-transparent font-semibold outline-none cursor-pointer text-xs max-w-[215px]"
-                title="تغییر سریع شرکت فعال"
-                aria-label="تغییر سریع شرکت فعال"
-              >
-                {activeMemberships.map((ms) => (
-                  <option
-                    key={ms.companyId}
-                    value={ms.companyId}
-                    className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-white"
-                  >
-                    {ms.companyName}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
           {onOpenCompanySelector && activeMemberships.length > 1 && (
             <button
               type="button"
               onClick={onOpenCompanySelector}
-              title="بازگشت به صفحه انتخاب شرکت"
-              aria-label="تغییر شرکت"
-              className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-white dark:bg-[#17201C] border border-[#DCE5E0] dark:border-white/12 hover:border-emerald-500/40 text-[#17201B] dark:text-[#EEF3F0] text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="تغییر میزکار"
+              aria-label="تغییر میزکار"
+              className="inline-flex items-center gap-1.5 h-9 px-3 sm:px-3.5 rounded-xl bg-white dark:bg-[#17201C] border border-[#DCE5E0] dark:border-white/12 hover:border-emerald-500/45 text-[#17201B] dark:text-[#EEF3F0] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeftRight
                 className={`w-3.5 h-3.5 shrink-0 ${
@@ -212,7 +167,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     : 'text-emerald-600 dark:text-emerald-400'
                 }`}
               />
-              <span className="hidden sm:inline">تغییر شرکت</span>
+              <span>تغییر میزکار</span>
             </button>
           )}
 

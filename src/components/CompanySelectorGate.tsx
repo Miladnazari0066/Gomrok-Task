@@ -5,11 +5,9 @@ import {
   Layers,
   Grid2x2,
   ArrowLeft,
-  ShieldCheck,
   Sun,
   Moon,
   LogOut,
-  Crown,
   UserCheck,
   Lock,
   Loader2,
@@ -51,11 +49,13 @@ export const CompanySelectorGate: React.FC<CompanySelectorGateProps> = ({
   );
 
   const isBusy = Boolean(selectingCompanyId);
+  const displayUserName =
+    (userName || '').trim() || (userEmail ? userEmail.split('@')[0] : '') || 'کاربر';
 
   return (
     <div
       dir="rtl"
-      className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#EEF3F0] dark:bg-[#0D1311] text-[#17201B] dark:text-[#EEF3F0] font-vazir dir-rtl relative overflow-x-clip px-4 sm:px-6 py-5 sm:py-8"
+      className="min-h-[100dvh] w-full flex flex-col bg-[#EEF3F0] dark:bg-[#0D1311] text-[#17201B] dark:text-[#EEF3F0] font-vazir dir-rtl relative overflow-x-clip px-4 sm:px-6 py-5 sm:py-8"
     >
       {/* Subtle Ambient Background Accent */}
       <div
@@ -232,16 +232,15 @@ export const CompanySelectorGate: React.FC<CompanySelectorGateProps> = ({
                   </div>
                 </div>
 
-                {/* Footer Row: User Role + Enter Button */}
+                {/* Footer Row: Logged-In User Name + Enter Button */}
                 <div className="pt-4 border-t border-[#E6EEE9] dark:border-white/8 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 text-xs text-[#4B5B52] dark:text-[#A4B5AC] min-w-0">
-                    {ms.isOwner ? (
-                      <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                    ) : (
-                      <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    )}
+                    <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span className="truncate font-medium">
-                      نقش شما: <strong className="text-[#17201B] dark:text-[#EEF3F0]">{ms.roleName || 'عضو'}</strong>
+                      کاربر:{' '}
+                      <strong className="text-[#17201B] dark:text-[#EEF3F0]">
+                        {displayUserName}
+                      </strong>
                     </span>
                   </div>
 
@@ -272,16 +271,6 @@ export const CompanySelectorGate: React.FC<CompanySelectorGateProps> = ({
           })}
         </div>
       </main>
-
-      {/* Bottom Isolation Assurance Strip */}
-      <footer className="relative z-10 w-full max-w-[980px] mx-auto pt-4 flex items-center justify-center">
-        <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs text-[#55675D] dark:text-[#8EA096] text-center">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>
-            اطلاعات هر شرکت به‌صورت ۱۰۰٪ مجزا ذخیره می‌شود و در هر لحظه می‌توانید از داخل پنل شرکت فعال را تغییر دهید.
-          </span>
-        </div>
-      </footer>
     </div>
   );
 };
