@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { SidebarRail } from './components/SidebarRail';
 import { DashboardView } from './components/DashboardView';
 import { LoginGate, UserRole } from './components/LoginGate';
+import { CompanySelectorGate } from './components/CompanySelectorGate';
 import { CompanyOnboardingWizard } from './components/CompanyOnboardingWizard';
 import { CompanySettingsModal } from './components/CompanySettingsModal';
 import { ToastContainer, ToastMessage } from './components/Toast';
@@ -80,6 +81,7 @@ import { getSupabase, isSupabaseConfigured } from './lib/supabase';
 import { EMPTY_PERMISSIONS } from './utils/permissions';
 import {
   fetchWorkspaceContext,
+  ensureDualSeetecCompanies,
   getSelectedCompanyId,
   setSelectedCompanyId,
   listCompanyRolesApi,
@@ -142,12 +144,16 @@ export default function App() {
   };
 
   // Multi-Tenant Auth & Workspace State
-  const [authView, setAuthView] = useState<'checking' | 'login' | 'onboarding' | 'ready'>('checking');
+  const [authView, setAuthView] = useState<
+    'checking' | 'login' | 'company_select' | 'onboarding' | 'ready'
+  >('checking');
   const [onboardingMode, setOnboardingMode] = useState<'create' | 'restart' | 'claim_legacy'>('create');
   const [authExternalError, setAuthExternalError] = useState<string>('');
   const [workspace, setWorkspace] = useState<WorkspaceContextData | null>(null);
   const [wizardRoles, setWizardRoles] = useState<CompanyRole[]>([]);
   const [wizardMembers, setWizardMembers] = useState<CompanyMember[]>([]);
+  const [selectingCompanyId, setSelectingCompanyId] = useState<string | null>(null);
+  const [companySelectorNotice, setCompanySelectorNotice] = useState<string>('');
 
   const isAuthenticated = authView === 'ready' && Boolean(workspace);
   const company = workspace?.company || null;
@@ -194,6 +200,10 @@ export default function App() {
   const [goodsList, setGoodsList] = useState<string[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
   const dataLoadedRef = useRef(false);
+  const loadedCompanyIdRef = useRef<string>('');
+  const switchTokenRef = useRef<number>(0);
+  const prevDocStagesRef = useRef<Map<string, number>>(new Map());
+  const stagesInitializedRef = useRef(false);
 
   // Drawers & Navigation Highlight States
   const [isNotificationDrawerOpen, setIsNotificationDrawerOpen] = useState(false);
@@ -216,11 +226,12 @@ export default function App() {
   const [isCloudSyncing, setIsCloudSyncing] = useState<boolean>(false);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
 
-  // Silent background auto-save to Supabase every 15 seconds (tenant-scoped)
+  // Silent background auto-save to Supabase every 15 seconds (strictly tenant-scoped & transition-safe)
   useEffect(() => {
     if (!isSupabaseConfigured() || !isAuthenticated || !companyId) return;
 
     const interval = setInterval(() => {
+      if (!dataLoadedRef.current || loadedCompanyIdRef.current !== companyId) return;
       setIsCloudSyncing(true);
       const currentAppData: AllAppData = {
         docs,
@@ -237,7 +248,9 @@ export default function App() {
       };
       migrateLocalDataToCloud(currentAppData, { companyId, enableImport, enableExport })
         .then(() => {
-          setLastCloudSyncTime(new Date());
+          if (loadedCompanyIdRef.current === companyId) {
+            setLastCloudSyncTime(new Date());
+          }
         })
         .catch(() => {
           // Silent background sync failure, do not interrupt user
@@ -386,6 +399,11 @@ export default function App() {
   };
 
   const resetInMemoryTenantData = useCallback(() => {
+    dataLoadedRef.current = false;
+    loadedCompanyIdRef.current = '';
+    prevDocStagesRef.current.clear();
+    stagesInitializedRef.current = false;
+
     const empty = loadEmptyData();
     setDocs(empty.docs);
     setBatches(empty.batches);
@@ -398,18 +416,46 @@ export default function App() {
     setCarriers(empty.carriers);
     setGoodsList(empty.goodsList);
     setBrands(empty.brands);
+
+    // Clear all transient forms, drawers, filters, and highlights so zero UI state leaks across companies
     setEditingDoc(null);
     setEditingExitDoc(null);
     setClearanceDrawerDocId(null);
-    dataLoadedRef.current = false;
+    setTaskPrefillDoc(null);
+    setHighlightedEntryId(null);
+    setHighlightedExitId(null);
+    setEntrySearch('');
+    setEntryFilter('all');
+    setEntryStartDate(null);
+    setEntryEndDate(null);
+    setShowEntryDateFilter(false);
+    setExitSearch('');
+    setExitFilter('all');
+    setExitStartDate(null);
+    setExitEndDate(null);
+    setShowExitDateFilter(false);
+    setIsNotificationDrawerOpen(false);
+    setIsDailyTasksDrawerOpen(false);
+    setIsCompanySettingsOpen(false);
+    setIsCloudDbModalOpen(false);
+    setIsSummaryModalOpen(false);
+    setIsSecurityModalOpen(false);
+    setLastCloudSyncTime(null);
   }, []);
 
-  // Load Tenant Data from company-scoped cache & Supabase Cloud DB
+  // Load Tenant Data from company-scoped cache & Supabase Cloud DB (protected by race-guard switchToken)
   const loadTenantData = useCallback(
-    async (targetCompanyId: string, impEnabled: boolean, expEnabled: boolean) => {
-      if (!targetCompanyId) return;
+    async (
+      targetCompanyId: string,
+      impEnabled: boolean,
+      expEnabled: boolean,
+      expectedToken: number
+    ) => {
+      if (!targetCompanyId || switchTokenRef.current !== expectedToken) return;
+
       // 1. Load company-scoped local cache for instant paint
       const localData = loadAllData(targetCompanyId);
+      if (switchTokenRef.current !== expectedToken) return;
       setDocs(impEnabled ? localData.docs : []);
       setBatches(impEnabled ? localData.batches : []);
       setExits(expEnabled ? localData.exits : []);
@@ -421,6 +467,7 @@ export default function App() {
       setCarriers(localData.carriers);
       setGoodsList(localData.goodsList);
       setBrands(localData.brands);
+      loadedCompanyIdRef.current = targetCompanyId;
       dataLoadedRef.current = true;
 
       // 2. Fetch authoritative tenant data from Supabase (protected by RLS)
@@ -431,6 +478,7 @@ export default function App() {
             enableImport: impEnabled,
             enableExport: expEnabled,
           });
+          if (switchTokenRef.current !== expectedToken) return;
           if (cloudData) {
             setDocs(cloudData.docs);
             setBatches(cloudData.batches);
@@ -444,6 +492,8 @@ export default function App() {
             setGoodsList(cloudData.goodsList);
             setBrands(cloudData.brands);
             setLastCloudSyncTime(new Date());
+            loadedCompanyIdRef.current = targetCompanyId;
+            dataLoadedRef.current = true;
             saveAllData(
               {
                 docs: cloudData.docs,
@@ -462,6 +512,7 @@ export default function App() {
             );
           }
         } catch (err: any) {
+          if (switchTokenRef.current !== expectedToken) return;
           if (
             err?.code === 'PGRST205' ||
             err?.isTableMissing ||
@@ -485,7 +536,11 @@ export default function App() {
 
   // Resolve authenticated user's company workspace from server API
   const refreshWorkspace = useCallback(
-    async (overrideCompanyId?: string | null) => {
+    async (
+      overrideCompanyId?: string | null,
+      options?: { forceCompanySelect?: boolean; runDualProvision?: boolean }
+    ) => {
+      const token = ++switchTokenRef.current;
       const supabase = getSupabase();
       if (!supabase) {
         setWorkspace(null);
@@ -494,6 +549,7 @@ export default function App() {
       }
 
       const { data: sessionData } = await supabase.auth.getSession();
+      if (switchTokenRef.current !== token) return;
       if (!sessionData.session) {
         setWorkspace(null);
         resetInMemoryTenantData();
@@ -502,10 +558,52 @@ export default function App() {
       }
 
       try {
-        const ctx = await fetchWorkspaceContext(overrideCompanyId ?? getSelectedCompanyId());
+        const storedCompanyId = getSelectedCompanyId();
+        const shouldOpenSelector =
+          Boolean(options?.forceCompanySelect) || (!overrideCompanyId && !storedCompanyId);
+        const requestedCompanyId = shouldOpenSelector
+          ? null
+          : (overrideCompanyId ?? storedCompanyId);
+
+        let ctx = await fetchWorkspaceContext(requestedCompanyId);
+        if (switchTokenRef.current !== token) return;
+
+        let provisionedSecondCompany = false;
+        if (options?.runDualProvision !== false) {
+          try {
+            const provisionRes = await ensureDualSeetecCompanies(ctx);
+            if (switchTokenRef.current !== token) return;
+            ctx = provisionRes.ctx;
+            provisionedSecondCompany = provisionRes.provisionedSecondCompany;
+
+            // If user explicitly targeted a specific company, re-align context to it after provisioning
+            if (!shouldOpenSelector && requestedCompanyId && ctx.company.id !== requestedCompanyId) {
+              ctx = await fetchWorkspaceContext(requestedCompanyId);
+              if (switchTokenRef.current !== token) return;
+            }
+          } catch (provisionErr: any) {
+            console.warn('Dual-company auto-setup skipped:', provisionErr?.message || provisionErr);
+          }
+        }
+
+        setAuthExternalError('');
+
+        if (shouldOpenSelector) {
+          setSelectedCompanyId(null);
+          resetInMemoryTenantData();
+          setWorkspace(ctx);
+          setCompanySelectorNotice(
+            provisionedSecondCompany
+              ? 'پنل شرکت دوم «کفپوش سی تک پارسیان (ملامینه)» به‌صورت کاملاً مستقل و خالی ایجاد شد.'
+              : ''
+          );
+          setAuthView('company_select');
+          return;
+        }
+
         setWorkspace(ctx);
         setSelectedCompanyId(ctx.company.id);
-        setAuthExternalError('');
+        setCompanySelectorNotice('');
 
         if (!ctx.company.onboardingCompleted) {
           if (ctx.member.isOwner) {
@@ -533,8 +631,9 @@ export default function App() {
         }
 
         setAuthView('ready');
-        await loadTenantData(ctx.company.id, ctx.company.enableImport, ctx.company.enableExport);
+        await loadTenantData(ctx.company.id, ctx.company.enableImport, ctx.company.enableExport, token);
       } catch (err: any) {
+        if (switchTokenRef.current !== token) return;
         console.warn('Workspace resolution failed:', err?.message || err);
         const status = err?.status;
         if (status === 401 || status === 403) {
@@ -688,9 +787,11 @@ export default function App() {
 
   const handleLoginSuccess = async () => {
     setAuthExternalError('');
+    setSelectedCompanyId(null);
+    resetInMemoryTenantData();
+    setMainTab('dashboard');
     setAuthView('checking');
-    await refreshWorkspace();
-    addToast('خوش آمدید', 'ok');
+    await refreshWorkspace(null, { forceCompanySelect: true, runDualProvision: true });
   };
 
   const handleStartOnboarding = (mode: 'create' | 'claim_legacy') => {
@@ -720,13 +821,60 @@ export default function App() {
     setAuthView('onboarding');
   };
 
+  const handleSelectCompanyFromGate = async (targetCompanyId: string) => {
+    if (!targetCompanyId) return;
+    const chosenMembership = workspace?.allMemberships?.find(
+      (m) => m.companyId === targetCompanyId
+    );
+    if (chosenMembership?.status === 'disabled') {
+      addToast('دسترسی شما به این شرکت غیرفعال شده است.', 'err');
+      return;
+    }
+    setSelectingCompanyId(targetCompanyId);
+    resetInMemoryTenantData();
+    setMainTab('dashboard');
+    setSelectedCompanyId(targetCompanyId);
+    try {
+      await refreshWorkspace(targetCompanyId, {
+        forceCompanySelect: false,
+        runDualProvision: false,
+      });
+      if (chosenMembership?.companyName) {
+        addToast(`وارد پنل «${chosenMembership.companyName}» شدید.`, 'ok');
+      }
+    } finally {
+      setSelectingCompanyId(null);
+    }
+  };
+
+  const handleOpenCompanySelector = () => {
+    switchTokenRef.current += 1;
+    resetInMemoryTenantData();
+    setSelectedCompanyId(null);
+    setMainTab('dashboard');
+    setCompanySelectorNotice('');
+    setAuthView('company_select');
+  };
+
   const handleSwitchCompany = async (nextCompanyId: string) => {
     if (!nextCompanyId || nextCompanyId === companyId) return;
-    setSelectedCompanyId(nextCompanyId);
+    const targetMembership = workspace?.allMemberships?.find(
+      (m) => m.companyId === nextCompanyId
+    );
     resetInMemoryTenantData();
+    setMainTab('dashboard');
+    setSelectedCompanyId(nextCompanyId);
     setAuthView('checking');
-    await refreshWorkspace(nextCompanyId);
-    addToast('فضای کاری شرکت تغییر یافت.', 'ok');
+    await refreshWorkspace(nextCompanyId, {
+      forceCompanySelect: false,
+      runDualProvision: false,
+    });
+    addToast(
+      targetMembership?.companyName
+        ? `فضای کاری به «${targetMembership.companyName}» تغییر یافت.`
+        : 'فضای کاری شرکت تغییر یافت.',
+      'ok'
+    );
   };
 
   const handleLogout = () => {
@@ -838,9 +986,6 @@ export default function App() {
   };
 
   // Toast Notification: Alert when document status changes from 'در حال تخلیه' (stage 1) to 'کامل' (stage 4)
-  const prevDocStagesRef = useRef<Map<string, number>>(new Map());
-  const stagesInitializedRef = useRef(false);
-
   useEffect(() => {
     if (!stagesInitializedRef.current) {
       if (docs.length > 0) {
@@ -2052,9 +2197,16 @@ export default function App() {
     );
   };
 
-  // Smart Auto Follow-up Task Generation (deduplicated by autoSourceKey)
+  // Smart Auto Follow-up Task Generation (deduplicated by autoSourceKey, strictly tenant-locked)
   useEffect(() => {
-    if (!dataLoadedRef.current || !companyId) return;
+    if (
+      !dataLoadedRef.current ||
+      !isAuthenticated ||
+      !companyId ||
+      loadedCompanyIdRef.current !== companyId
+    ) {
+      return;
+    }
     if (docs.length === 0 && labRecords.length === 0) return;
 
     const generated = generateAutoFollowUpTasks({
@@ -2330,18 +2482,59 @@ export default function App() {
   if (authView === 'checking') {
     return (
       <div
-        className="min-h-[100dvh] flex flex-col items-center justify-center gap-4 bg-[#050a14] text-slate-200 font-vazir dir-rtl"
+        className="min-h-[100dvh] flex flex-col items-center justify-center gap-4 bg-[#EEF3F0] dark:bg-[#0D1311] text-[#17201B] dark:text-[#EEF3F0] font-vazir dir-rtl"
         dir="rtl"
       >
         <OfflineIndicator />
-        <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center shadow-lg shadow-cyan-500/15">
-          <Loader2 className="w-7 h-7 text-cyan-400 animate-spin" />
+        <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+          <Loader2 className="w-7 h-7 text-emerald-600 dark:text-emerald-400 animate-spin" />
         </div>
         <div className="text-center space-y-1">
-          <p className="font-lalezar text-xl text-white">در حال بارگذاری فضای کاری شرکت...</p>
-          <p className="text-xs text-slate-400">بررسی نشست احراز هویت و مجوزهای دسترسی</p>
+          <p className="font-lalezar text-xl text-[#17201B] dark:text-white">
+            در حال بارگذاری فضای کاری شرکت...
+          </p>
+          <p className="text-xs text-[#55675D] dark:text-[#96A89E]">
+            بررسی نشست احراز هویت و جداسازی اطلاعات شرکت‌ها
+          </p>
         </div>
       </div>
+    );
+  }
+
+  // Render Dedicated Post-Login Company Selection Gate
+  if (authView === 'company_select' && workspace && !isLoggingOut) {
+    const selectorMemberships =
+      workspace.allMemberships && workspace.allMemberships.length > 0
+        ? workspace.allMemberships
+        : [
+            {
+              companyId: workspace.company.id,
+              companyName: workspace.company.name,
+              companySlug: workspace.company.slug,
+              logoUrl: workspace.company.logoUrl,
+              roleName: workspace.role.name,
+              isOwner: workspace.member.isOwner,
+              status: workspace.member.status,
+              onboardingCompleted: workspace.company.onboardingCompleted,
+            },
+          ];
+
+    return (
+      <>
+        <OfflineIndicator />
+        <CompanySelectorGate
+          memberships={selectorMemberships}
+          userName={workspace.member.fullName}
+          userEmail={workspace.member.email}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onSelectCompany={handleSelectCompanyFromGate}
+          onLogout={handleLogout}
+          selectingCompanyId={selectingCompanyId}
+          notice={companySelectorNotice}
+        />
+        <ToastContainer toasts={toasts} onDismiss={removeToast} />
+      </>
     );
   }
 
@@ -2366,7 +2559,10 @@ export default function App() {
           onComplete={async (res) => {
             setSelectedCompanyId(res.company.id);
             setAuthView('checking');
-            await refreshWorkspace(res.company.id);
+            await refreshWorkspace(res.company.id, {
+              forceCompanySelect: false,
+              runDualProvision: false,
+            });
             addToast(
               onboardingMode === 'restart'
                 ? 'پیکربندی شرکت با موفقیت بروزرسانی شد.'
@@ -2397,8 +2593,13 @@ export default function App() {
     );
   }
 
+  const hasMultipleCompanies = (workspace?.allMemberships?.length || 0) > 1;
+
   return (
-    <div className="min-h-[100dvh] bg-transparent text-[#17201B] dark:text-[#EEF3F0] pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-16 md:pr-[100px] relative overflow-x-clip selection:bg-emerald-500/25">
+    <div
+      key={companyId}
+      className="min-h-[100dvh] bg-transparent text-[#17201B] dark:text-[#EEF3F0] pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] md:pb-16 md:pr-[100px] relative overflow-x-clip selection:bg-emerald-500/25"
+    >
       <OfflineIndicator />
 
       {/* Desktop Floating RTL Vertical Sidebar Rail (V22 Style) */}
@@ -2426,6 +2627,7 @@ export default function App() {
         onOpenSecurityCenter={() => setIsSecurityModalOpen(true)}
         onOpenSummaryModal={activePermissions.canViewSummaryModal ? () => setIsSummaryModalOpen(true) : undefined}
         onOpenCloudDb={activePermissions.canAccessCloudDb ? () => setIsCloudDbModalOpen(true) : undefined}
+        onOpenCompanySelector={hasMultipleCompanies ? handleOpenCompanySelector : undefined}
         isCloudSyncing={isCloudSyncing}
         onLogout={handleLogout}
       />
@@ -2474,6 +2676,7 @@ export default function App() {
         roleName={workspace?.role.name}
         allMemberships={workspace?.allMemberships || []}
         onSwitchCompany={handleSwitchCompany}
+        onOpenCompanySelector={hasMultipleCompanies ? handleOpenCompanySelector : undefined}
         lastCloudSyncTime={lastCloudSyncTime}
         isCloudSyncing={isCloudSyncing}
       />
@@ -3328,6 +3531,7 @@ export default function App() {
                 roleName={workspace?.role.name}
                 allMemberships={workspace?.allMemberships || []}
                 onSwitchCompany={handleSwitchCompany}
+                onOpenCompanySelector={hasMultipleCompanies ? handleOpenCompanySelector : undefined}
                 lastCloudSyncTime={lastCloudSyncTime}
                 isCloudSyncing={isCloudSyncing}
               />
@@ -3385,7 +3589,12 @@ export default function App() {
           isOpen={isCompanySettingsOpen}
           onClose={() => setIsCompanySettingsOpen(false)}
           workspace={workspace}
-          onWorkspaceUpdated={() => refreshWorkspace(workspace.company.id)}
+          onWorkspaceUpdated={() =>
+            refreshWorkspace(workspace.company.id, {
+              forceCompanySelect: false,
+              runDualProvision: false,
+            })
+          }
           onLaunchRestartWizard={handleLaunchRestartWizard}
           canDelete={canAuthorizedDelete}
           onRequestProtectedDelete={requestProtectedDelete}

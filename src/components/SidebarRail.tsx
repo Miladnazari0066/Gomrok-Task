@@ -17,9 +17,11 @@ import {
   RefreshCw,
   PieChart,
   LogOut,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { fa } from '../utils/jalali';
 import { isSupabaseConfigured } from '../lib/supabase';
+import { getCompanyWorkspaceMeta } from '../utils/companyWorkspaces';
 import type { CompanyProfile, MainTabType } from '../types';
 import type { UITheme } from '../hooks/useTheme';
 
@@ -44,6 +46,7 @@ interface SidebarRailProps {
   onOpenSecurityCenter?: () => void;
   onOpenSummaryModal?: () => void;
   onOpenCloudDb?: () => void;
+  onOpenCompanySelector?: () => void;
   isCloudSyncing?: boolean;
   onLogout: () => void;
 }
@@ -69,10 +72,13 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
   onOpenSecurityCenter,
   onOpenSummaryModal,
   onOpenCloudDb,
+  onOpenCompanySelector,
   isCloudSyncing = false,
   onLogout,
 }) => {
   const isCloud = isSupabaseConfigured();
+  const companyMeta = getCompanyWorkspaceMeta(company?.name);
+  const isMelamine = companyMeta.kind === 'melamine';
 
   const navItems: Array<{
     id: MainTabType;
@@ -129,7 +135,11 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
           type="button"
           onClick={() => onSelectTab('dashboard')}
           title={company?.name || 'مدیریت کارهای گمرک'}
-          className="w-11 h-11 rounded-2xl overflow-hidden bg-[#1F2723] dark:bg-[#24322B] border border-emerald-500/25 shadow-sm flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer shrink-0"
+          className={`w-11 h-11 rounded-2xl overflow-hidden bg-[#1F2723] dark:bg-[#24322B] border-2 shadow-sm flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer shrink-0 ${
+            isMelamine
+              ? 'border-teal-400/65'
+              : 'border-emerald-500/45'
+          }`}
         >
           <img
             src={company?.logoUrl || 'pwa-192x192.png'}
@@ -265,6 +275,27 @@ export const SidebarRail: React.FC<SidebarRailProps> = ({
             </button>
             <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
               آمار تفکیکی کالاها
+            </div>
+          </div>
+        )}
+
+        {/* Switch Company Gate */}
+        {onOpenCompanySelector && (
+          <div className="relative group w-full flex justify-center">
+            <button
+              type="button"
+              onClick={onOpenCompanySelector}
+              aria-label="تغییر شرکت"
+              className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
+                isMelamine
+                  ? 'text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-500/15'
+                  : 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15'
+              }`}
+            >
+              <ArrowLeftRight className="w-[18px] h-[18px]" />
+            </button>
+            <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute right-[calc(100%+12px)] top-1/2 -translate-y-1/2 z-50 px-2.5 py-1 rounded-lg bg-[#1F2723] text-white text-[11px] font-semibold whitespace-nowrap shadow-md">
+              تغییر شرکت فعال
             </div>
           </div>
         )}

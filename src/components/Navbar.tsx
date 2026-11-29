@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Building2,
+  ArrowLeftRight,
   Sun,
   Moon,
   Bell,
@@ -10,6 +11,10 @@ import {
   Crown,
 } from 'lucide-react';
 import { toJalali, WDN, JMONTHS, fa, pad2 } from '../utils/jalali';
+import {
+  getCompanyWorkspaceMeta,
+  sortCompanyMemberships,
+} from '../utils/companyWorkspaces';
 import { PWAInstallButton } from './PWAInstallButton';
 import type {
   CompanyMember,
@@ -42,6 +47,7 @@ interface NavbarProps {
   roleName?: string;
   allMemberships?: WorkspaceMembershipSummary[];
   onSwitchCompany?: (companyId: string) => void;
+  onOpenCompanySelector?: () => void;
   lastCloudSyncTime?: Date | null;
   isCloudSyncing?: boolean;
 }
@@ -70,6 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   member,
   allMemberships = [],
   onSwitchCompany,
+  onOpenCompanySelector,
 }) => {
   const [timeStr, setTimeStr] = useState('');
   const [dateStr, setDateStr] = useState('');
@@ -90,6 +97,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const displayTitle = company?.name || 'مدیریت کارهای گمرک';
   const sectionLabel = TAB_TITLES[activeTab] || 'داشبورد';
+  const companyMeta = getCompanyWorkspaceMeta(company?.name);
+  const isMelamine = companyMeta.kind === 'melamine';
+  const activeMemberships = React.useMemo(
+    () =>
+      sortCompanyMemberships(allMemberships).filter(
+        (m) => m.status === 'active' || m.companyId === company?.id
+      ),
+    [allMemberships, company?.id]
+  );
 
   const primaryAction =
     activeTab === 'exit' && onQuickCreateExit
@@ -100,31 +116,43 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-30 pt-safe-header bg-[#F2F5F3]/90 dark:bg-[#0E1412]/90 backdrop-blur-md border-b border-[#E2E9E5] dark:border-white/8 select-none print:hidden">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-[56px] md:h-[68px] flex items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-[56px] md:h-[68px] flex items-center justify-between gap-3 sm:gap-4">
         {/* Zone 1: Brand / Active Workspace Breadcrumb */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="md:hidden w-8 h-8 rounded-xl overflow-hidden bg-[#1F2723] border border-emerald-500/25 shrink-0 flex items-center justify-center">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div
+            className={`md:hidden w-8 h-8 rounded-xl overflow-hidden bg-[#1F2723] border shrink-0 flex items-center justify-center ${
+              isMelamine ? 'border-teal-400/50' : 'border-emerald-500/35'
+            }`}
+          >
             <img
               src={company?.logoUrl || 'pwa-192x192.png'}
               alt={`لوگوی ${displayTitle}`}
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="min-w-0 flex items-center gap-2.5">
-            <h1 className="text-[15px] sm:text-lg font-bold text-[#17201B] dark:text-[#EEF3F0] whitespace-nowrap truncate">
+          <div className="min-w-0 flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                isMelamine
+                  ? 'bg-teal-500 dark:bg-teal-400'
+                  : 'bg-emerald-600 dark:bg-emerald-400'
+              }`}
+            />
+            <h1 className="text-[14px] sm:text-[17px] font-bold text-[#17201B] dark:text-[#EEF3F0] whitespace-nowrap truncate">
               {displayTitle}
             </h1>
-            <span aria-hidden="true" className="hidden sm:inline text-[#9EB0A6] dark:text-white/25">
+            <span aria-hidden="true" className="hidden lg:inline text-[#9EB0A6] dark:text-white/25">
               /
             </span>
-            <span className="hidden sm:inline text-sm font-medium text-[#4B5B52] dark:text-[#96A89E] whitespace-nowrap truncate">
+            <span className="hidden lg:inline text-sm font-medium text-[#4B5B52] dark:text-[#96A89E] whitespace-nowrap truncate">
               {sectionLabel}
             </span>
           </div>
         </div>
 
         {/* Zone 2: Clean Date & Time Metadata (Unboxed Typography) */}
-        <div className="hidden lg:flex items-center gap-2.5 text-xs text-[#4B5B52] dark:text-[#96A89E] whitespace-nowrap shrink-0">
+        <div className="hidden xl:flex items-center gap-2.5 text-xs text-[#4B5B52] dark:text-[#96A89E] whitespace-nowrap shrink-0">
           <span>{dateStr}</span>
           <span aria-hidden="true">·</span>
           <span className="font-semibold text-[#17201B] dark:text-emerald-300 tabular-nums">
@@ -132,19 +160,36 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
         </div>
 
-        {/* Zone 3: Primary Action & Compact Utilities */}
+        {/* Zone 3: Company Switcher, Primary Action & Compact Utilities */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {allMemberships.length > 1 && onSwitchCompany && company && (
-            <div className="hidden md:flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-xl border border-[#DCE5E0] dark:border-white/12 bg-white dark:bg-[#17201C] text-[#17201B] dark:text-[#EEF3F0]">
-              <Building2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          {activeMemberships.length > 1 && onSwitchCompany && company && (
+            <div
+              className={`hidden md:flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-xl border bg-white dark:bg-[#17201C] text-[#17201B] dark:text-[#EEF3F0] ${
+                isMelamine
+                  ? 'border-teal-500/35 dark:border-teal-400/30'
+                  : 'border-[#DCE5E0] dark:border-white/12'
+              }`}
+            >
+              <Building2
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  isMelamine
+                    ? 'text-teal-600 dark:text-teal-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              />
               <select
                 value={company.id}
                 onChange={(e) => onSwitchCompany(e.target.value)}
-                className="bg-transparent font-semibold outline-none cursor-pointer text-xs max-w-[130px]"
-                title="تغییر شرکت فعال"
+                className="bg-transparent font-semibold outline-none cursor-pointer text-xs max-w-[215px]"
+                title="تغییر سریع شرکت فعال"
+                aria-label="تغییر سریع شرکت فعال"
               >
-                {allMemberships.map((ms) => (
-                  <option key={ms.companyId} value={ms.companyId} className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-white">
+                {activeMemberships.map((ms) => (
+                  <option
+                    key={ms.companyId}
+                    value={ms.companyId}
+                    className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-white"
+                  >
                     {ms.companyName}
                   </option>
                 ))}
@@ -152,7 +197,26 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           )}
 
-          <div className="hidden xl:flex items-center gap-1.5 text-xs text-[#4B5B52] dark:text-[#B0BEB6] px-2.5 py-1.5">
+          {onOpenCompanySelector && activeMemberships.length > 1 && (
+            <button
+              type="button"
+              onClick={onOpenCompanySelector}
+              title="بازگشت به صفحه انتخاب شرکت"
+              aria-label="تغییر شرکت"
+              className="inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-white dark:bg-[#17201C] border border-[#DCE5E0] dark:border-white/12 hover:border-emerald-500/40 text-[#17201B] dark:text-[#EEF3F0] text-xs font-bold transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeftRight
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  isMelamine
+                    ? 'text-teal-600 dark:text-teal-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              />
+              <span className="hidden sm:inline">تغییر شرکت</span>
+            </button>
+          )}
+
+          <div className="hidden 2xl:flex items-center gap-1.5 text-xs text-[#4B5B52] dark:text-[#B0BEB6] px-2 py-1.5">
             {member?.isOwner ? (
               <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
             ) : (
@@ -167,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Mobile Quick Theme + Date */}
           <div className="flex md:hidden items-center gap-1.5">
-            <span className="text-[11px] font-medium text-[#5A6B62] dark:text-[#96A89E] tabular-nums whitespace-nowrap">
+            <span className="hidden xs:inline text-[11px] font-medium text-[#5A6B62] dark:text-[#96A89E] tabular-nums whitespace-nowrap">
               {shortDateStr}
             </span>
             <button

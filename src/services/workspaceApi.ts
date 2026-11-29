@@ -11,6 +11,11 @@ import type {
   WorkspaceContextData,
   WorkspaceMembershipSummary,
 } from '../types';
+import {
+  analyzeDualCompanyState,
+  COMPANY_HIGHGLOSS_NAME,
+  COMPANY_MELAMINE_NAME,
+} from '../utils/companyWorkspaces';
 
 const ACTIVE_COMPANY_KEY = 'ctm_selected_company_id';
 
@@ -671,6 +676,204 @@ export async function fetchWorkspaceContext(companyId?: string | null): Promise<
     members,
     allMemberships,
   };
+}
+
+export interface DualCompanyProvisionResult {
+  ctx: WorkspaceContextData;
+  renamedPrimaryCompany: boolean;
+  provisionedSecondCompany: boolean;
+}
+
+let dualProvisionInFlight: {
+  userId: string;
+  promise: Promise<DualCompanyProvisionResult>;
+} | null = null;
+
+/**
+ * Idempotently ensures both canonical Seetec Parsian workspaces exist:
+ * 1) Existing company (holding all historical records) -> "سی تک پارسیان (هایگلاس)"
+ * 2) Fresh empty company -> "کفپوش سی تک پارسیان (ملامینه)"
+ * Also mirrors existing company members into the second workspace with their roles
+ * so every current user can access both companies unless restricted later in settings.
+ */
+export async function ensureDualSeetecCompanies(
+  initialCtx: WorkspaceContextData
+): Promise<DualCompanyProvisionResult> {
+  const userId = initialCtx.member.userId;
+  if (dualProvisionInFlight && dualProvisionInFlight.userId === userId) {
+    return dualProvisionInFlight.promise;
+  }
+
+  const run = async (): Promise<DualCompanyProvisionResult> => {
+    const memberships = initialCtx.allMemberships || [];
+    const analysis = analyzeDualCompanyState(memberships);
+
+    if (!analysis.needsRenamePrimary && !analysis.needsCreateMelamine) {
+      return {
+        ctx: initialCtx,
+        renamedPrimaryCompany: false,
+        provisionedSecondCompany: false,
+      };
+    }
+
+    const supabase = requireSupabase();
+    const primaryTargetId = analysis.highglossMembership?.companyId || initialCtx.company.id;
+    const primaryCtx =
+      primaryTargetId === initialCtx.company.id
+        ? initialCtx
+        : await fetchWorkspaceContext(primaryTargetId);
+
+    // Only the company owner is permitted by RLS/RPC to rename or create companies
+    if (!primaryCtx.member.isOwner) {
+      return {
+        ctx: initialCtx,
+        renamedPrimaryCompany: false,
+        provisionedSecondCompany: false,
+      };
+    }
+
+    let renamedPrimaryCompany = false;
+    let provisionedSecondCompany = false;
+
+    // Step 1: Rename existing primary company in-place (preserving company.id & all existing data)
+    if (
+      analysis.needsRenamePrimary &&
+      primaryCtx.company.name.trim() !== COMPANY_HIGHGLOSS_NAME
+    ) {
+      const { error: renameErr } = await supabase.rpc('update_company_profile_rpc', {
+        p_company_id: primaryCtx.company.id,
+        p_patch: {
+          name: COMPANY_HIGHGLOSS_NAME,
+          logoUrl: primaryCtx.company.logoUrl || '',
+          registrationNumber: primaryCtx.company.registrationNumber || '',
+          nationalId: primaryCtx.company.nationalId || '',
+          phone: primaryCtx.company.phone || '',
+          email: primaryCtx.company.email || '',
+          address: primaryCtx.company.address || '',
+        },
+      });
+      if (!renameErr) {
+        renamedPrimaryCompany = true;
+      } else {
+        console.warn('Could not rename primary company automatically:', renameErr.message || renameErr);
+      }
+    }
+
+    // Step 2: Create the second completely empty workspace for Melamine Flooring
+    if (analysis.needsCreateMelamine) {
+      const roleDrafts = (primaryCtx.roles || []).map((r) => ({
+        key: r.key,
+        name: r.name,
+        description: r.description || '',
+        isSystem: r.isSystem,
+        isOwnerRole: r.isOwnerRole,
+        permissions: r.permissions,
+      }));
+
+      const enableImport = Boolean(primaryCtx.company.enableImport);
+      const enableExport = Boolean(primaryCtx.company.enableExport);
+      const opMode =
+        enableImport && enableExport
+          ? 'both'
+          : enableImport
+            ? 'import_only'
+            : 'export_only';
+
+      const { data: createdData, error: createErr } = await supabase.rpc(
+        'complete_company_onboarding_rpc',
+        {
+          p_company: {
+            name: COMPANY_MELAMINE_NAME,
+            logoUrl: primaryCtx.company.logoUrl || '',
+            settings: { division: 'melamine' },
+          },
+          p_operations: {
+            mode: opMode,
+            enableImport: enableImport || !enableExport,
+            enableExport: enableExport || !enableImport,
+          },
+          p_owner: {
+            fullName: primaryCtx.member.fullName,
+            username: primaryCtx.member.username || '',
+          },
+          p_roles: roleDrafts,
+        }
+      );
+
+      if (!createErr && createdData?.company) {
+        provisionedSecondCompany = true;
+        const newCompany = mapCompanyRow(createdData.company);
+        const newRoles: CompanyRole[] = Array.isArray(createdData.roles)
+          ? createdData.roles.map(mapRoleRow)
+          : [];
+        const newRoleByKey = new Map(newRoles.map((r) => [r.key, r]));
+        const fallbackRole = newRoles.find((r) => !r.isOwnerRole) || newRoles[0];
+
+        // Mirror all existing non-owner members from the primary company into the second company
+        let sourceMembers: CompanyMember[] = primaryCtx.members || [];
+        if (sourceMembers.length === 0) {
+          const { data: memberRows } = await supabase
+            .from('company_members')
+            .select('*, company_roles(key, name)')
+            .eq('company_id', primaryCtx.company.id);
+          if (Array.isArray(memberRows)) {
+            sourceMembers = memberRows.map(mapMemberRow);
+          }
+        }
+
+        for (const m of sourceMembers) {
+          if (!m.email || m.userId === primaryCtx.member.userId) continue;
+          const targetRole =
+            (m.roleKey ? newRoleByKey.get(m.roleKey) : undefined) || fallbackRole;
+          if (!targetRole) continue;
+
+          try {
+            await supabase.rpc('add_company_member_rpc', {
+              p_company_id: newCompany.id,
+              p_email: m.email.trim().toLowerCase(),
+              p_full_name: m.fullName,
+              p_username: (m.username || '').trim().toLowerCase(),
+              p_role_id: targetRole.id,
+              p_status: m.status === 'disabled' ? 'disabled' : 'active',
+              p_permission_overrides: m.permissionOverrides || {},
+              p_expected_user_id: m.userId || null,
+            });
+          } catch (memberErr: any) {
+            console.warn(
+              `Skipping member mirror for ${m.email}:`,
+              memberErr?.message || memberErr
+            );
+          }
+        }
+      } else if (createErr) {
+        console.warn('Could not auto-create second company:', createErr.message || createErr);
+      }
+    }
+
+    if (!renamedPrimaryCompany && !provisionedSecondCompany) {
+      return {
+        ctx: initialCtx,
+        renamedPrimaryCompany: false,
+        provisionedSecondCompany: false,
+      };
+    }
+
+    const refreshedCtx = await fetchWorkspaceContext(primaryCtx.company.id);
+    return {
+      ctx: refreshedCtx,
+      renamedPrimaryCompany,
+      provisionedSecondCompany,
+    };
+  };
+
+  const promise = run().finally(() => {
+    if (dualProvisionInFlight?.promise === promise) {
+      dualProvisionInFlight = null;
+    }
+  });
+
+  dualProvisionInFlight = { userId, promise };
+  return promise;
 }
 
 export async function updateCompanyProfileApi(patch: {

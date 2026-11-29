@@ -12,9 +12,14 @@ import {
   ChevronLeft,
   Building2,
   Crown,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { toJalali, WDN, JMONTHS, fa, pad2 } from '../utils/jalali';
 import { isSupabaseConfigured } from '../lib/supabase';
+import {
+  getCompanyWorkspaceMeta,
+  sortCompanyMemberships,
+} from '../utils/companyWorkspaces';
 import { PWAInstallButton } from './PWAInstallButton';
 import type {
   CompanyMember,
@@ -38,6 +43,7 @@ interface MobileToolsViewProps {
   roleName?: string;
   allMemberships?: WorkspaceMembershipSummary[];
   onSwitchCompany?: (companyId: string) => void;
+  onOpenCompanySelector?: () => void;
   lastCloudSyncTime?: Date | null;
   isCloudSyncing?: boolean;
 }
@@ -58,6 +64,7 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
   roleName,
   allMemberships = [],
   onSwitchCompany,
+  onOpenCompanySelector,
   lastCloudSyncTime = null,
   isCloudSyncing = false,
 }) => {
@@ -65,6 +72,15 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
   const [dateStr, setDateStr] = useState('');
 
   const isCloud = isSupabaseConfigured();
+  const companyMeta = getCompanyWorkspaceMeta(company?.name);
+  const isMelamine = companyMeta.kind === 'melamine';
+  const activeMemberships = React.useMemo(
+    () =>
+      sortCompanyMemberships(allMemberships).filter(
+        (m) => m.status === 'active' || m.companyId === company?.id
+      ),
+    [allMemberships, company?.id]
+  );
 
   useEffect(() => {
     const tick = () => {
@@ -130,23 +146,55 @@ export const MobileToolsView: React.FC<MobileToolsViewProps> = ({
             </div>
           </div>
 
-          {allMemberships.length > 1 && onSwitchCompany && company && (
-            <div className="pt-3 border-t border-[#E2E9E5] dark:border-white/10 flex items-center justify-between gap-3">
-              <span className="text-xs text-[#5D6E64] dark:text-slate-400 shrink-0">شرکت فعال:</span>
-              <select
-                value={company.id}
-                onChange={(e) => onSwitchCompany(e.target.value)}
-                aria-label="تغییر شرکت فعال"
-                className="min-h-[42px] flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#17201C] border border-indigo-400/40 text-indigo-800 dark:text-indigo-200 font-bold text-xs outline-none cursor-pointer"
+          <div className="pt-3 border-t border-[#E2E9E5] dark:border-white/10 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-[#5D6E64] dark:text-slate-400">پنل فعال:</span>
+              <span
+                className={`font-bold px-2.5 py-0.5 rounded-lg border ${
+                  isMelamine
+                    ? 'text-teal-800 dark:text-teal-200 bg-teal-500/12 border-teal-500/30'
+                    : 'text-emerald-800 dark:text-emerald-200 bg-emerald-500/12 border-emerald-500/30'
+                }`}
               >
-                {allMemberships.map((ms) => (
-                  <option key={ms.companyId} value={ms.companyId} className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-slate-100">
-                    {ms.companyName}
-                  </option>
-                ))}
-              </select>
+                {company?.name || companyMeta.displayName}
+              </span>
             </div>
-          )}
+
+            {activeMemberships.length > 1 && onSwitchCompany && company && (
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs text-[#5D6E64] dark:text-slate-400 shrink-0">
+                  تغییر سریع:
+                </span>
+                <select
+                  value={company.id}
+                  onChange={(e) => onSwitchCompany(e.target.value)}
+                  aria-label="تغییر شرکت فعال"
+                  className="min-h-[42px] flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#17201C] border border-emerald-500/35 text-[#17201B] dark:text-slate-100 font-bold text-xs outline-none cursor-pointer"
+                >
+                  {activeMemberships.map((ms) => (
+                    <option
+                      key={ms.companyId}
+                      value={ms.companyId}
+                      className="bg-white dark:bg-[#17201C] text-[#17201B] dark:text-slate-100"
+                    >
+                      {ms.companyName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {activeMemberships.length > 1 && onOpenCompanySelector && (
+              <button
+                type="button"
+                onClick={onOpenCompanySelector}
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#EDF3EF] dark:bg-white/8 hover:bg-[#E1ECE5] dark:hover:bg-white/12 text-[#17201B] dark:text-[#EEF3F0] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <ArrowLeftRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span>بازگشت به صفحه انتخاب شرکت</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
