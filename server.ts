@@ -1,10 +1,12 @@
 import 'dotenv/config';
-import express, { Request, Response, NextFunction } from 'express';
+import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import http from 'http';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   CompanyMember,
   CompanyProfile,
@@ -14,14 +16,14 @@ import type {
   UserPermissions,
   WorkspaceContextData,
   WorkspaceMembershipSummary,
-} from './src/types';
+} from './src/types.ts';
 import {
   BUILT_IN_ROLE_TEMPLATES,
   FULL_PERMISSIONS,
   normalizePermissions,
   resolveEffectivePermissions,
   validateNoPrivilegeEscalation,
-} from './src/utils/permissions';
+} from './src/utils/permissions.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
