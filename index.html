@@ -34,9 +34,84 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      (function () {
+        var marker = 'ctm_pwa_cache_recovery_v1';
+        var recovering = false;
+
+        function isStandaloneMode() {
+          try {
+            return window.matchMedia('(display-mode: standalone)').matches ||
+              window.matchMedia('(display-mode: fullscreen)').matches ||
+              window.navigator.standalone === true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function recover() {
+          if (!isStandaloneMode() || recovering) return;
+          try {
+            if (sessionStorage.getItem(marker) === '1') return;
+            sessionStorage.setItem(marker, '1');
+          } catch (e) {}
+
+          recovering = true;
+          Promise.resolve()
+            .then(function () {
+              if (!('caches' in window)) return;
+              return caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (key) {
+                  return caches.delete(key);
+                }));
+              });
+            })
+            .then(function () {
+              if (!('serviceWorker' in navigator)) return;
+              return navigator.serviceWorker.getRegistrations().then(function (registrations) {
+                return Promise.all(registrations.map(function (registration) {
+                  return registration.unregister();
+                }));
+              });
+            })
+            .finally(function () {
+              window.location.reload();
+            });
+        }
+
+        window.addEventListener('vite:preloadError', recover);
+        window.addEventListener('unhandledrejection', function (event) {
+          var message = event && event.reason ? String(event.reason.message || event.reason) : '';
+          if (/dynamically imported module|vite preload|failed to fetch|load failed/i.test(message)) {
+            recover();
+          }
+        });
+        window.addEventListener('error', function (event) {
+          var target = event && event.target;
+          var source = target && (target.src || target.href);
+          if (source && /(\.(js|css)|assets\/)/.test(source)) recover();
+        }, true);
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            var root = document.getElementById('root');
+            if (root && root.childElementCount === 0) recover();
+            else {
+              try { sessionStorage.removeItem(marker); } catch (e) {}
+            }
+          }, 12000);
+        });
+      })();
+    </script>
   </head>
   <body class="bg-[#F2F5F3] text-[#18211C] dark:bg-[#0E1412] dark:text-[#EEF3F0] antialiased selection:bg-emerald-500/25 font-sans">
-    <div id="root"></div>
+    <div id="root">
+      <div style="min-height:100svh;display:flex;align-items:center;justify-content:center;background:#f2f5f3;color:#17201b;font-family:Tahoma,sans-serif">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+          <img src="pwa-192x192.png" alt="مدیریت کارهای گمرک" style="width:96px;height:96px;border-radius:24px" />
+          <div style="font-weight:700">در حال بارگذاری سامانه...</div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
