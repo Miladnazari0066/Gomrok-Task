@@ -13,22 +13,38 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Check Supabase configuration
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Load Supabase configuration
         env:
-          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          CONFIGURED_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          CONFIGURED_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          CONFIGURED_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          test -n "$SUPABASE_URL" || { echo "::error::The VITE_SUPABASE_URL repository secret is not configured"; exit 1; }
-          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::The VITE_SUPABASE_PUBLISHABLE_KEY repository secret is not configured"; exit 1; }
-          case "$SUPABASE_URL" in
-            https://*) ;;
-            *) echo "::error::SUPABASE_URL must start with https://"; exit 1 ;;
-          esac
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('src/lib/supabase.ts', 'utf8');
+          const defaultUrl = source.match(/DEFAULT_PUBLIC_SUPABASE_URL\s*=\s*'([^']+)'/)?.[1];
+          const defaultKey = source.match(/DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\s*=\s*'([^']+)'/)?.[1];
+
+          const configuredKey = process.env.CONFIGURED_PUBLISHABLE_KEY || process.env.CONFIGURED_ANON_KEY || '';
+          const configuredUrl = process.env.CONFIGURED_SUPABASE_URL || '';
+          const validConfiguredPair =
+            configuredUrl.startsWith('https://') &&
+            (configuredKey.startsWith('sb_publishable_') || /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(configuredKey));
+
+          const url = validConfiguredPair ? configuredUrl : defaultUrl;
+          const key = validConfiguredPair ? configuredKey : defaultKey;
+          if (!url || !key || !url.startsWith('https://')) {
+            throw new Error('Supabase connection settings could not be resolved.');
+          }
+
+          fs.appendFileSync(process.env.GITHUB_ENV, `SUPABASE_URL=${url}\nSUPABASE_PUBLISHABLE_KEY=${key}\n`);
+          console.log(validConfiguredPair ? 'Using deployment Supabase configuration.' : 'Using the app public Supabase defaults.');
+          NODE
 
       - name: Send read-only Supabase heartbeat
-        env:
-          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           SUPABASE_URL="${SUPABASE_URL%/}"
           response="$(curl --fail-with-body --silent --show-error --max-time 20 \
