@@ -15,11 +15,11 @@ jobs:
     steps:
       - name: Check Supabase configuration
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          test -n "$SUPABASE_URL" || { echo "::error::Set the SUPABASE_URL Actions variable"; exit 1; }
-          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Set the SUPABASE_PUBLISHABLE_KEY Actions variable"; exit 1; }
+          test -n "$SUPABASE_URL" || { echo "::error::The VITE_SUPABASE_URL repository secret is not configured"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::The VITE_SUPABASE_PUBLISHABLE_KEY repository secret is not configured"; exit 1; }
           case "$SUPABASE_URL" in
             https://*) ;;
             *) echo "::error::SUPABASE_URL must start with https://"; exit 1 ;;
@@ -27,8 +27,8 @@ jobs:
 
       - name: Send read-only Supabase heartbeat
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           SUPABASE_URL="${SUPABASE_URL%/}"
           response="$(curl --fail-with-body --silent --show-error --max-time 20 \
