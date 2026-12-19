@@ -3644,6 +3644,7 @@ export default function App() {
         isOpen={isCloudDbModalOpen}
         onClose={() => setIsCloudDbModalOpen(false)}
         companyId={companyId}
+        companyName={company?.name}
         enableImport={enableImport}
         enableExport={enableExport}
         lastCloudSyncTime={lastCloudSyncTime}

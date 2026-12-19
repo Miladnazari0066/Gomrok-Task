@@ -23,12 +23,14 @@ export interface AllAppData {
   carriers: string[];
   goodsList: string[];
   brands: string[];
+  customsLetters?: CustomsLetter[];
 }
 
 export interface TenantQueryScope {
   companyId: string;
   enableImport?: boolean;
   enableExport?: boolean;
+  requireCompleteRead?: boolean;
 }
 
 export function formatSupabaseError(err: any): Error {
@@ -414,7 +416,12 @@ export async function fetchAllDataFromCloud(scope: TenantQueryScope): Promise<Al
   const supabase = getSupabase();
   if (!supabase) return null;
 
-  const { companyId, enableImport = true, enableExport = true } = scope;
+  const {
+    companyId,
+    enableImport = true,
+    enableExport = true,
+    requireCompleteRead = false,
+  } = scope;
 
   try {
     const [
@@ -446,6 +453,20 @@ export async function fetchAllDataFromCloud(scope: TenantQueryScope): Promise<Al
       supabase.from('daily_tasks').select('*').eq('company_id', companyId).order('created_at', { ascending: false }),
       supabase.from('notification_states').select('*').eq('company_id', companyId),
     ]);
+
+    if (requireCompleteRead) {
+      const failedQuery = [
+        docsRes,
+        batchesRes,
+        exitsRes,
+        labRes,
+        lookupRes,
+        physRes,
+        tasksRes,
+        notifRes,
+      ].find((result) => result.error);
+      if (failedQuery?.error) throw formatSupabaseError(failedQuery.error);
+    }
 
     // Tolerate individual RLS-denied tables gracefully (e.g., Import Operator querying only Import tables)
     const docs = !docsRes.error && Array.isArray(docsRes.data) ? docsRes.data.map(mapEntryDocFromDb) : [];
@@ -671,42 +692,49 @@ export async function migrateLocalDataToCloud(
   if (enableImport && localData.docs && localData.docs.length > 0) {
     const rows = localData.docs.map((d) => mapEntryDocToDb(d, companyId));
     const { error } = await supabase.from('entry_docs').upsert(rows);
-    if (!error) docsSynced = rows.length;
+    if (error) throw formatSupabaseError(error);
+    docsSynced = rows.length;
   }
 
   if (enableImport && localData.batches && localData.batches.length > 0) {
     const rows = localData.batches.map((b) => mapBatchToDb(b, companyId));
     const { error } = await supabase.from('batches').upsert(rows);
-    if (!error) batchesSynced = rows.length;
+    if (error) throw formatSupabaseError(error);
+    batchesSynced = rows.length;
   }
 
   if (enableExport && localData.exits && localData.exits.length > 0) {
     const rows = localData.exits.map((x) => mapExitDocToDb(x, companyId));
     const { error } = await supabase.from('exit_docs').upsert(rows);
-    if (!error) exitsSynced = rows.length;
+    if (error) throw formatSupabaseError(error);
+    exitsSynced = rows.length;
   }
 
   if (enableExport && localData.labRecords && localData.labRecords.length > 0) {
     const rows = localData.labRecords.map((l) => mapLabRecordToDb(l, companyId));
     const { error } = await supabase.from('lab_records').upsert(rows);
-    if (!error) labSynced = rows.length;
+    if (error) throw formatSupabaseError(error);
+    labSynced = rows.length;
   }
 
   if (enableExport && localData.physicalExits && localData.physicalExits.length > 0) {
     const rows = localData.physicalExits.map((tx) => mapPhysicalExitToDb(tx, companyId));
     const { error } = await supabase.from('physical_exits').upsert(rows);
-    if (!error) physicalExitsSynced = rows.length;
+    if (error) throw formatSupabaseError(error);
+    physicalExitsSynced = rows.length;
   }
 
   if (localData.dailyTasks && localData.dailyTasks.length > 0) {
     const rows = localData.dailyTasks.map((t) => mapDailyTaskToDb(t, companyId));
     const { error } = await supabase.from('daily_tasks').upsert(rows);
-    if (!error) tasksSynced = rows.length;
+    if (error) throw formatSupabaseError(error);
+    tasksSynced = rows.length;
   }
 
   if (localData.notificationStates && localData.notificationStates.length > 0) {
     const rows = localData.notificationStates.map((s) => mapNotificationStateToDb(s, companyId));
-    await supabase.from('notification_states').upsert(rows, { onConflict: 'company_id,dedupe_key' });
+    const { error } = await supabase.from('notification_states').upsert(rows, { onConflict: 'company_id,dedupe_key' });
+    if (error) throw formatSupabaseError(error);
   }
 
   try {
