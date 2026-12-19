@@ -12,9 +12,9 @@ const STORAGE_KEYS = {
  * protected by PostgreSQL RLS and SECURITY DEFINER RPCs.
  * Priority order: 1) User localStorage override -> 2) Build VITE_* env -> 3) Built-in public default.
  */
-export const DEFAULT_PUBLIC_SUPABASE_URL = 'https://gwkuhfzwdgevnnovfehu.supabase.co';
+export const DEFAULT_PUBLIC_SUPABASE_URL = 'https://nenmhyfnwzrzrjiecxfc.supabase.co';
 export const DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_o6wzEkoef5n7htKQhsMjiw_EyOYgtHB';
+  'sb_publishable_nXXTbvgvN6D0qhdXjTZZzw_3kcpbyOo';
 
 export type SupabaseConnectionSource = 'custom' | 'env' | 'default' | 'none';
 export type SupabaseKeyKind = 'publishable' | 'anon_jwt' | 'secret' | 'unknown';

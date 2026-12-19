@@ -12,15 +12,23 @@ import {
   ArrowLeft,
   Sparkles,
   Loader2,
+  Copy,
+  Check,
+  RefreshCw,
+  ExternalLink,
+  RotateCcw,
 } from 'lucide-react';
 import {
+  clearSupabaseCredentials,
   getSavedSupabaseCredentials,
   getSupabase,
+  hasCustomSupabaseOverride,
   isSupabaseConfigured,
   testSupabaseConnectionLive,
   SupabaseLiveTestResult,
 } from '../lib/supabase';
 import { loginWithIdentifier } from '../services/workspaceApi';
+import { SUPABASE_SQL_SCHEMA } from '../utils/sqlSchema';
 
 export type UserRole = 'admin' | 'viewer';
 
@@ -48,6 +56,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
 
   const [checkingLive, setCheckingLive] = useState(false);
   const [liveStatus, setLiveStatus] = useState<SupabaseLiveTestResult | null>(null);
+  const [copiedSql, setCopiedSql] = useState(false);
+  const [sqlCopyError, setSqlCopyError] = useState('');
 
   useEffect(() => {
     if (externalError) setError(externalError);
@@ -127,10 +137,56 @@ export const LoginGate: React.FC<LoginGateProps> = ({
     }
   };
 
+  const handleCopySql = async () => {
+    setSqlCopyError('');
+    try {
+      await navigator.clipboard.writeText(SUPABASE_SQL_SCHEMA);
+      setCopiedSql(true);
+      setTimeout(() => setCopiedSql(false), 3000);
+      return;
+    } catch {
+      // Fallback for iOS Safari / embedded iframe clipboard restrictions
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = SUPABASE_SQL_SCHEMA;
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        textarea.setAttribute('readonly', '');
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          setCopiedSql(true);
+          setTimeout(() => setCopiedSql(false), 3000);
+          return;
+        }
+      } catch {
+        // fall through
+      }
+      setSqlCopyError('کپی خودکار انجام نشد؛ لطفاً دوباره امتحان کنید.');
+    }
+  };
+
+  const handleResetToDefaultConnection = () => {
+    clearSupabaseCredentials();
+    setError('');
+    runBackgroundCheck();
+  };
+
   const hasUnclaimedLegacy = Boolean(liveStatus?.hasUnclaimedLegacyCompany);
   const legacyCompanyName = liveStatus?.legacyCompanyName || '';
   const isConnectedToSupabase = Boolean(liveStatus?.connectionOk);
   const isConnectionError = Boolean(liveStatus && !liveStatus.connectionOk);
+  const needsSchemaInstall = Boolean(liveStatus && liveStatus.connectionOk && !liveStatus.schemaReady);
+  const savedCreds = getSavedSupabaseCredentials();
+  const projectRefMatch = savedCreds.url.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co/i);
+  const sqlEditorUrl = projectRefMatch
+    ? `https://supabase.com/dashboard/project/${projectRefMatch[1]}/sql/new`
+    : 'https://supabase.com/dashboard/project/_/sql/new';
+  const showResetOverrideBtn = isConnectionError && hasCustomSupabaseOverride();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-clip p-3 sm:p-6 pt-safe pb-safe bg-white dark:bg-[#17201C] select-none text-[#17201B] dark:text-slate-100 font-vazir dir-rtl">
@@ -203,6 +259,80 @@ export const LoginGate: React.FC<LoginGateProps> = ({
             </div>
           ) : (
             <>
+              {/* Stale Custom Override Recovery Callout */}
+              {showResetOverrideBtn && (
+                <div className="rounded-2xl bg-rose-500/12 border border-rose-400/40 p-4 space-y-2.5">
+                  <p className="text-xs font-bold text-rose-800 dark:text-rose-200 leading-relaxed">
+                    مرورگر شما هنوز به آدرس قدیمی سوپابیس متصل است. برای اتصال به دیتابیس جدید دکمه زیر را بزنید:
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleResetToDefaultConnection}
+                    className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>اتصال به سوپابیس جدید</span>
+                  </button>
+                </div>
+              )}
+
+              {/* One-Tap Database Schema Setup Callout (Visible ONLY until SQL is run once) */}
+              {needsSchemaInstall && (
+                <div className="rounded-2xl bg-cyan-500/12 border border-cyan-500/40 p-4 space-y-3">
+                  <div className="space-y-1 text-xs">
+                    <p className="font-bold text-teal-900 dark:text-cyan-200">
+                      گام آخر راه‌اندازی دیتابیس جدید
+                    </p>
+                    <p className="text-[#3B4B42] dark:text-slate-300 leading-relaxed">
+                      دکمه کپی را بزنید، در صفحه SQL Editor سوپابیس Paste کنید و دکمه سبز Run را بزنید.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCopySql}
+                    className="w-full min-h-[46px] px-4 py-2.5 rounded-xl ios-glass-btn-cyan text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    {copiedSql ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        <span>کد SQL کپی شد!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        <span>کپی کد SQL</span>
+                      </>
+                    )}
+                  </button>
+
+                  {sqlCopyError && (
+                    <p className="text-[11px] text-rose-700 dark:text-rose-300">{sqlCopyError}</p>
+                  )}
+
+                  <div className="flex gap-2">
+                    <a
+                      href={sqlEditorUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>باز کردن SQL Editor</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={runBackgroundCheck}
+                      disabled={checkingLive}
+                      className="min-h-[40px] px-3 py-2 rounded-xl bg-white/80 dark:bg-white/10 border border-[#D7E2DC] dark:border-white/15 text-[#17201B] dark:text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${checkingLive ? 'animate-spin' : ''}`} />
+                      <span>تست مجدد</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Unclaimed Legacy Company Migration Callout */}
               {hasUnclaimedLegacy && (
                 <div className="rounded-2xl bg-amber-500/12 border border-amber-400/40 p-4 space-y-2.5">

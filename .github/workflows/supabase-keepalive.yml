@@ -1,0 +1,59 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 08:00 UTC to keep the Supabase free-tier project active
+    - cron: '0 8 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Send harmless read-only PostgreSQL query
+        env:
+          SECRET_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SECRET_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          SECRET_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const src = fs.readFileSync('src/lib/supabase.ts', 'utf8');
+            const matchUrl = src.match(/DEFAULT_PUBLIC_SUPABASE_URL\s*=\s*'([^']+)'/);
+            const matchKey = src.match(/DEFAULT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\s*=\s*'([^']+)'/);
+            const url = (process.env.SECRET_URL || (matchUrl && matchUrl[1]) || '').replace(/\/+$/, '');
+            const key = (process.env.SECRET_PUBLISHABLE_KEY || process.env.SECRET_ANON_KEY || (matchKey && matchKey[1]) || '').trim();
+            if (!url || !key) {
+              console.error('Supabase URL or public key not found.');
+              process.exit(1);
+            }
+            (async () => {
+              const endpoint = url + '/rest/v1/rpc/get_onboarding_status';
+              const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                  apikey: key,
+                  'Content-Type': 'application/json',
+                },
+                body: '{}',
+                signal: AbortSignal.timeout(15000),
+              });
+              const text = await res.text();
+              console.log('HTTP', res.status, text);
+              if (!res.ok) process.exit(1);
+            })().catch((err) => {
+              console.error('Keep-alive ping failed:', err);
+              process.exit(1);
+            });
+          "
