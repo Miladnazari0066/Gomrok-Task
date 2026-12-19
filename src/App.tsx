@@ -2,32 +2,14 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { SidebarRail } from './components/SidebarRail';
-import { DashboardView } from './components/DashboardView';
 import { LoginGate, UserRole } from './components/LoginGate';
 import { CompanySelectorGate } from './components/CompanySelectorGate';
-import { CompanyOnboardingWizard } from './components/CompanyOnboardingWizard';
-import { CompanySettingsModal } from './components/CompanySettingsModal';
 import { ToastContainer, ToastMessage } from './components/Toast';
 import { ConfirmModal } from './components/ConfirmModal';
 import { PasswordModal } from './components/PasswordModal';
-import { EntryForm } from './components/EntryForm';
-import { EntryCard } from './components/EntryCard';
-import { ConsolidationSection } from './components/ConsolidationSection';
-import { ExitForm } from './components/ExitForm';
-import { ExitCard } from './components/ExitCard';
-import { LabRecordsSection } from './components/LabRecordsSection';
-import { CustomsLettersSection } from './components/CustomsLettersSection';
-import { CommoditySummaryModal } from './components/CommoditySummaryModal';
-import { SecurityCenterModal } from './components/SecurityCenterModal';
-import { JalaliDatePicker } from './components/JalaliDatePicker';
-import { CloudDbSyncModal } from './components/CloudDbSyncModal';
-import { Clearance9010Drawer } from './components/Clearance9010Drawer';
-import { NotificationCenterDrawer } from './components/NotificationCenterDrawer';
-import { DailyTasksDrawer } from './components/DailyTasksDrawer';
 import { PWAInstallGate } from './components/PWAInstallGate';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { MobileToolsView } from './components/MobileToolsView';
 import { useDeviceEnvironment } from './hooks/useDeviceEnvironment';
 import { useTheme } from './hooks/useTheme';
 import { printBatchReceipts } from './utils/print';
@@ -120,8 +102,52 @@ import {
   Loader2,
 } from 'lucide-react';
 
+const DashboardView = React.lazy(() => import('./components/DashboardView').then((module) => ({ default: module.DashboardView })));
+const CompanyOnboardingWizard = React.lazy(() =>
+  import('./components/CompanyOnboardingWizard').then((module) => ({ default: module.CompanyOnboardingWizard }))
+);
+const CompanySettingsModal = React.lazy(() =>
+  import('./components/CompanySettingsModal').then((module) => ({ default: module.CompanySettingsModal }))
+);
+const EntryForm = React.lazy(() => import('./components/EntryForm').then((module) => ({ default: module.EntryForm })));
+const EntryCard = React.lazy(() => import('./components/EntryCard').then((module) => ({ default: module.EntryCard })));
+const ConsolidationSection = React.lazy(() =>
+  import('./components/ConsolidationSection').then((module) => ({ default: module.ConsolidationSection }))
+);
+const ExitForm = React.lazy(() => import('./components/ExitForm').then((module) => ({ default: module.ExitForm })));
+const ExitCard = React.lazy(() => import('./components/ExitCard').then((module) => ({ default: module.ExitCard })));
+const LabRecordsSection = React.lazy(() =>
+  import('./components/LabRecordsSection').then((module) => ({ default: module.LabRecordsSection }))
+);
+const CustomsLettersSection = React.lazy(() =>
+  import('./components/CustomsLettersSection').then((module) => ({ default: module.CustomsLettersSection }))
+);
 const ReportsSection = React.lazy(() =>
   import('./components/ReportsSection').then((module) => ({ default: module.ReportsSection }))
+);
+const CommoditySummaryModal = React.lazy(() =>
+  import('./components/CommoditySummaryModal').then((module) => ({ default: module.CommoditySummaryModal }))
+);
+const SecurityCenterModal = React.lazy(() =>
+  import('./components/SecurityCenterModal').then((module) => ({ default: module.SecurityCenterModal }))
+);
+const JalaliDatePicker = React.lazy(() =>
+  import('./components/JalaliDatePicker').then((module) => ({ default: module.JalaliDatePicker }))
+);
+const CloudDbSyncModal = React.lazy(() =>
+  import('./components/CloudDbSyncModal').then((module) => ({ default: module.CloudDbSyncModal }))
+);
+const Clearance9010Drawer = React.lazy(() =>
+  import('./components/Clearance9010Drawer').then((module) => ({ default: module.Clearance9010Drawer }))
+);
+const NotificationCenterDrawer = React.lazy(() =>
+  import('./components/NotificationCenterDrawer').then((module) => ({ default: module.NotificationCenterDrawer }))
+);
+const DailyTasksDrawer = React.lazy(() =>
+  import('./components/DailyTasksDrawer').then((module) => ({ default: module.DailyTasksDrawer }))
+);
+const MobileToolsView = React.lazy(() =>
+  import('./components/MobileToolsView').then((module) => ({ default: module.MobileToolsView }))
 );
 
 export default function App() {
@@ -2545,34 +2571,36 @@ export default function App() {
     return (
       <>
         <OfflineIndicator />
-        <CompanyOnboardingWizard
-          mode={onboardingMode}
-          initialCompany={onboardingMode === 'restart' ? workspace?.company || null : null}
-          initialRoles={onboardingMode === 'restart' ? wizardRoles : []}
-          existingMembers={onboardingMode === 'restart' ? wizardMembers : []}
-          currentOwner={onboardingMode === 'restart' ? workspace?.member || null : null}
-          onCancel={() => {
-            if (onboardingMode === 'restart' && workspace?.company.onboardingCompleted) {
-              setAuthView('ready');
-            } else {
-              setAuthView('login');
-            }
-          }}
-          onComplete={async (res) => {
-            setSelectedCompanyId(res.company.id);
-            setAuthView('checking');
-            await refreshWorkspace(res.company.id, {
-              forceCompanySelect: false,
-              runDualProvision: false,
-            });
-            addToast(
-              onboardingMode === 'restart'
-                ? 'پیکربندی شرکت با موفقیت بروزرسانی شد.'
-                : `فضای کاری شرکت «${res.company.name}» با موفقیت راه‌اندازی شد.`,
-              'ok'
-            );
-          }}
-        />
+        <React.Suspense fallback={<div className="min-h-[100dvh] flex items-center justify-center">در حال بارگذاری...</div>}>
+          <CompanyOnboardingWizard
+            mode={onboardingMode}
+            initialCompany={onboardingMode === 'restart' ? workspace?.company || null : null}
+            initialRoles={onboardingMode === 'restart' ? wizardRoles : []}
+            existingMembers={onboardingMode === 'restart' ? wizardMembers : []}
+            currentOwner={onboardingMode === 'restart' ? workspace?.member || null : null}
+            onCancel={() => {
+              if (onboardingMode === 'restart' && workspace?.company.onboardingCompleted) {
+                setAuthView('ready');
+              } else {
+                setAuthView('login');
+              }
+            }}
+            onComplete={async (res) => {
+              setSelectedCompanyId(res.company.id);
+              setAuthView('checking');
+              await refreshWorkspace(res.company.id, {
+                forceCompanySelect: false,
+                runDualProvision: false,
+              });
+              addToast(
+                onboardingMode === 'restart'
+                  ? 'پیکربندی شرکت با موفقیت بروزرسانی شد.'
+                  : `فضای کاری شرکت «${res.company.name}» با موفقیت راه‌اندازی شد.`,
+                'ok'
+              );
+            }}
+          />
+        </React.Suspense>
         <ToastContainer toasts={toasts} onDismiss={removeToast} />
       </>
     );
@@ -2685,6 +2713,7 @@ export default function App() {
 
       {/* Main Content Area (no z-index stacking trap so child modals/lightboxes paint above bars) */}
       <main className="relative max-w-[1440px] mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6">
+        <React.Suspense fallback={<div className="glass-panel p-6 rounded-2xl text-center text-sm">در حال بارگذاری بخش...</div>}>
         <AnimatePresence mode="wait">
           {/* SECTION 0: V22 BENTO DASHBOARD (DEFAULT HOME) */}
           {mainTab === 'dashboard' && (
@@ -3544,6 +3573,7 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
+        </React.Suspense>
       </main>
 
       {/* Fixed Thumb-Reachable Bottom Tab Bar (Mobile Only) */}
@@ -3589,8 +3619,9 @@ export default function App() {
         }
       />
 
+      <React.Suspense fallback={null}>
       {/* Company Settings Modal (Profile, Operations, Users, Roles, Onboarding Restart) */}
-      {workspace && canOpenCompanySettings && (
+      {workspace && canOpenCompanySettings && isCompanySettingsOpen && (
         <CompanySettingsModal
           isOpen={isCompanySettingsOpen}
           onClose={() => setIsCompanySettingsOpen(false)}
@@ -3609,7 +3640,7 @@ export default function App() {
       )}
 
       {/* Cloud Database Sync Modal */}
-      <CloudDbSyncModal
+      {isCloudDbModalOpen && <CloudDbSyncModal
         isOpen={isCloudDbModalOpen}
         onClose={() => setIsCloudDbModalOpen(false)}
         companyId={companyId}
@@ -3647,19 +3678,19 @@ export default function App() {
           }
         }}
         addToast={addToast}
-      />
+      />}
 
       {/* Commodity & Documents Breakdown Modal */}
-      <CommoditySummaryModal
+      {isSummaryModalOpen && <CommoditySummaryModal
         isOpen={isSummaryModalOpen}
         onClose={() => setIsSummaryModalOpen(false)}
         docs={enableImport ? docs : []}
         exits={enableExport ? exits : []}
         batches={enableImport ? batches : []}
-      />
+      />}
 
       {/* Security Center Modal */}
-      <SecurityCenterModal
+      {isSecurityModalOpen && <SecurityCenterModal
         isOpen={isSecurityModalOpen}
         onClose={() => setIsSecurityModalOpen(false)}
         canManagePermissions={canOpenCompanySettings}
@@ -3673,10 +3704,10 @@ export default function App() {
         onPasswordsUpdated={() => {
           addToast('تنظیمات امنیتی سامانه بروزرسانی گردید', 'ok');
         }}
-      />
+      />}
 
       {/* 90% / 10% Clearance & Multi-Truck Physical Exit Drawer (Export Module) */}
-      {enableExport && (
+      {enableExport && clearanceDrawerDoc && (
         <Clearance9010Drawer
           isOpen={Boolean(clearanceDrawerDoc)}
           doc={clearanceDrawerDoc}
@@ -3704,7 +3735,7 @@ export default function App() {
       )}
 
       {/* Integrated Smart Notification Center Drawer */}
-      <NotificationCenterDrawer
+      {isNotificationDrawerOpen && <NotificationCenterDrawer
         isOpen={isNotificationDrawerOpen}
         onClose={() => setIsNotificationDrawerOpen(false)}
         notifications={notifications}
@@ -3713,10 +3744,10 @@ export default function App() {
         onMarkAllRead={handleMarkAllNotificationsRead}
         onToggleArchive={handleToggleNotificationArchive}
         onNavigateToRecord={handleNavigateFromNotification}
-      />
+      />}
 
       {/* Integrated Daily Task Management Drawer */}
-      <DailyTasksDrawer
+      {isDailyTasksDrawerOpen && <DailyTasksDrawer
         isOpen={isDailyTasksDrawerOpen}
         onClose={() => {
           setIsDailyTasksDrawerOpen(false);
@@ -3734,7 +3765,8 @@ export default function App() {
         onDeleteTask={handleDeleteDailyTask}
         onNavigateToEntry={handleNavigateToEntryDoc}
         onNavigateToExit={handleNavigateToExitDoc}
-      />
+      />}
+      </React.Suspense>
     </div>
   );
 }
