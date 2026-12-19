@@ -31,15 +31,23 @@ import {
   testSupabaseConnectionLive,
   SupabaseLiveTestResult,
 } from '../lib/supabase';
-import { fetchAllDataFromCloud, migrateLocalDataToCloud, AllAppData } from '../services/db';
+import {
+  fetchAllDataFromCloud,
+  fetchCustomsLettersCloud,
+  migrateLocalDataToCloud,
+  saveCustomsLetterCloud,
+  AllAppData,
+} from '../services/db';
 import { SUPABASE_SQL_SCHEMA } from '../utils/sqlSchema';
-import { normalizeAllDataPayload } from '../utils/storage';
 import { fa, pad2, toJalali, WDN, JMONTHS } from '../utils/jalali';
+import { CustomsLetter } from '../types';
+import { parseBackupForRestore } from '../utils/backup';
 
 interface CloudDbSyncModalProps {
   isOpen: boolean;
   onClose: () => void;
   companyId?: string;
+  companyName?: string;
   enableImport?: boolean;
   enableExport?: boolean;
   localData?: AllAppData;
@@ -53,6 +61,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
   isOpen,
   onClose,
   companyId,
+  companyName,
   enableImport = true,
   enableExport = true,
   localData,
@@ -71,6 +80,13 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
   const [liveTestResult, setLiveTestResult] = useState<SupabaseLiveTestResult | null>(null);
   const [hasCustomOverride, setHasCustomOverride] = useState<boolean>(() => hasCustomSupabaseOverride());
   const [activeTab, setActiveTab] = useState<'connection' | 'backup' | 'sql'>('connection');
+  const [pendingRestore, setPendingRestore] = useState<{
+    data: AllAppData;
+    letters: CustomsLetter[];
+    fileName: string;
+    includesLetters: boolean;
+    hasCompanyScope: boolean;
+  } | null>(null);
 
   if (!isOpen) return null;
 
@@ -219,7 +235,12 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
     setLoading(true);
     setTableMissing(false);
     try {
-      const cloudData = await fetchAllDataFromCloud({ companyId, enableImport, enableExport });
+      const cloudData = await fetchAllDataFromCloud({
+        companyId,
+        enableImport,
+        enableExport,
+        requireCompleteRead: true,
+      });
       setLoading(false);
       if (cloudData) {
         triggerSyncComplete(cloudData);
@@ -261,75 +282,130 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
     }
   };
 
-  const handleExportBackup = () => {
-    const backupObj = {
-      app: 'CustomsTerminal',
-      version: '4.0',
-      exportedAt: new Date().toISOString(),
-      data: safeLocalData,
-    };
-    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-      JSON.stringify(backupObj, null, 2)
-    )}`;
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', jsonString);
-    downloadAnchor.setAttribute(
-      'download',
-      `customs_terminal_backup_${new Date().toISOString().slice(0, 10)}.json`
-    );
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-    notify('فایل پشتیبان کامل (JSON v4.0) دانلود شد', 'ok');
+  const handleExportBackup = async () => {
+    setLoading(true);
+    try {
+      let exportData: AllAppData = safeLocalData;
+      let customsLetters: CustomsLetter[] = [];
+
+      if (companyId) {
+        const lettersKey = `gm_t_${companyId}_customs_letters`;
+        try {
+          const cachedLetters = JSON.parse(localStorage.getItem(lettersKey) || '[]');
+          if (Array.isArray(cachedLetters)) customsLetters = cachedLetters;
+        } catch {
+          throw new Error('خواندن نامه‌های ذخیره‌شده برای پشتیبان‌گیری ممکن نشد.');
+        }
+
+        if (isConfigured) {
+          const cloudData = await fetchAllDataFromCloud({ companyId, enableImport, enableExport });
+          if (!cloudData) throw new Error('دریافت اطلاعات شرکت از Supabase ممکن نشد.');
+          exportData = cloudData;
+          customsLetters = await fetchCustomsLettersCloud(companyId);
+        }
+      }
+
+      const backupObj = {
+        app: 'CustomsTerminal',
+        version: '5.0',
+        exportedAt: new Date().toISOString(),
+        companyId: companyId || null,
+        companyName: companyName || '',
+        data: { ...exportData, customsLetters },
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      const objectUrl = URL.createObjectURL(blob);
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute('href', objectUrl);
+      downloadAnchor.setAttribute(
+        'download',
+        `customs_terminal_backup_${companyId || 'local'}_${new Date().toISOString().slice(0, 10)}.json`
+      );
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      notify('فایل پشتیبان شرکت دانلود شد. فایل را در محل امن نگهداری کنید.', 'ok');
+    } catch (err: any) {
+      notify(`دانلود پشتیبان انجام نشد: ${err?.message || 'خطای نامشخص'}`, 'err');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleImportBackupFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 50 * 1024 * 1024) {
+      notify('حجم فایل پشتیبان بیشتر از حد مجاز ۵۰ مگابایت است.', 'err');
+      e.target.value = '';
+      return;
+    }
+    if (!companyId) {
+      notify('برای بازیابی، ابتدا باید وارد فضای کاری یک شرکت شوید.', 'err');
+      e.target.value = '';
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = async (evt) => {
       try {
         const text = evt.target?.result as string;
         const parsed = JSON.parse(text);
-
-        const payload: AllAppData = parsed.data || parsed;
-
-        if (
-          !Array.isArray(payload.docs) &&
-          !Array.isArray(payload.exits) &&
-          !Array.isArray(payload.batches)
-        ) {
-          throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+        let currentLetters: CustomsLetter[];
+        try {
+          const cached = JSON.parse(
+            localStorage.getItem(`gm_t_${companyId}_customs_letters`) || '[]'
+          );
+          currentLetters = Array.isArray(cached) ? cached : [];
+        } catch {
+          throw new Error('خواندن نامه‌های فعلی شرکت ممکن نشد؛ بازیابی متوقف شد.');
         }
-
-        const restoredData = normalizeAllDataPayload({
-          docs: Array.isArray(payload.docs) ? payload.docs : [],
-          batches: Array.isArray(payload.batches) ? payload.batches : [],
-          exits: Array.isArray(payload.exits) ? payload.exits : [],
-          labRecords: Array.isArray(payload.labRecords) ? payload.labRecords : [],
-          physicalExits: Array.isArray(payload.physicalExits) ? payload.physicalExits : [],
-          dailyTasks: Array.isArray(payload.dailyTasks) ? payload.dailyTasks : [],
-          notificationStates: Array.isArray(payload.notificationStates) ? payload.notificationStates : [],
-          importers: Array.isArray(payload.importers) ? payload.importers : [],
-          carriers: Array.isArray(payload.carriers) ? payload.carriers : [],
-          goodsList: Array.isArray(payload.goodsList) ? payload.goodsList : [],
-          brands: Array.isArray(payload.brands) ? payload.brands : [],
+        const restore = parseBackupForRestore(parsed, companyId, currentLetters);
+        setPendingRestore({
+          data: restore.data,
+          letters: restore.letters,
+          fileName: file.name,
+          includesLetters: restore.includesLetters,
+          hasCompanyScope: restore.hasCompanyScope,
         });
-
-        triggerSyncComplete(restoredData);
-
-        if (isConfigured && companyId) {
-          await migrateLocalDataToCloud(restoredData, { companyId, enableImport, enableExport });
-        }
-
-        notify('اطلاعات سامانه با موفقیت از فایل پشتیبان بازیابی گردید', 'ok');
       } catch (err: any) {
         notify(`خطا در ایمپورت فایل پشتیبان: ${err.message || 'فایل نامعتبر است'}`, 'err');
       }
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const handleConfirmRestore = async () => {
+    if (!pendingRestore || !companyId) return;
+    setLoading(true);
+    try {
+      const lettersKey = `gm_t_${companyId}_customs_letters`;
+      localStorage.setItem(lettersKey, JSON.stringify(pendingRestore.letters));
+      triggerSyncComplete(pendingRestore.data);
+
+      if (isConfigured) {
+        await migrateLocalDataToCloud(pendingRestore.data, { companyId, enableImport, enableExport });
+        for (const letter of pendingRestore.letters) {
+          await saveCustomsLetterCloud(letter, companyId);
+        }
+      }
+
+      setPendingRestore(null);
+      notify(
+        isConfigured
+          ? 'اطلاعات پشتیبان به‌صورت ادغامی بازیابی شد؛ داده‌های دیگر حذف نشدند.'
+          : 'اطلاعات پشتیبان روی این دستگاه بازیابی شد. برای ارسال به Supabase، ابتدا اتصال را برقرار کنید.',
+        'ok'
+      );
+    } catch (err: any) {
+      notify(`بازیابی کامل نشد: ${err?.message || 'بخشی از داده‌ها ممکن است ذخیره نشده باشند.'}`, 'err');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -652,11 +728,47 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                   پشتیبان‌گیری کامل و بازیابی اطلاعات سامانه
                 </h3>
                 <p className="text-[#3B4B42] dark:text-slate-300">
-                  شما می‌توانید در هر زمان، یک فایل بکاپ شامل تمام اسناد ورود، خروج، کدهای تجمیع، سوابق
-                  آزمایشگاه و لیست‌های اختصاصی دانلود کرده و در صورت نیاز دوباره آن را به سامانه ایمپورت
-                  کنید.
+                  پشتیبان فقط برای شرکت انتخاب‌شده ساخته می‌شود و نامه‌های گمرکی را هم دربرمی‌گیرد. بازیابی
+                  پس از نمایش خلاصه و تأیید شما انجام می‌شود و داده‌های موجود در فضای ابری را حذف نمی‌کند.
                 </p>
               </div>
+
+              {pendingRestore && (
+                <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/35 space-y-3 text-xs">
+                  <div className="font-bold text-amber-800 dark:text-amber-200">
+                    بررسی بازیابی فایل «{pendingRestore.fileName}»
+                  </div>
+                  <p className="text-[#3B4B42] dark:text-slate-300 leading-relaxed">
+                    مقصد: «{companyName || 'شرکت فعلی'}». این فایل شامل {fa(pendingRestore.data.docs.length)} سند ورود،
+                    {' '}{fa(pendingRestore.data.exits.length)} سند خروج، {fa(pendingRestore.data.batches.length)} تجمیع،
+                    {' '}{fa(pendingRestore.data.dailyTasks?.length || 0)} کار روزانه و
+                    {' '}{fa(pendingRestore.letters.length)} نامه گمرکی است.
+                    {!pendingRestore.includesLetters && ' فایل قدیمی نامه‌های گمرکی را ندارد؛ نامه‌های فعلی دستگاه حفظ می‌شوند.'}
+                    {!pendingRestore.hasCompanyScope && ' این فایل شناسه شرکت ندارد؛ مقصد را با دقت بررسی کنید.'}
+                  </p>
+                  <p className="font-semibold text-amber-800 dark:text-amber-200">
+                    تأیید بازیابی، داده‌های محلی فعلی این دستگاه را با محتوای فایل جایگزین می‌کند؛ در فضای ابری فقط ادغام انجام می‌شود و ردیفی حذف نخواهد شد.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handleConfirmRestore}
+                      className="flex-1 rounded-xl bg-amber-500 px-4 py-2.5 font-bold text-slate-950 disabled:opacity-50"
+                    >
+                      {loading ? 'در حال بازیابی...' : 'تأیید و بازیابی'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => setPendingRestore(null)}
+                      className="rounded-xl border border-white/15 px-4 py-2.5 font-semibold disabled:opacity-50"
+                    >
+                      انصراف
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Export Card */}
@@ -667,17 +779,18 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                     </div>
                     <h4 className="font-bold text-sm text-purple-800 dark:text-purple-200">دانلود فایل بکاپ کامل (JSON)</h4>
                     <p className="text-xs text-[#5D6E64] dark:text-slate-400 leading-relaxed">
-                      دانلود تمامی اسناد و لیست‌های سامانه در قالب یک فایل استاندارد JSON جهت نگهداری امن
-                      روی رایانه شما.
+                      دانلود اطلاعات قابل‌دسترسی شرکت انتخاب‌شده، همراه با نامه‌های گمرکی، در یک فایل JSON.
+                      اگر اتصال ابری فعال باشد، داده‌ها مستقیماً از Supabase خوانده می‌شوند.
                     </p>
                   </div>
 
                   <button
                     onClick={handleExportBackup}
-                    className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl transition-all shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2"
+                    disabled={loading}
+                    className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs rounded-xl transition-all shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <DownloadCloud className="w-4 h-4" />
-                    <span>دانلود فایل بکاپ کامل (JSON)</span>
+                    <span>{loading ? 'در حال تهیه پشتیبان...' : 'دانلود فایل بکاپ کامل (JSON)'}</span>
                   </button>
                 </div>
 
@@ -700,6 +813,7 @@ export const CloudDbSyncModal: React.FC<CloudDbSyncModalProps> = ({
                       type="file"
                       accept=".json"
                       onChange={handleImportBackupFile}
+                      disabled={loading}
                       className="hidden"
                     />
                   </label>
