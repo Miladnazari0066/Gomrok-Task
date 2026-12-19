@@ -16,7 +16,6 @@ import { ConsolidationSection } from './components/ConsolidationSection';
 import { ExitForm } from './components/ExitForm';
 import { ExitCard } from './components/ExitCard';
 import { LabRecordsSection } from './components/LabRecordsSection';
-import { ReportsSection } from './components/ReportsSection';
 import { CustomsLettersSection } from './components/CustomsLettersSection';
 import { CommoditySummaryModal } from './components/CommoditySummaryModal';
 import { SecurityCenterModal } from './components/SecurityCenterModal';
@@ -106,10 +105,6 @@ import {
   AllAppData,
 } from './services/db';
 import {
-  isMiladNazariAccount,
-  DELETE_FORBIDDEN_MESSAGE,
-} from './utils/deleteGuard';
-import {
   PackageCheck,
   LogOut,
   BarChart3,
@@ -124,6 +119,10 @@ import {
   ShieldCheck,
   Loader2,
 } from 'lucide-react';
+
+const ReportsSection = React.lazy(() =>
+  import('./components/ReportsSection').then((module) => ({ default: module.ReportsSection }))
+);
 
 export default function App() {
   const device = useDeviceEnvironment();
@@ -376,7 +375,7 @@ export default function App() {
     title: string;
     text: string;
     okLabel?: string;
-    requireDeletePassword?: boolean;
+    isDeleteConfirmation?: boolean;
     action: () => void;
   }>({ isOpen: false, title: '', text: '', action: () => {} });
 
@@ -700,17 +699,20 @@ export default function App() {
     ? `${workspace.member.fullName} (${workspace.role.name})`
     : 'کاربر';
 
-  // Exclusive deletion authorization: ONLY "Milad Nazari" account may delete anywhere in the system
-  const isMiladNazari = React.useMemo(
-    () => isMiladNazariAccount(workspace?.member),
-    [workspace?.member]
-  );
-  const canAuthorizedDelete = isMiladNazari;
+  const canAuthorizedDelete = activePermissions.canDeleteItems;
+  const canDeleteImportOptions =
+    canAuthorizedDelete &&
+    (activePermissions.canCreateEntry || activePermissions.canManageCompanySettings);
+  const canDeleteExportOptions =
+    canAuthorizedDelete &&
+    (activePermissions.canCreateExit || activePermissions.canManageCompanySettings);
+  const canDeleteLetters =
+    canAuthorizedDelete && activePermissions.canManageLetters === true;
 
   const requestProtectedDelete = useCallback(
     (title: string, text: string, onConfirmed: () => void | Promise<void>) => {
-      if (!isMiladNazari) {
-        addToast(DELETE_FORBIDDEN_MESSAGE, 'err');
+      if (!canAuthorizedDelete) {
+        addToast('برای حذف این مورد مجوز لازم را ندارید.', 'err');
         return;
       }
       setConfirmModal({
@@ -718,18 +720,18 @@ export default function App() {
         title,
         text,
         okLabel: 'تأیید و حذف',
-        requireDeletePassword: true,
+        isDeleteConfirmation: true,
         action: () => {
           setConfirmModal((prev) => ({
             ...prev,
             isOpen: false,
-            requireDeletePassword: false,
+            isDeleteConfirmation: false,
           }));
           void onConfirmed();
         },
       });
     },
-    [isMiladNazari, addToast]
+    [canAuthorizedDelete, addToast]
   );
 
   const canOpenCompanySettings = Boolean(
@@ -1066,7 +1068,7 @@ export default function App() {
     }
   };
 
-  // Option Deletions (tenant-scoped + exclusively guarded via Milad Nazari & 1234)
+  // Option deletions are limited by the active role and tenant.
   const handleDeleteImporter = (name: string) => {
     requestProtectedDelete(
       `حذف واردکننده «${name}»`,
@@ -2856,10 +2858,10 @@ export default function App() {
                         onAddCarrier={handleAddCarrier}
                         onAddGoods={handleAddGoods}
                         onAddBrand={handleAddBrand}
-                        onDeleteImporter={canAuthorizedDelete ? handleDeleteImporter : undefined}
-                        onDeleteCarrier={canAuthorizedDelete ? handleDeleteCarrier : undefined}
-                        onDeleteGoods={canAuthorizedDelete ? handleDeleteGoods : undefined}
-                        onDeleteBrand={canAuthorizedDelete ? handleDeleteBrand : undefined}
+                        onDeleteImporter={canDeleteImportOptions ? handleDeleteImporter : undefined}
+                        onDeleteCarrier={canDeleteImportOptions ? handleDeleteCarrier : undefined}
+                        onDeleteGoods={canDeleteImportOptions ? handleDeleteGoods : undefined}
+                        onDeleteBrand={canDeleteImportOptions ? handleDeleteBrand : undefined}
                         existingDocs={docs}
                       />
                     )}
@@ -3228,10 +3230,10 @@ export default function App() {
                         onAddCarrier={handleAddCarrier}
                         onAddGoods={handleAddGoods}
                         onAddBrand={handleAddBrand}
-                        onDeleteImporter={canAuthorizedDelete ? handleDeleteImporter : undefined}
-                        onDeleteCarrier={canAuthorizedDelete ? handleDeleteCarrier : undefined}
-                        onDeleteGoods={canAuthorizedDelete ? handleDeleteGoods : undefined}
-                        onDeleteBrand={canAuthorizedDelete ? handleDeleteBrand : undefined}
+                        onDeleteImporter={canDeleteExportOptions ? handleDeleteImporter : undefined}
+                        onDeleteCarrier={canDeleteExportOptions ? handleDeleteCarrier : undefined}
+                        onDeleteGoods={canDeleteExportOptions ? handleDeleteGoods : undefined}
+                        onDeleteBrand={canDeleteExportOptions ? handleDeleteBrand : undefined}
                         existingExits={exits}
                       />
                     )}
@@ -3475,13 +3477,17 @@ export default function App() {
               transition={{ duration: 0.24, ease: 'easeOut' }}
               className="space-y-5 sm:space-y-6"
             >
-              <ReportsSection
-                docs={enableImport ? docs : []}
-                exits={enableExport ? exits : []}
-                batches={enableImport ? batches : []}
-                getStageOf={getStageOfDoc}
-                onClose={() => setMainTab(enableImport ? 'entry' : 'exit')}
-              />
+              <React.Suspense
+                fallback={<div className="glass-panel p-6 rounded-2xl text-center text-sm">در حال بارگذاری گزارش‌ها...</div>}
+              >
+                <ReportsSection
+                  docs={enableImport ? docs : []}
+                  exits={enableExport ? exits : []}
+                  batches={enableImport ? batches : []}
+                  getStageOf={getStageOfDoc}
+                  onClose={() => setMainTab(enableImport ? 'entry' : 'exit')}
+                />
+              </React.Suspense>
             </motion.div>
           )}
 
@@ -3501,7 +3507,7 @@ export default function App() {
                 primaryCompany={company?.name || importers[0] || ''}
                 primaryCargo={goodsList[0] || ''}
                 canManageLetters={Boolean(activePermissions.canManageLetters && userRole !== 'viewer')}
-                canDelete={canAuthorizedDelete}
+                canDelete={canDeleteLetters}
                 onRequestProtectedDelete={requestProtectedDelete}
                 isViewOnly={userRole === 'viewer' || !activePermissions.canManageLetters}
               />
@@ -3572,13 +3578,13 @@ export default function App() {
         title={confirmModal.title}
         text={confirmModal.text}
         okLabel={confirmModal.okLabel}
-        requireDeletePassword={confirmModal.requireDeletePassword}
+        isDeleteConfirmation={confirmModal.isDeleteConfirmation}
         onConfirm={confirmModal.action}
         onCancel={() =>
           setConfirmModal((prev) => ({
             ...prev,
             isOpen: false,
-            requireDeletePassword: false,
+            isDeleteConfirmation: false,
           }))
         }
       />
