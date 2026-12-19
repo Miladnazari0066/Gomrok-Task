@@ -1,0 +1,40 @@
+name: Supabase Keepalive
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Supabase configuration
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || { echo "::error::Set the SUPABASE_URL Actions variable"; exit 1; }
+          test -n "$SUPABASE_PUBLISHABLE_KEY" || { echo "::error::Set the SUPABASE_PUBLISHABLE_KEY Actions variable"; exit 1; }
+          case "$SUPABASE_URL" in
+            https://*) ;;
+            *) echo "::error::SUPABASE_URL must start with https://"; exit 1 ;;
+          esac
+
+      - name: Send read-only Supabase heartbeat
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          SUPABASE_URL="${SUPABASE_URL%/}"
+          response="$(curl --fail-with-body --silent --show-error --max-time 20 \
+            --request POST "$SUPABASE_URL/rest/v1/rpc/get_onboarding_status" \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{}')"
+          printf '%s' "$response" | jq -e '.schemaReady == true' >/dev/null
+          echo "Supabase read-only heartbeat succeeded."
