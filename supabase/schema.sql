@@ -2269,7 +2269,7 @@ REVOKE ALL ON FUNCTION public.generate_unique_company_slug(TEXT) FROM PUBLIC, an
 REVOKE ALL ON FUNCTION public.assert_no_privilege_escalation(UUID, JSONB) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.get_onboarding_status() TO anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.resolve_login_email(TEXT) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.resolve_login_email(TEXT) FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.complete_company_onboarding_rpc(JSONB, JSONB, JSONB, JSONB) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.claim_legacy_company_rpc(JSONB, JSONB, JSONB, JSONB) TO authenticated;

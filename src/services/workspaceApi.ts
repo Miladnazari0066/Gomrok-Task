@@ -173,7 +173,7 @@ function translateSupabaseError(err: any, fallbackMessage: string): Error {
     );
   }
   if (lower.includes('invalid login credentials')) {
-    return buildError('ایمیل/نام کاربری یا رمز عبور اشتباه است.', { status: 401 });
+    return buildError('ایمیل یا رمز عبور اشتباه است.', { status: 401 });
   }
   if (lower.includes('password should be at least')) {
     return buildError('رمز عبور باید حداقل ۶ کاراکتر معتبر داشته باشد.', { status: 400 });
@@ -506,20 +506,10 @@ export async function loginWithIdentifier(identifier: string, password: string):
   email: string;
 }> {
   const supabase = requireSupabase();
-  const cleanId = identifier.trim();
-  let targetEmail = cleanId.toLowerCase();
-
-  if (!cleanId.includes('@')) {
-    const { data: resolvedEmail, error: rpcErr } = await supabase.rpc('resolve_login_email', {
-      p_username: cleanId.toLowerCase(),
-    });
-    if (rpcErr) {
-      throw translateSupabaseError(rpcErr, 'خطا در بررسی نام کاربری.');
-    }
-    if (!resolvedEmail || typeof resolvedEmail !== 'string') {
-      throw buildError('ایمیل/نام کاربری یا رمز عبور اشتباه است.', { status: 401 });
-    }
-    targetEmail = resolvedEmail.toLowerCase();
+  // Email only: looking up an email by username would expose it to anonymous visitors.
+  const targetEmail = identifier.trim().toLowerCase();
+  if (!targetEmail.includes('@')) {
+    throw buildError('لطفاً با ایمیل خود وارد شوید.', { status: 400 });
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -528,7 +518,7 @@ export async function loginWithIdentifier(identifier: string, password: string):
   });
 
   if (error || !data.session) {
-    throw translateSupabaseError(error, 'ایمیل/نام کاربری یا رمز عبور اشتباه است.');
+    throw translateSupabaseError(error, 'ایمیل یا رمز عبور اشتباه است.');
   }
 
   return {
