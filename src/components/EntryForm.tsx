@@ -3,6 +3,7 @@ import { FilePlus, Save } from 'lucide-react';
 import { EntryDoc, JalaliDate } from '../types';
 import { JalaliDatePicker } from './JalaliDatePicker';
 import { ComboboxField } from './ComboboxField';
+import { EntryWizard } from './EntryWizard';
 import { en, todayJ } from '../utils/jalali';
 
 interface EntryFormProps {
@@ -56,6 +57,7 @@ export const EntryForm: React.FC<EntryFormProps> = ({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [activeHint, setActiveHint] = useState<string | null>(null);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   useEffect(() => {
     if (editingDoc) {
@@ -165,6 +167,29 @@ export const EntryForm: React.FC<EntryFormProps> = ({
           </h3>
         </div>
       </div>
+
+      {!editingDoc && (
+        <button
+          type="button"
+          onClick={() => setWizardOpen(true)}
+          className="w-full min-h-[52px] mb-5 rounded-2xl ios-glass-btn-cyan text-sm font-black flex items-center justify-center gap-2 cursor-pointer"
+        >
+          ✨ ثبت سریع مرحله‌به‌مرحله
+        </button>
+      )}
+      {wizardOpen && (
+        <EntryWizard
+          onClose={() => setWizardOpen(false)}
+          onSubmit={onSubmit}
+          existingDocs={existingDocs}
+          lists={{
+            importer: { options: importers, add: onAddImporter },
+            carrier: { options: carriers, add: onAddCarrier },
+            goods: { options: goodsList, add: onAddGoods },
+            brand: { options: brands, add: onAddBrand },
+          }}
+        />
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Row 1: Cottage & BL */}
