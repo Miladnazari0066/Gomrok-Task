@@ -6,7 +6,6 @@ import { LoginGate, UserRole } from './components/LoginGate';
 import { CompanySelectorGate } from './components/CompanySelectorGate';
 import { ToastContainer, ToastMessage } from './components/Toast';
 import { ConfirmModal } from './components/ConfirmModal';
-import { PasswordModal } from './components/PasswordModal';
 import { PWAInstallGate } from './components/PWAInstallGate';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -390,12 +389,6 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Modals
-  const [passModal, setPassModal] = useState<{
-    isOpen: boolean;
-    message: string;
-    action: () => void;
-  }>({ isOpen: false, message: '', action: () => {} });
-
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
     title: string;
@@ -3594,14 +3587,6 @@ export default function App() {
       {/* Toast Container */}
       <ToastContainer toasts={toasts} onDismiss={removeToast} />
 
-      {/* Password Modal */}
-      <PasswordModal
-        isOpen={passModal.isOpen}
-        message={passModal.message}
-        onSuccess={passModal.action}
-        onCancel={() => setPassModal((prev) => ({ ...prev, isOpen: false }))}
-      />
-
       {/* Confirm Modal */}
       <ConfirmModal
         isOpen={confirmModal.isOpen}
@@ -3702,9 +3687,6 @@ export default function App() {
           setIsCompanySettingsOpen(true);
         }}
         addToast={addToast}
-        onPasswordsUpdated={() => {
-          addToast('تنظیمات امنیتی سامانه بروزرسانی گردید', 'ok');
-        }}
       />}
 
       {/* 90% / 10% Clearance & Multi-Truck Physical Exit Drawer (Export Module) */}
