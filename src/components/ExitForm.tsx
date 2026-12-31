@@ -3,6 +3,7 @@ import { LogOut, Save, Percent, Sparkles } from 'lucide-react';
 import { ExitDoc, Batch, JalaliDate, EntryDoc } from '../types';
 import { JalaliDatePicker } from './JalaliDatePicker';
 import { ComboboxField } from './ComboboxField';
+import { ExitWizard } from './ExitWizard';
 import { en, todayJ, fa } from '../utils/jalali';
 import {
   calculatePartialExitByPercent,
@@ -74,6 +75,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
   const [exitPallets, setExitPallets] = useState('36');
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   const finalizedBatches = batches.filter((b) => b.finalized);
   const pendingBatches = batches.filter((b) => !b.finalized);
@@ -319,7 +321,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
   const numRemPercent = Math.max(0, Math.round((100 - numExitPercent) * 10) / 10);
   const numRemPallets = Math.max(0, numTotalPallets - numExitPallets);
 
-  const validate = () => {
+  const collectErrors = () => {
     const errs: Record<string, string> = {};
     const cot = en(cottage.trim());
     const blVal = bl.trim().toUpperCase();
@@ -361,6 +363,11 @@ export const ExitForm: React.FC<ExitFormProps> = ({
       }
     }
 
+    return errs;
+  };
+
+  const validate = () => {
+    const errs = collectErrors();
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -430,6 +437,45 @@ export const ExitForm: React.FC<ExitFormProps> = ({
           </h3>
         </div>
       </div>
+
+      {!editingDoc && (
+        <button
+          type="button"
+          onClick={() => setWizardOpen(true)}
+          className="w-full min-h-[52px] mb-5 rounded-2xl ios-glass-btn-cyan px-4 text-sm font-black flex items-center justify-center gap-2 cursor-pointer"
+        >
+          ✨ ثبت سریع خروج
+        </button>
+      )}
+      {wizardOpen && (
+        <ExitWizard
+          onClose={() => setWizardOpen(false)}
+          onFinish={() => handleSubmit({ preventDefault() {} } as React.FormEvent)}
+          errors={collectErrors()}
+          values={{ cottage, bl, file, importer, carrier, goods, brand, mdfThickness, trailers, pallets, unloadDate,
+            isPartialExit, exitPercent, exitPallets, totalPallets, source: sourceSelectValue }}
+          set={{ cottage: setCottage, bl: setBl, file: setFile, importer: setImporter, carrier: setCarrier, goods: setGoods,
+            brand: setBrand, mdfThickness: setMdfThickness, trailers: setTrailers, unloadDate: setUnloadDate,
+            source: handleSourceSelect, pallets: handleFullPalletsChange, togglePartial: handleTogglePartialExit,
+            percent: handleExitPercentChange, preset: handleApplyPreset }}
+          sources={[
+            ...[...finalizedBatches, ...pendingBatches].map((b) => ({
+              value: `batch:${b.id}`,
+              label: `تجمیع ${b.id} — پرونده ${fa(b.file)} (${fa(getBatchMetrics(b).sumPallets)} پالت)${b.finalized ? '' : ' — در انتظار نهایی'}`,
+            })),
+            ...standaloneDocs.map((d) => ({
+              value: `doc:${d.id}`,
+              label: `پرونده ${fa(d.file)} — کوتاژ ${fa(d.cottage)} (${d.goods} · ${fa(d.pallets || 0)} پالت)`,
+            })),
+          ]}
+          lists={{
+            importer: { options: importers, add: onAddImporter },
+            carrier: { options: carriers, add: onAddCarrier },
+            goods: { options: goodsList, add: onAddGoods },
+            brand: { options: brands, add: onAddBrand },
+          }}
+        />
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Unified Reference Picker: Consolidated Batch OR non-consolidated standalone File */}
