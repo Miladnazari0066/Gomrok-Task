@@ -2290,3 +2290,19 @@ COMMIT;
 -- Ask Supabase PostgREST to reload the schema cache immediately so new RPCs work right away
 NOTIFY pgrst, 'reload schema';
 
+
+-- Signed-out visitors must not reach the write RPCs (Postgres grants EXECUTE to PUBLIC by default).
+DO $$
+DECLARE f record;
+BEGIN
+  FOR f IN
+    SELECT p.oid::regprocedure AS sig FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND (p.proname LIKE '%\_rpc' OR p.proname = 'guard_last_company_owner')
+  LOOP
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM PUBLIC, anon', f.sig);
+    IF f.sig::text NOT LIKE '%guard_last_company_owner%' THEN
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f.sig);
+    END IF;
+  END LOOP;
+END $$;
