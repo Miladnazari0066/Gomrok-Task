@@ -173,7 +173,7 @@ export const NotificationCenterDrawer: React.FC<NotificationCenterDrawerProps> =
                   className={`p-3.5 rounded-2xl border transition-all space-y-2 ${
                     n.read
                       ? 'bg-white/[0.03] border-[#E2E9E5] dark:border-white/10 opacity-80'
-                      : 'bg-slate-900/75 border-cyan-400/35 shadow-lg'
+                      : 'bg-white dark:bg-slate-900/75 border-cyan-500/50 shadow-lg'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">

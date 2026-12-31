@@ -1507,7 +1507,7 @@ export const CompanySettingsModal: React.FC<CompanySettingsModalProps> = ({
                           key={group.id}
                           className={`p-3.5 rounded-xl border space-y-2 ${
                             moduleInactive
-                              ? 'bg-slate-950/30 border-[#E9EFEA] dark:border-white/5 opacity-55'
+                              ? 'bg-[#EDF1EF] dark:bg-slate-950/30 border-[#E9EFEA] dark:border-white/5 opacity-55'
                               : 'bg-[#F5F8F6] dark:bg-[#111916]/60 border-[#E2E9E5] dark:border-white/10'
                           }`}
                         >

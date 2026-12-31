@@ -308,7 +308,7 @@ export const ExitCard: React.FC<ExitCardProps> = ({
         </div>
 
         {isPartialDoc && linkedEntryDoc && linkedBalance && (
-          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/65 border border-[#E2E9E5] dark:border-white/10 text-[11px]">
+          <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#F3F7F5] dark:bg-slate-950/65 border border-[#E2E9E5] dark:border-white/10 text-[11px]">
             <span className="font-mono text-emerald-700 dark:text-emerald-300">
               خروج: {fa(linkedBalance.totalExited)}/{fa(linkedBalance.totalPallets)} پالت
             </span>
@@ -395,7 +395,7 @@ export const ExitCard: React.FC<ExitCardProps> = ({
 
       {/* Linked EntryDoc 90/10 Status Strip (only for partial exits) */}
       {isPartialDoc && linkedEntryDoc && linkedBalance && linkedStatus && (
-        <div className="mb-4 p-3 rounded-2xl bg-slate-950/65 border border-[#E2E9E5] dark:border-white/10 flex items-center justify-between gap-2.5 flex-wrap text-xs relative z-10">
+        <div className="mb-4 p-3 rounded-2xl bg-[#F3F7F5] dark:bg-slate-950/65 border border-[#E2E9E5] dark:border-white/10 flex items-center justify-between gap-2.5 flex-wrap text-xs relative z-10">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[#5D6E64] dark:text-slate-400">کوتاژ مرجع {fa(linkedEntryDoc.cottage)}:</span>
             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${CLEARANCE_STATUS_META[linkedStatus].badgeCls}`}>
