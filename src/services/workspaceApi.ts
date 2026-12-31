@@ -133,6 +133,9 @@ function translateSupabaseError(err: any, fallbackMessage: string): Error {
   if (upper.includes('INVALID_LOGO_URL') || upper.includes('LOGO_TOO_LARGE')) {
     return buildError('تصویر لوگو معتبر نیست یا حجم آن بیش از حد مجاز است.', { status: 400 });
   }
+  if (upper.includes('REGISTRATION_CLOSED')) {
+    return buildError('ثبت‌نام عمومی بسته است. از مدیر سامانه بخواهید برای شما حساب بسازد.', { status: 403 });
+  }
   if (upper.includes('LEGACY_COMPANY_ALREADY_CLAIMED')) {
     return buildError('فضای کاری شرکت اولیه قبلاً توسط مدیر دیگری تکمیل و ثبت شده است.', { status: 409 });
   }

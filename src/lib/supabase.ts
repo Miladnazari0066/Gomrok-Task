@@ -32,6 +32,7 @@ export interface SupabaseLiveTestResult {
   schemaReady: boolean;
   emailAutoconfirm: boolean | null;
   hasUnclaimedLegacyCompany: boolean;
+  registrationClosed?: boolean;
   legacyCompanyName: string;
   keyKind: SupabaseKeyKind;
   normalizedUrl: string;
@@ -569,6 +570,7 @@ export async function testSupabaseConnectionLive(
         schemaReady: true,
         emailAutoconfirm,
         hasUnclaimedLegacyCompany: Boolean(rpcJson.hasUnclaimedLegacyCompany),
+        registrationClosed: Boolean(rpcJson.registrationClosed),
         legacyCompanyName: String(rpcJson.legacyCompanyName || ''),
         keyKind,
         normalizedUrl,
