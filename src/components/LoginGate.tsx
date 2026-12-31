@@ -436,23 +436,27 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 </button>
               </form>
 
-              {/* Divider */}
-              <div className="relative py-1">
-                <div className="h-px bg-[#E9F1EC] dark:bg-white/10" />
-                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 bg-white dark:bg-[#17201C] text-[11px] text-[#5D6E64] dark:text-slate-400 whitespace-nowrap">
-                  شرکت جدید هستید؟
-                </span>
-              </div>
+              {liveStatus && !liveStatus.registrationClosed && (
+                <>
+                {/* Divider */}
+                <div className="relative py-1">
+                  <div className="h-px bg-[#E9F1EC] dark:bg-white/10" />
+                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 bg-white dark:bg-[#17201C] text-[11px] text-[#5D6E64] dark:text-slate-400 whitespace-nowrap">
+                    شرکت جدید هستید؟
+                  </span>
+                </div>
 
-              {/* Register New Company CTA */}
-              <button
-                type="button"
-                onClick={handleStartNewCompany}
-                className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-cyan-400/35 text-teal-800 dark:text-cyan-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <Building2 className="w-4 h-4 text-teal-600 dark:text-cyan-400 shrink-0" />
-                <span>ثبت شرکت جدید و راه‌اندازی فضای کاری</span>
-              </button>
+                {/* Register New Company CTA */}
+                <button
+                  type="button"
+                  onClick={handleStartNewCompany}
+                  className="w-full min-h-[48px] px-4 py-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-cyan-400/35 text-teal-800 dark:text-cyan-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Building2 className="w-4 h-4 text-teal-600 dark:text-cyan-400 shrink-0" />
+                  <span>ثبت شرکت جدید و راه‌اندازی فضای کاری</span>
+                </button>
+                </>
+              )}
             </>
           )}
         </motion.div>

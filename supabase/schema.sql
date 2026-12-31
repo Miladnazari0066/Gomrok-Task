@@ -1066,6 +1066,7 @@ BEGIN
             RETURN jsonb_build_object(
                 'schemaReady', true,
                 'schemaVersion', '5.1',
+            'registrationClosed', EXISTS (SELECT 1 FROM public.companies WHERE onboarding_completed),
                 'hasUnclaimedLegacyCompany', true,
                 'legacyCompanyName', COALESCE(v_legacy_name, 'شرکت اولیه')
             );
@@ -1075,6 +1076,7 @@ BEGIN
     RETURN jsonb_build_object(
         'schemaReady', true,
         'schemaVersion', '5.1',
+            'registrationClosed', EXISTS (SELECT 1 FROM public.companies WHERE onboarding_completed),
         'hasUnclaimedLegacyCompany', false,
         'legacyCompanyName', ''
     );
@@ -1225,6 +1227,15 @@ DECLARE
 BEGIN
     IF v_uid IS NULL THEN
         RAISE EXCEPTION 'AUTH_REQUIRED';
+    END IF;
+
+    -- Once the system has a company, only an existing owner may register another one.
+    IF EXISTS (SELECT 1 FROM public.companies WHERE onboarding_completed)
+       AND NOT EXISTS (
+           SELECT 1 FROM public.company_members
+           WHERE user_id = v_uid AND is_owner AND status = 'active'
+       ) THEN
+        RAISE EXCEPTION 'REGISTRATION_CLOSED';
     END IF;
 
     SELECT lower(email) INTO v_auth_email
