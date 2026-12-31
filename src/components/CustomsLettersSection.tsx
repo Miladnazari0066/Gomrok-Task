@@ -29,6 +29,7 @@ import { CustomsLetter, JalaliDate } from '../types';
 import { fa, todayJ, uid } from '../utils/jalali';
 import { JalaliDatePicker } from './JalaliDatePicker';
 import { sanitizeInputText, logSecurityEvent } from '../utils/security';
+import { BigText, DateStep, StepWizard, dateText } from './StepWizard';
 import { isSupabaseConfigured } from '../lib/supabase';
 import {
   fetchCustomsLettersCloud,
@@ -215,6 +216,7 @@ export const CustomsLettersSection: React.FC<CustomsLettersSectionProps> = ({
   const [isProcessingImage, setIsProcessingImage] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [wizardOpen, setWizardOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -525,6 +527,21 @@ export const CustomsLettersSection: React.FC<CustomsLettersSectionProps> = ({
           {/* Action Buttons & Badges */}
           <div className="flex items-center gap-2.5 w-full md:w-auto justify-end">
             {userCanManage ? (
+              <>
+              <button
+                type="button"
+                onClick={() => {
+                  setNewTitle('');
+                  setNewImageData(null);
+                  setNewNote('');
+                  setNewDate(todayJ());
+                  setFormError(null);
+                  setWizardOpen(true);
+                }}
+                className="rounded-xl ios-glass-btn-cyan px-4 py-2.5 text-sm font-black cursor-pointer whitespace-nowrap"
+              >
+                ✨ ثبت سریع
+              </button>
               <button
                 onClick={() => {
                   setNewTitle('');
@@ -538,6 +555,7 @@ export const CustomsLettersSection: React.FC<CustomsLettersSectionProps> = ({
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>افزودن نامه جدید</span>
               </button>
+              </>
             ) : (
               <div className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EDF3EF] dark:bg-[#1E2A25]/85 border border-slate-700/70 text-[#3B4B42] dark:text-slate-300 text-xs font-medium">
                 <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
@@ -1135,6 +1153,51 @@ export const CustomsLettersSection: React.FC<CustomsLettersSectionProps> = ({
             </form>
           </div>
         </div>
+      )}
+
+      {wizardOpen && userCanManage && (
+        <StepWizard
+          submitLabel="ذخیره نامه"
+          doneLabel="نامه بایگانی شد"
+          onClose={() => setWizardOpen(false)}
+          onFinish={() => handleSaveLetter()}
+          steps={[
+            {
+              icon: '📷', title: 'از نامه عکس بگیر', hint: 'دوربین یا گالری', label: 'تصویر',
+              value: newImageData?.name || '',
+              check: () => (isProcessingImage ? 'تصویر هنوز در حال آماده‌سازی است' : newImageData ? '' : formError || 'عکس نامه را بارگذاری کنید'),
+              body: () => (
+                <div className="space-y-3 text-center">
+                  <label className="flex flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-amber-500/50 bg-amber-500/10 p-6 cursor-pointer">
+                    {newImageData ? (
+                      <img src={newImageData.url} alt="پیش‌نمایش نامه" className="max-h-56 rounded-xl object-contain" />
+                    ) : (
+                      <Upload className="w-10 h-10" />
+                    )}
+                    <span className="text-sm font-bold">
+                      {isProcessingImage ? 'در حال آماده‌سازی…' : newImageData ? 'تغییر عکس' : 'انتخاب عکس'}
+                    </span>
+                    <input type="file" accept="image/*" className="hidden"
+                      onChange={(e) => e.target.files?.[0] && handleImageFile(e.target.files[0])} />
+                  </label>
+                </div>
+              ),
+            },
+            {
+              icon: '✍️', title: 'عنوان نامه چیه؟', hint: 'برای جستجوی بعدی', label: 'عنوان', value: newTitle,
+              check: () => (sanitizeInputText(newTitle) ? '' : 'لطفاً عنوان نامه را وارد کنید'),
+              body: () => <BigText label="عنوان نامه" placeholder="مثلاً: تمدید مهلت انبارداری" value={newTitle} onChange={setNewTitle} />,
+            },
+            {
+              icon: '📅', title: 'تاریخ نامه؟', label: 'تاریخ', value: dateText(newDate),
+              body: () => <DateStep value={newDate} onChange={setNewDate} days={[['امروز', 0], ['دیروز', -1]]} />,
+            },
+            {
+              icon: '📝', title: 'یادداشتی داره؟', hint: 'اختیاری', label: 'یادداشت', value: newNote,
+              body: () => <BigText multiline label="یادداشت" placeholder="یادداشت یا شماره کوتاژ" value={newNote} onChange={setNewNote} />,
+            },
+          ]}
+        />
       )}
 
       {/* ========================================================================= */}

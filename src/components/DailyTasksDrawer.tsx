@@ -42,6 +42,7 @@ interface DailyTasksDrawerProps {
   onNavigateToExit: (exitDocId: string) => void;
 }
 
+import { BigText, Chips, DateStep, StepWizard, dateText } from './StepWizard';
 const PRIORITY_META: Record<TaskPriority, { label: string; cls: string }> = {
   low: { label: 'کم', cls: 'bg-slate-500/20 border-slate-500/40 text-[#3B4B42] dark:text-slate-300' },
   medium: { label: 'متوسط', cls: 'bg-cyan-500/20 border-cyan-500/40 text-teal-700 dark:text-cyan-300' },
@@ -77,6 +78,7 @@ export const DailyTasksDrawer: React.FC<DailyTasksDrawerProps> = ({
   const [assigneeFilter, setAssigneeFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | TaskPriority>('all');
   const [showForm, setShowForm] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<DailyTask | null>(null);
 
   // Form states
@@ -339,6 +341,71 @@ export const DailyTasksDrawer: React.FC<DailyTasksDrawerProps> = ({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {canManage && !showForm && (
+            <button
+              type="button"
+              onClick={() => {
+                openCreateForm();
+                setShowForm(false);
+                setWizardOpen(true);
+              }}
+              className="w-full min-h-[52px] rounded-2xl ios-glass-btn-cyan px-4 text-sm font-black flex items-center justify-center gap-2 cursor-pointer"
+            >
+              ✨ ثبت سریع کار
+            </button>
+          )}
+          {wizardOpen && canManage && (
+            <StepWizard
+              submitLabel="ثبت کار"
+              doneLabel="کار ثبت شد"
+              onClose={() => setWizardOpen(false)}
+              onFinish={() => handleSubmitForm({ preventDefault() {} } as React.FormEvent)}
+              steps={[
+                {
+                  icon: '🎯', title: 'چه کاری باید انجام بشه؟', label: 'عنوان', value: title,
+                  check: () => (title.trim() ? '' : 'عنوان کار را وارد کنید'),
+                  body: () => <BigText label="عنوان کار" placeholder="مثلاً: پیگیری تاییدیه ساتا" value={title} onChange={setTitle} />,
+                },
+                {
+                  icon: '👤', title: 'کی انجامش بده؟', label: 'مسئول', value: assignedTo,
+                  body: (next) => (
+                    <Chips options={['نظری', 'یوسفی', 'افسر', 'مدیر'].map((n) => ({ value: n, label: n }))} value={assignedTo}
+                      onPick={(x) => { setAssignedTo(x); next(); }} />
+                  ),
+                },
+                {
+                  icon: '🔥', title: 'چقدر مهمه؟', label: 'اولویت', value: PRIORITY_META[priority].label,
+                  body: (next) => (
+                    <Chips options={(Object.keys(PRIORITY_META) as TaskPriority[]).map((k) => ({ value: k, label: PRIORITY_META[k].label }))}
+                      value={priority} onPick={(x) => { setPriority(x as TaskPriority); next(); }} />
+                  ),
+                },
+                {
+                  icon: '📅', title: 'تا کی؟', label: 'سررسید', value: dateText(dueDate),
+                  body: () => <DateStep value={dueDate} onChange={setDueDate} days={[['امروز', 0], ['فردا', 1], ['هفته بعد', 7]]} />,
+                },
+                {
+                  icon: '🔗', title: 'مربوط به کدوم سنده؟', hint: 'اختیاری', label: 'سند مرتبط',
+                  value: cottage ? `کوتاژ ${fa(cottage)}` : '',
+                  body: (next) => (
+                    <Chips column
+                      options={[
+                        { value: '', label: 'هیچ‌کدوم' },
+                        ...docs.map((d) => ({ value: `entry:${d.id}`, label: `ورود · کوتاژ ${fa(d.cottage)} (${d.goods})` })),
+                        ...exits.map((x) => ({ value: `exit:${x.id}`, label: `خروج · کوتاژ ${fa(x.cottage)} (${x.goods})` })),
+                      ]}
+                      value={relatedType && relatedId ? `${relatedType}:${relatedId}` : ''}
+                      onPick={(x) => { handleSelectLinkedDoc(x); if (!x) setCottage(''); next(); }} />
+                  ),
+                },
+                {
+                  icon: '📝', title: 'توضیح بیشتر؟', hint: 'اختیاری', label: 'توضیحات', value: description,
+                  body: () => <BigText multiline label="توضیحات" placeholder="شرح اقدام لازم" value={description} onChange={setDescription} />,
+                },
+              ]}
+            />
+          )}
+
           {/* Task Create/Edit Form */}
           {showForm && canManage && (
             <form onSubmit={handleSubmitForm} className="ios-glass-card p-4 rounded-2xl border border-cyan-400/35 space-y-3 text-xs">

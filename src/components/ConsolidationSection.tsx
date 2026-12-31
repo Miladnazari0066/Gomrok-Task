@@ -4,6 +4,7 @@ import { EntryDoc, Batch, ExitDoc } from '../types';
 import { fa, fmtJ, en, esc, todayJ } from '../utils/jalali';
 import { printBatchReceipts } from '../utils/print';
 import { groupEntryDocsByFile, normalizeFileNumber } from '../utils/clearance9010';
+import { Chips, DigitBoxes, StepWizard } from './StepWizard';
 
 interface ConsolidationSectionProps {
   docs: EntryDoc[];
@@ -33,6 +34,10 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
   const [selectedDocIds, setSelectedDocIds] = useState<Set<string>>(new Set());
   const [batchNumInput, setBatchNumInput] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardFile, setWizardFile] = useState('');
+  const [idHead, setIdHead] = useState('');
+  const [idTail, setIdTail] = useState('');
   const [printModalBatch, setPrintModalBatch] = useState<{ batch: Batch; memberDocs: EntryDoc[]; ownerCompany: string } | null>(null);
   const [manualExitCottage, setManualExitCottage] = useState('');
   const [manualCottageError, setManualCottageError] = useState('');
@@ -145,6 +150,11 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
 
   const totalSelectedPallets = activeSelected.reduce((a, d) => a + d.pallets, 0);
 
+  // A consolidation needs at least two documents of the same file.
+  const mergeableGroups = Object.values(groupedEligible).filter((g) => g.length >= 2);
+  const wizardDocs = mergeableGroups.find((g) => normalizeFileNumber(g[0].file) === wizardFile) || [];
+  const wizardBatchId = `SEETEC${idHead}COMB${idTail}`;
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -167,6 +177,87 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
               </h3>
             </div>
           </div>
+
+          {canCreateBatch && mergeableGroups.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDocIds(new Set());
+                setBatchNumInput('');
+                setWizardFile('');
+                setIdHead('');
+                setIdTail('');
+                setErrorMsg('');
+                setWizardOpen(true);
+              }}
+              className="w-full min-h-[52px] mb-4 rounded-2xl ios-glass-btn-cyan px-4 text-sm font-black flex items-center justify-center gap-2 cursor-pointer"
+            >
+              ✨ تجمیع سریع
+            </button>
+          )}
+          {wizardOpen && canCreateBatch && (
+            <StepWizard
+              submitLabel="ایجاد تجمیع"
+              doneLabel="تجمیع ساخته شد"
+              onClose={() => setWizardOpen(false)}
+              onFinish={handleMerge}
+              steps={[
+                {
+                  icon: '🗂️', title: 'کدوم پرونده؟', label: 'پرونده', value: wizardFile && fa(wizardFile),
+                  check: () => (wizardFile ? '' : 'یک پرونده را انتخاب کنید'),
+                  body: (next) => (
+                    <Chips column value={wizardFile}
+                      options={mergeableGroups.map((g) => ({
+                        value: normalizeFileNumber(g[0].file),
+                        label: `پرونده ${fa(g[0].file)} — ${fa(g.length)} سند`,
+                      }))}
+                      onPick={(x) => {
+                        if (x !== wizardFile) setSelectedDocIds(new Set());
+                        setWizardFile(x);
+                        next();
+                      }} />
+                  ),
+                },
+                {
+                  icon: '📑', title: 'کدوم سندها با هم؟', hint: 'حداقل ۲ سند', label: 'اسناد',
+                  value: activeSelected.length ? `${fa(activeSelected.length)} سند · ${fa(totalSelectedPallets)} پالت` : '',
+                  check: () => (activeSelected.length >= 2 ? '' : 'حداقل ۲ سند کامل انتخاب کنید'),
+                  body: () => (
+                    <div className="flex flex-col gap-2">
+                      {wizardDocs.map((d) => (
+                        <button key={d.id} type="button" onClick={() => toggleSelect(d.id)} aria-pressed={selectedDocIds.has(d.id)}
+                          className={`min-h-[52px] rounded-2xl border px-4 py-2 text-sm font-bold cursor-pointer transition-colors ${
+                            selectedDocIds.has(d.id)
+                              ? 'bg-amber-500/25 border-amber-500'
+                              : 'border-[#CFDCD5] dark:border-white/15 bg-[#F3F7F5] dark:bg-white/5'
+                          }`}>
+                          {selectedDocIds.has(d.id) ? '✓ ' : ''}کوتاژ {fa(d.cottage)} · {fa(d.pallets)} پالت
+                        </button>
+                      ))}
+                    </div>
+                  ),
+                },
+                {
+                  icon: '🔖', title: '۵ رقم اول شناسه؟', hint: 'SEETEC ●●●●● COMB', label: 'بخش اول شناسه', value: idHead,
+                  check: () => (idHead.length === 5 ? '' : '۵ رقم وارد کنید'),
+                  body: (next) => (
+                    <DigitBoxes label="بخش اول شناسه" prefix="SEETEC" length={5} value={idHead}
+                      onChange={(x) => { setIdHead(x); setBatchNumInput(`SEETEC${x}COMB${idTail}`); }} onComplete={next} />
+                  ),
+                },
+                {
+                  icon: '🔖', title: '۴ رقم آخر شناسه؟', hint: 'بعد از COMB', label: 'شناسه', value: idTail && wizardBatchId,
+                  check: () =>
+                    idTail.length !== 4 ? '۴ رقم وارد کنید'
+                      : batches.some((b) => String(b.id) === wizardBatchId) ? 'این شناسه تجمیع قبلاً ثبت شده است' : '',
+                  body: (next) => (
+                    <DigitBoxes label="بخش دوم شناسه" prefix="COMB" length={4} value={idTail}
+                      onChange={(x) => { setIdTail(x); setBatchNumInput(`SEETEC${idHead}COMB${x}`); }} onComplete={next} />
+                  ),
+                },
+              ]}
+            />
+          )}
 
           {/* List of Eligible Docs */}
           <div className="space-y-4 max-h-[480px] overflow-y-auto pl-1">
