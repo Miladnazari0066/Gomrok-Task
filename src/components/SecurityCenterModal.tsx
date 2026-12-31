@@ -2,18 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ShieldCheck,
-  KeyRound,
   FileText,
   AlertTriangle,
-  Lock,
   Unlock,
   CheckCircle2,
   X,
   Clock,
   Download,
   Trash2,
-  Eye,
-  EyeOff,
   Sparkles,
   ShieldAlert,
   Server,
@@ -25,21 +21,14 @@ import {
   SecurityLogEvent,
   getSecurityAuditLogs,
   clearSecurityAuditLogs,
-  isUsingDefaultPasswords,
   getIdleTimeoutMinutes,
   setIdleTimeoutMinutes,
-  updateAdminAccessCode,
-  updateViewerAccessCode,
-  updateMasterPassword,
-  verifyMasterPassword,
-  getLockoutRemainingSeconds,
 } from '../utils/security';
 import { fa } from '../utils/jalali';
 
 interface SecurityCenterModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onPasswordsUpdated?: () => void;
   onOpenPermissionsModal?: () => void;
   canManagePermissions?: boolean;
   canDelete?: boolean;
@@ -54,26 +43,15 @@ interface SecurityCenterModalProps {
 export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
   isOpen,
   onClose,
-  onPasswordsUpdated,
   onOpenPermissionsModal,
   canManagePermissions = false,
   canDelete = false,
   onRequestProtectedDelete,
   addToast,
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'passwords' | 'logs'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'logs'>('overview');
   const [logs, setLogs] = useState<SecurityLogEvent[]>([]);
   const [logFilter, setLogFilter] = useState<'all' | 'danger' | 'warning' | 'info'>('all');
-
-  // Password Change Form States
-  const [currentMasterPass, setCurrentMasterPass] = useState('');
-  const [newAdminCode, setNewAdminCode] = useState('');
-  const [confirmAdminCode, setConfirmAdminCode] = useState('');
-  const [newViewerCode, setNewViewerCode] = useState('');
-  const [newMasterPass, setNewMasterPass] = useState('');
-  const [showCodes, setShowCodes] = useState(false);
-  const [passError, setPassError] = useState('');
-  const [passSuccess, setPassSuccess] = useState('');
 
   // Idle Timeout State
   const [idleTimeout, setIdleTimeout] = useState<number>(() => getIdleTimeoutMinutes());
@@ -86,13 +64,6 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
     if (isOpen) {
       setLogs(getSecurityAuditLogs());
       setIdleTimeout(getIdleTimeoutMinutes());
-      setPassError('');
-      setPassSuccess('');
-      setCurrentMasterPass('');
-      setNewAdminCode('');
-      setConfirmAdminCode('');
-      setNewViewerCode('');
-      setNewMasterPass('');
     }
   }, [isOpen]);
 
@@ -107,90 +78,6 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
         : `قفل خودکار سامانه روی ${fa(val)} دقیقه تنظیم شد.`,
       'ok'
     );
-  };
-
-  const handleUpdateCredentials = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPassError('');
-    setPassSuccess('');
-
-    // Must verify current master password or admin code first
-    if (!currentMasterPass) {
-      setPassError('لطفاً رمز عبور فعلی مدیریت را برای تایید هویت وارد کنید.');
-      return;
-    }
-
-    if (!verifyMasterPassword(currentMasterPass)) {
-      setPassError('رمز عبور فعلی مدیریت نادرست است.');
-      return;
-    }
-
-    let changedAny = false;
-
-    // Check Admin Code update
-    if (newAdminCode.trim()) {
-      if (newAdminCode.trim().length < 4) {
-        setPassError('کد دسترسی مدیر باید حداقل ۴ رقم یا کاراکتر باشد.');
-        return;
-      }
-      if (confirmAdminCode && newAdminCode.trim() !== confirmAdminCode.trim()) {
-        setPassError('کد دسترسی جدید مدیر با تکرار آن همخوانی ندارد.');
-        return;
-      }
-      try {
-        updateAdminAccessCode(newAdminCode.trim());
-        changedAny = true;
-      } catch (err: any) {
-        setPassError(err?.message || 'خطا در ثبت کد مدیر');
-        return;
-      }
-    }
-
-    // Check Viewer Code update
-    if (newViewerCode.trim()) {
-      if (newViewerCode.trim().length < 4) {
-        setPassError('کد دسترسی ناظر باید حداقل ۴ رقم باشد.');
-        return;
-      }
-      try {
-        updateViewerAccessCode(newViewerCode.trim());
-        changedAny = true;
-      } catch (err: any) {
-        setPassError(err?.message || 'خطا در ثبت کد ناظر');
-        return;
-      }
-    }
-
-    // Check Master Password update
-    if (newMasterPass.trim()) {
-      if (newMasterPass.trim().length < 4) {
-        setPassError('رمز اصلی عملیات حساس باید حداقل ۴ کاراکتر باشد.');
-        return;
-      }
-      try {
-        updateMasterPassword(newMasterPass.trim());
-        changedAny = true;
-      } catch (err: any) {
-        setPassError(err?.message || 'خطا در ثبت رمز اصلی');
-        return;
-      }
-    }
-
-    if (!changedAny) {
-      setPassError('هیچ رمز جدیدی برای تغییر وارد نشده است.');
-      return;
-    }
-
-    setPassSuccess('رمزهای امنیتی سامانه با موفقیت در لایه رمزنگاری بروزرسانی شدند.');
-    setCurrentMasterPass('');
-    setNewAdminCode('');
-    setConfirmAdminCode('');
-    setNewViewerCode('');
-    setNewMasterPass('');
-    setLogs(getSecurityAuditLogs());
-
-    if (onPasswordsUpdated) onPasswordsUpdated();
-    addToast('رمزهای امنیتی سامانه با موفقیت ذخیره شدند', 'ok');
   };
 
   const handleClearLogs = () => {
@@ -217,8 +104,6 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
     return log.severity === logFilter;
   });
 
-  const isDefaultCodes = isUsingDefaultPasswords();
-  const lockoutRemaining = getLockoutRemainingSeconds();
 
   return (
     <div
@@ -279,21 +164,6 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
           </button>
 
           <button
-            onClick={() => setActiveTab('passwords')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'passwords'
-                ? 'bg-cyan-500/20 text-teal-700 dark:text-cyan-300 border border-cyan-400/50 shadow-sm'
-                : 'text-[#5D6E64] dark:text-slate-400 hover:text-[#17201B] dark:hover:text-slate-200 hover:bg-[#EDF3EF] dark:hover:bg-white/5'
-            }`}
-          >
-            <KeyRound className="w-4 h-4" />
-            <span>تغییر رمزها و کدهای دسترسی</span>
-            {isDefaultCodes && (
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            )}
-          </button>
-
-          <button
             onClick={() => setActiveTab('logs')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'logs'
@@ -314,56 +184,8 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
           {/* TAB 1: SECURITY OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-4 animate-in fade-in">
-              {/* Caution Banner if Default Passwords in use */}
-              {isDefaultCodes && (
-                <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-start gap-3 backdrop-blur-xl">
-                  <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div className="text-xs space-y-1">
-                    <p className="font-bold text-amber-700 dark:text-amber-300">
-                      هشدار امنیتی: کدهای دسترسی پیش‌فرض فعال هستند!
-                    </p>
-                    <p className="text-[#3B4B42] dark:text-slate-300 leading-relaxed">
-                      برای جلوگیری از نفوذ افراد غیرمجاز و تکمیل سپر امنیتی سامانه، لطفاً از تب
-                      «تغییر رمزها» کد دسترسی مدیر و ناظر را به یک کد اختصاصی تغییر دهید.
-                    </p>
-                  </div>
-                </div>
-              )}
-
               {/* Status Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Layer 1: Cryptographic Protection */}
-                <div className="p-4 rounded-2xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 space-y-2 backdrop-blur-md">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-teal-700 dark:text-cyan-300 flex items-center gap-1.5">
-                      <Lock className="w-4 h-4 text-teal-600 dark:text-cyan-400" />
-                      رمزنگاری قوی کدهای دسترسی
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                      SHA-256 + Salt
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 leading-relaxed">
-                    هیچ رمزی به صورت متنی (Plaintext) در سامانه ذخیره نمی‌شود و تمام دسترسی‌ها از طریق هشینگ یک‌طرفه با سالت تصادفی ارزیابی می‌شوند.
-                  </p>
-                </div>
-
-                {/* Layer 2: Brute-Force Rate Limiting */}
-                <div className="p-4 rounded-2xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 space-y-2 backdrop-blur-md">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      سپر ضد حملات بروت‌فورس
-                    </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-teal-700 dark:text-cyan-300 border border-cyan-500/30">
-                      ۵ تلاش / ۶۰ ثانیه قفل
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 leading-relaxed">
-                    در صورت ۵ بار وارد کردن اشتباه کد، سامانه به طور خودکار به مدت ۶۰ ثانیه مسدود شده و تلاش‌های مشکوک در لاگ ثبت می‌شود.
-                  </p>
-                </div>
-
                 {/* Layer 3: Role-Based Authorization */}
                 <div className="p-4 rounded-2xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 space-y-2 backdrop-blur-md">
                   <div className="flex items-center justify-between">
@@ -376,7 +198,7 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
                     </span>
                   </div>
                   <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 leading-relaxed">
-                    کاربران بازدیدکننده به هیچ وجه توانایی حذف یا دستکاری اسناد، تجمیع‌ها و مدارک را ندارند و عملیات حساس با گیت تأیید مدیریت محافظت شده است.
+                    کاربران بازدیدکننده به هیچ وجه توانایی حذف یا دستکاری اسناد، تجمیع‌ها و مدارک را ندارند.
                   </p>
                 </div>
 
@@ -392,7 +214,7 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
                     </span>
                   </div>
                   <p className="text-[11px] text-[#5D6E64] dark:text-slate-400 leading-relaxed">
-                    اگر اپراتور سیستم را ترک کند، بعد از زمان معین سامانه به صورت خودکار قفل شده و نیازمند وارد کردن مجدد کد خواهد بود.
+                    اگر اپراتور سیستم را ترک کند، بعد از زمان معین سامانه به صورت خودکار قفل شده و نیازمند ورود مجدد خواهد بود.
                   </p>
                 </div>
               </div>
@@ -452,132 +274,6 @@ export const SecurityCenterModal: React.FC<SecurityCenterModalProps> = ({
                 </div>
               )}
             </div>
-          )}
-
-          {/* TAB 2: PASSWORDS CONFIGURATION */}
-          {activeTab === 'passwords' && (
-            <form onSubmit={handleUpdateCredentials} className="space-y-4 animate-in fade-in">
-              <div className="p-4 rounded-2xl bg-[#F3F7F5] dark:bg-white/5 border border-[#E2E9E5] dark:border-white/10 space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-[#E2E9E5] dark:border-white/10">
-                  <div className="flex items-center gap-2">
-                    <KeyRound className="w-4 h-4 text-teal-600 dark:text-cyan-400" />
-                    <span className="text-xs font-bold text-[#222E28] dark:text-slate-200">
-                      تغییر کدهای امنیتی و رمزهای گمرک
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCodes(!showCodes)}
-                    className="flex items-center gap-1 text-[11px] text-teal-700 dark:text-cyan-300 hover:text-cyan-200 cursor-pointer"
-                  >
-                    {showCodes ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    <span>{showCodes ? 'پنهان‌سازی' : 'نمایش ارقام'}</span>
-                  </button>
-                </div>
-
-                {/* Current Master Password */}
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" />
-                    رمز عبور فعلی مدیریت (جهت تأیید احراز هویت):
-                  </label>
-                  <input
-                    type={showCodes ? 'text' : 'password'}
-                    value={currentMasterPass}
-                    onChange={(e) => setCurrentMasterPass(e.target.value)}
-                    placeholder="رمز فعلی مدیریت (پیش‌فرض: milad یا 12345)"
-                    className="glass-input w-full py-2.5 px-3 rounded-xl text-xs font-mono ltr"
-                    required
-                  />
-                </div>
-
-                <div className="h-px bg-[#E9F1EC] dark:bg-white/10 my-2" />
-
-                {/* New Admin Code */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
-                      کد دسترسی جدید مدیر (پیش‌فرض: 12345):
-                    </label>
-                    <input
-                      type={showCodes ? 'text' : 'password'}
-                      value={newAdminCode}
-                      onChange={(e) => setNewAdminCode(e.target.value)}
-                      placeholder="حداقل ۴ کاراکتر..."
-                      className="glass-input w-full py-2.5 px-3 rounded-xl text-xs font-mono ltr"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
-                      تکرار کد جدید مدیر:
-                    </label>
-                    <input
-                      type={showCodes ? 'text' : 'password'}
-                      value={confirmAdminCode}
-                      onChange={(e) => setConfirmAdminCode(e.target.value)}
-                      placeholder="تکرار کد جدید مدیر..."
-                      className="glass-input w-full py-2.5 px-3 rounded-xl text-xs font-mono ltr"
-                    />
-                  </div>
-                </div>
-
-                {/* New Viewer Code */}
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
-                    کد دسترسی ناظر / بازدیدکننده (پیش‌فرض: 54321):
-                  </label>
-                  <input
-                    type={showCodes ? 'text' : 'password'}
-                    value={newViewerCode}
-                    onChange={(e) => setNewViewerCode(e.target.value)}
-                    placeholder="کد جدید ناظر..."
-                    className="glass-input w-full py-2.5 px-3 rounded-xl text-xs font-mono ltr"
-                  />
-                  <p className="text-[10px] text-[#5D6E64] dark:text-slate-400">
-                    این کد به مراجعین یا کاربران فقط‌خواندنی داده می‌شود و اجازه دستکاری اسناد ندارد.
-                  </p>
-                </div>
-
-                {/* New Master Action Password */}
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#3B4B42] dark:text-slate-300">
-                    رمز اصلی عملیات حساس (تأیید حذف/ویرایش اسناد):
-                  </label>
-                  <input
-                    type={showCodes ? 'text' : 'password'}
-                    value={newMasterPass}
-                    onChange={(e) => setNewMasterPass(e.target.value)}
-                    placeholder="رمز اختصاصی مدیر برای حذف/ویرایش..."
-                    className="glass-input w-full py-2.5 px-3 rounded-xl text-xs font-mono ltr"
-                  />
-                </div>
-              </div>
-
-              {passError && (
-                <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                  <span>{passError}</span>
-                </div>
-              )}
-
-              {passSuccess && (
-                <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span>{passSuccess}</span>
-                </div>
-              )}
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="submit"
-                  className="flex-1 py-3 px-4 rounded-xl ios-glass-btn-primary font-bold text-xs sm:text-sm cursor-pointer shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2"
-                >
-                  <KeyRound className="w-4 h-4" />
-                  <span>ذخیره و فعال‌سازی رمزهای جدید</span>
-                </button>
-              </div>
-            </form>
           )}
 
           {/* TAB 3: AUDIT LOGS */}

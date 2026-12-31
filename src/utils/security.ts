@@ -4,21 +4,9 @@ import { toJalali, WDN, JMONTHS, fa, pad2 } from './jalali';
 // Storage keys
 const SEC_KEYS = {
   SALT: 'gm_sec_salt',
-  ADMIN_HASH: 'gm_sec_admin_hash',
-  VIEWER_HASH: 'gm_sec_viewer_hash',
-  MASTER_HASH: 'gm_sec_master_hash',
   LOGS: 'gm_sec_audit_logs',
-  LOCKOUT: 'gm_sec_lockout_info',
   IDLE_TIMEOUT: 'gm_sec_idle_timeout_min',
-  PASSWORD_CHANGED: 'gm_sec_pw_changed',
   SESSION_TOKEN: 'gm_sec_session_token',
-};
-
-// Default unhashed credentials (used only for initial seed before user customization)
-const INITIAL_DEFAULTS = {
-  ADMIN: '12345',
-  VIEWER: '54321',
-  MASTER: 'milad',
 };
 
 export interface SecurityLogEvent {
@@ -154,13 +142,6 @@ function getOrCreateSalt(): string {
   return salt;
 }
 
-// Hash plain string with salt using standard SHA-256
-export function hashString(plain: string): string {
-  const salt = getOrCreateSalt();
-  const salted = `__GOMROK_SALT__:${salt}:${plain.trim()}:__END__`;
-  return sha256Fallback(salted);
-}
-
 // Format current timestamp in Jalali for audit logs
 export function getNowJalaliFormatted(): string {
   const now = new Date();
@@ -169,220 +150,16 @@ export function getNowJalaliFormatted(): string {
   return `${fa(j.jy)}/${pad2(j.jm)}/${pad2(j.jd)} - ${fa(time)}`;
 }
 
-// Ensure initial hashes are stored
+// Prepare local security settings and drop the unused access-code hashes of older versions
 export function initializeSecurity(): void {
   getOrCreateSalt();
 
-  if (!localStorage.getItem(SEC_KEYS.ADMIN_HASH)) {
-    localStorage.setItem(SEC_KEYS.ADMIN_HASH, hashString(INITIAL_DEFAULTS.ADMIN));
-  }
-  if (!localStorage.getItem(SEC_KEYS.VIEWER_HASH)) {
-    localStorage.setItem(SEC_KEYS.VIEWER_HASH, hashString(INITIAL_DEFAULTS.VIEWER));
-  }
-  if (!localStorage.getItem(SEC_KEYS.MASTER_HASH)) {
-    localStorage.setItem(SEC_KEYS.MASTER_HASH, hashString(INITIAL_DEFAULTS.MASTER));
-  }
+  ['gm_sec_admin_hash', 'gm_sec_viewer_hash', 'gm_sec_master_hash'].forEach((key) =>
+    localStorage.removeItem(key)
+  );
   if (!localStorage.getItem(SEC_KEYS.IDLE_TIMEOUT)) {
     localStorage.setItem(SEC_KEYS.IDLE_TIMEOUT, '15'); // 15 minutes default
   }
-}
-
-// Check if default credentials are still in use
-export function isUsingDefaultPasswords(): boolean {
-  return localStorage.getItem(SEC_KEYS.PASSWORD_CHANGED) !== 'true';
-}
-
-// -------------------------------------------------------------
-// BRUTE-FORCE RATE LIMITING & LOCKOUT
-// -------------------------------------------------------------
-const MAX_FAILED_ATTEMPTS = 5;
-const LOCKOUT_DURATION_MS = 60 * 1000; // 60 seconds
-
-interface LockoutState {
-  failedCount: number;
-  lockoutUntil: number;
-}
-
-function getLockoutState(): LockoutState {
-  try {
-    const raw = localStorage.getItem(SEC_KEYS.LOCKOUT);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        failedCount: parsed.failedCount || 0,
-        lockoutUntil: parsed.lockoutUntil || 0,
-      };
-    }
-  } catch {
-    // fallback
-  }
-  return { failedCount: 0, lockoutUntil: 0 };
-}
-
-function setLockoutState(state: LockoutState): void {
-  localStorage.setItem(SEC_KEYS.LOCKOUT, JSON.stringify(state));
-}
-
-export function getLockoutRemainingSeconds(): number {
-  const state = getLockoutState();
-  const now = Date.now();
-  if (state.lockoutUntil > now) {
-    return Math.ceil((state.lockoutUntil - now) / 1000);
-  }
-  return 0;
-}
-
-export function isAccountLocked(): boolean {
-  return getLockoutRemainingSeconds() > 0;
-}
-
-export function recordFailedAttempt(sourceContext: string = 'ورود به سامانه'): {
-  locked: boolean;
-  remainingSeconds: number;
-  attemptsLeft: number;
-} {
-  const state = getLockoutState();
-  const newCount = state.failedCount + 1;
-
-  if (newCount >= MAX_FAILED_ATTEMPTS) {
-    const lockoutUntil = Date.now() + LOCKOUT_DURATION_MS;
-    setLockoutState({ failedCount: newCount, lockoutUntil });
-
-    logSecurityEvent({
-      type: 'lockout',
-      user: 'ناشناس',
-      role: 'ندارد',
-      description: `مسدودسازی موقت سامانه به دلیل ${MAX_FAILED_ATTEMPTS} بار ورود ناموفق (${sourceContext})`,
-      severity: 'danger',
-    });
-
-    return {
-      locked: true,
-      remainingSeconds: 60,
-      attemptsLeft: 0,
-    };
-  }
-
-  setLockoutState({ failedCount: newCount, lockoutUntil: 0 });
-  const attemptsLeft = Math.max(0, MAX_FAILED_ATTEMPTS - newCount);
-
-  logSecurityEvent({
-    type: 'login_failed',
-    user: 'ناشناس',
-    role: 'ندارد',
-    description: `تلاش ناموفق برای ورود به سامانه (${sourceContext}). باقی‌مانده مجاز: ${attemptsLeft}`,
-    severity: 'warning',
-  });
-
-  return {
-    locked: false,
-    remainingSeconds: 0,
-    attemptsLeft,
-  };
-}
-
-export function resetFailedAttempts(): void {
-  setLockoutState({ failedCount: 0, lockoutUntil: 0 });
-}
-
-// -------------------------------------------------------------
-// CREDENTIAL VERIFICATION
-// -------------------------------------------------------------
-export function verifyAdminAccessCode(code: string): boolean {
-  initializeSecurity();
-  const expectedHash = localStorage.getItem(SEC_KEYS.ADMIN_HASH);
-  const inputHash = hashString(code);
-  return Boolean(expectedHash && inputHash === expectedHash);
-}
-
-export function verifyViewerAccessCode(code: string): boolean {
-  initializeSecurity();
-  const expectedHash = localStorage.getItem(SEC_KEYS.VIEWER_HASH);
-  const inputHash = hashString(code);
-  return Boolean(expectedHash && inputHash === expectedHash);
-}
-
-export function verifyMasterPassword(password: string): boolean {
-  initializeSecurity();
-  const expectedHash = localStorage.getItem(SEC_KEYS.MASTER_HASH);
-  const inputHash = hashString(password);
-  // Also check if admin access code was entered as master password for convenience
-  const adminHash = localStorage.getItem(SEC_KEYS.ADMIN_HASH);
-  return Boolean((expectedHash && inputHash === expectedHash) || (adminHash && inputHash === adminHash));
-}
-
-// Check which role a given access code belongs to
-export function checkAccessCodeRole(code: string): UserRole | null {
-  if (isAccountLocked()) return null;
-
-  if (verifyAdminAccessCode(code)) {
-    resetFailedAttempts();
-    return 'admin';
-  }
-
-  if (verifyViewerAccessCode(code)) {
-    resetFailedAttempts();
-    return 'viewer';
-  }
-
-  return null;
-}
-
-// -------------------------------------------------------------
-// CREDENTIAL UPDATES (BY ADMIN)
-// -------------------------------------------------------------
-export function updateAdminAccessCode(newCode: string): boolean {
-  if (!newCode || newCode.trim().length < 4) {
-    throw new Error('کد دسترسی مدیر باید حداقل ۴ کاراکتر باشد.');
-  }
-  initializeSecurity();
-  localStorage.setItem(SEC_KEYS.ADMIN_HASH, hashString(newCode.trim()));
-  localStorage.setItem(SEC_KEYS.PASSWORD_CHANGED, 'true');
-
-  logSecurityEvent({
-    type: 'password_changed',
-    user: 'مدیر',
-    role: 'admin',
-    description: 'کد دسترسی مدیریت با موفقیت تغییر یافت.',
-    severity: 'info',
-  });
-  return true;
-}
-
-export function updateViewerAccessCode(newCode: string): boolean {
-  if (!newCode || newCode.trim().length < 4) {
-    throw new Error('کد دسترسی بازدیدکننده باید حداقل ۴ کاراکتر باشد.');
-  }
-  initializeSecurity();
-  localStorage.setItem(SEC_KEYS.VIEWER_HASH, hashString(newCode.trim()));
-  localStorage.setItem(SEC_KEYS.PASSWORD_CHANGED, 'true');
-
-  logSecurityEvent({
-    type: 'password_changed',
-    user: 'مدیر',
-    role: 'admin',
-    description: 'کد دسترسی بازدیدکننده (ناظر) بروزرسانی شد.',
-    severity: 'info',
-  });
-  return true;
-}
-
-export function updateMasterPassword(newPassword: string): boolean {
-  if (!newPassword || newPassword.trim().length < 4) {
-    throw new Error('رمز اصلی عملیات مدیریتی باید حداقل ۴ کاراکتر باشد.');
-  }
-  initializeSecurity();
-  localStorage.setItem(SEC_KEYS.MASTER_HASH, hashString(newPassword.trim()));
-  localStorage.setItem(SEC_KEYS.PASSWORD_CHANGED, 'true');
-
-  logSecurityEvent({
-    type: 'password_changed',
-    user: 'مدیر',
-    role: 'admin',
-    description: 'رمز اصلی عملیات حساس (حذف و ویرایش اسناد) تغییر یافت.',
-    severity: 'info',
-  });
-  return true;
 }
 
 // -------------------------------------------------------------
