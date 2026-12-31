@@ -29,7 +29,7 @@ interface Props {
 export const ExitWizard: React.FC<Props> = ({ onClose, onFinish, errors, values: v, set, sources, lists }) => {
   const list = (key: ListKey, icon: string, title: string, label: string): WizardStep => ({
     icon, title, label,
-    hint: key === 'brand' ? 'اختیاری' : 'از پرونده مرجع پر می‌شه؛ لازم بود عوضش کن',
+    hint: key === 'brand' ? 'اختیاری' : 'از تجمیع پر می‌شه؛ لازم بود عوضش کن',
     value: v[key],
     check: () => errors[key] || '',
     body: (next) => (
@@ -42,14 +42,14 @@ export const ExitWizard: React.FC<Props> = ({ onClose, onFinish, errors, values:
 
   const steps: WizardStep[] = [
     {
-      icon: '🔗', title: 'از کدوم پرونده خارج می‌شه؟', hint: 'تجمیع یا پرونده مرجع', label: 'مرجع',
+      icon: '🔗', title: 'از کدوم تجمیع خارج می‌شه؟', hint: 'تجمیع مرجع', label: 'مرجع',
       value: sources.find((s) => s.value === v.source)?.label || '',
       check: () => errors.batchId || '',
       body: (next) =>
         sources.length ? (
           <Chips column options={sources} value={v.source} onPick={(x) => { set.source(x); next(); }} />
         ) : (
-          <p className="text-center text-sm">هنوز پرونده یا تجمیعی برای خروج آماده نیست.</p>
+          <p className="text-center text-sm">هنوز تجمیعی ثبت نشده. اول از بخش تجمیع، اسناد رو تجمیع کن.</p>
         ),
     },
     {

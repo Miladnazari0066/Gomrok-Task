@@ -7,7 +7,6 @@ import { ExitWizard } from './ExitWizard';
 import { en, todayJ, fa } from '../utils/jalali';
 import {
   calculatePartialExitByPercent,
-  filterStandaloneEntryDocs,
   inferMdfThickness,
   normalizeFileNumber,
 } from '../utils/clearance9010';
@@ -79,8 +78,9 @@ export const ExitForm: React.FC<ExitFormProps> = ({
 
   const finalizedBatches = batches.filter((b) => b.finalized);
   const pendingBatches = batches.filter((b) => !b.finalized);
-  // Strictly exclude EntryDocs that are already consolidated into any batch
-  const standaloneDocs = filterStandaloneEntryDocs(allDocs, batches, editingDoc?.entryDocId);
+  // Exits are made from consolidations only. A single file stays listed just while
+  // editing an older exit that was already linked to it.
+  const standaloneDocs = allDocs.filter((d) => d.id === editingDoc?.entryDocId);
 
   const getBatchMetrics = (b: Batch) => {
     const memberDocs = allDocs.filter((d) => b.docIds.includes(d.id));
@@ -346,7 +346,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
     if (!importer) errs.importer = 'شرکت واردکننده را انتخاب کنید';
     if (!carrier) errs.carrier = 'شرکت حمل‌ونقل را انتخاب کنید';
     if (!goods) errs.goods = 'نوع کالا را انتخاب کنید';
-    if (!batchId && !entryDocId) errs.batchId = 'تجمیع یا پرونده مرجع را انتخاب کنید';
+    if (!batchId && !entryDocId) errs.batchId = 'تجمیع مرجع را انتخاب کنید';
 
     const trNum = parseInt(en(trailers), 10);
     if (isNaN(trNum) || trNum < 1) {
@@ -481,7 +481,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
         {/* Unified Reference Picker: Consolidated Batch OR non-consolidated standalone File */}
         <div className="space-y-1.5">
           <label className="block text-xs font-medium text-[#3B4B42] dark:text-slate-300">
-            انتخاب تجمیع یا پرونده مرجع <span className="text-amber-600 dark:text-amber-400">*</span>
+            انتخاب تجمیع مرجع <span className="text-amber-600 dark:text-amber-400">*</span>
           </label>
           <select
             value={sourceSelectValue}
@@ -491,7 +491,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
             }`}
           >
             <option value="" className="bg-white dark:bg-[#17201C] text-[#3B4B42] dark:text-slate-300">
-              — انتخاب تجمیع یا پرونده مرجع —
+              — انتخاب تجمیع مرجع —
             </option>
 
             {finalizedBatches.length > 0 && (
@@ -521,7 +521,7 @@ export const ExitForm: React.FC<ExitFormProps> = ({
             )}
 
             {standaloneDocs.length > 0 && (
-              <optgroup label="پرونده‌های تکی (تجمیع‌نشده)" className="bg-white dark:bg-[#17201C] text-emerald-700 dark:text-emerald-300">
+              <optgroup label="پرونده مرجع فعلی" className="bg-white dark:bg-[#17201C] text-emerald-700 dark:text-emerald-300">
                 {standaloneDocs.map((d) => (
                   <option key={`doc:${d.id}`} value={`doc:${d.id}`} className="bg-white dark:bg-[#17201C] text-[#222E28] dark:text-slate-200">
                     پرونده {fa(d.file)} — کوتاژ {fa(d.cottage)} ({d.goods} · {fa(d.pallets || 0)} پالت)
