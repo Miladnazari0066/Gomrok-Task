@@ -189,8 +189,15 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   const showResetOverrideBtn = isConnectionError && hasCustomSupabaseOverride();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-clip p-3 sm:p-6 pt-safe pb-safe bg-white dark:bg-[#17201C] select-none text-[#17201B] dark:text-slate-100 font-vazir dir-rtl">
-      <div className="w-full max-w-[480px] my-auto space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-clip p-3 sm:p-6 pt-safe pb-safe bg-[#0b1d33] select-none text-[#17201B] dark:text-slate-100 font-vazir dir-rtl">
+      {/* Animated customs port scene */}
+      <img
+        src={`${import.meta.env.BASE_URL}customs-scene.svg`}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 w-full h-full object-cover object-bottom"
+      />
+      <div className="relative z-10 w-full max-w-[480px] my-auto space-y-4">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
