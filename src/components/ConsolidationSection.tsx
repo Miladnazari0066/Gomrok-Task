@@ -108,8 +108,8 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
 
   const handleMerge = () => {
     setErrorMsg('');
-    if (activeSelected.length < 2) {
-      setErrorMsg('حداقل ۲ سند کامل انتخاب کنید');
+    if (activeSelected.length < 1) {
+      setErrorMsg('حداقل ۱ سند کامل انتخاب کنید');
       return;
     }
 
@@ -150,8 +150,8 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
 
   const totalSelectedPallets = activeSelected.reduce((a, d) => a + d.pallets, 0);
 
-  // A consolidation needs at least two documents of the same file.
-  const mergeableGroups = Object.values(groupedEligible).filter((g) => g.length >= 2);
+  // A consolidation may hold a single document, so every file with a ready document qualifies.
+  const mergeableGroups = Object.values(groupedEligible);
   const wizardDocs = mergeableGroups.find((g) => normalizeFileNumber(g[0].file) === wizardFile) || [];
   const wizardBatchId = `SEETEC${idHead}COMB${idTail}`;
 
@@ -219,9 +219,9 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
                   ),
                 },
                 {
-                  icon: '📑', title: 'کدوم سندها با هم؟', hint: 'حداقل ۲ سند', label: 'اسناد',
+                  icon: '📑', title: 'کدوم سندها؟', hint: 'یک یا چند سند', label: 'اسناد',
                   value: activeSelected.length ? `${fa(activeSelected.length)} سند · ${fa(totalSelectedPallets)} پالت` : '',
-                  check: () => (activeSelected.length >= 2 ? '' : 'حداقل ۲ سند کامل انتخاب کنید'),
+                  check: () => (activeSelected.length >= 1 ? '' : 'حداقل ۱ سند کامل انتخاب کنید'),
                   body: () => (
                     <div className="flex flex-col gap-2">
                       {wizardDocs.map((d) => (
@@ -370,7 +370,7 @@ export const ConsolidationSection: React.FC<ConsolidationSectionProps> = ({
 
                 <button
                   onClick={handleMerge}
-                  disabled={activeSelected.length < 2}
+                  disabled={activeSelected.length < 1}
                   className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-bold text-xs hover:from-amber-300 hover:to-amber-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-amber-500/20"
                 >
                   ایجاد تجمیع
