@@ -602,22 +602,6 @@ input[type=number] {
     border-radius: 8px !important;
   }
 
-  table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-  }
-
-  th, td {
-    border: 1px solid #e2e8f0 !important;
-    color: #0f172a !important;
-    padding: 8px 10px !important;
-  }
-
-  thead {
-    background-color: #f1f5f9 !important;
-    color: #0f172a !important;
-  }
-
   #printable-customs-letter {
     background: #ffffff !important;
     color: #000000 !important;
