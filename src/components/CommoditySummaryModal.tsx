@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { EntryDoc, ExitDoc, Batch } from '../types';
 import { fa } from '../utils/jalali';
+import { commodityReport } from '../utils/report/builders';
+import { downloadXlsx, openReport } from '../utils/report/view';
 
 interface CommoditySummaryModalProps {
   isOpen: boolean;
@@ -40,6 +42,8 @@ interface CommodityGroupItem {
   exitDocsCount: number;
   exitCottages: string[];
   gateExitedCount: number;
+  goodsList: string[];
+  importerList: string[];
 }
 
 export const CommoditySummaryModal: React.FC<CommoditySummaryModalProps> = ({
@@ -55,6 +59,13 @@ export const CommoditySummaryModal: React.FC<CommoditySummaryModalProps> = ({
   // Grouping Logic
   const groupedData = useMemo(() => {
     const map = new Map<string, CommodityGroupItem>();
+
+    const addGoodsAndOwner = (item: CommodityGroupItem, d: { goods: string; brand: string; importer: string }) => {
+      const goods = `${d.goods || 'نامشخص'} (${d.brand || 'نامشخص'})`;
+      const owner = d.importer || 'نامشخص';
+      if (!item.goodsList.includes(goods)) item.goodsList.push(goods);
+      if (!item.importerList.includes(owner)) item.importerList.push(owner);
+    };
 
     // 1. Process Entry Docs
     (docs || []).forEach((doc) => {
@@ -80,11 +91,14 @@ export const CommoditySummaryModal: React.FC<CommoditySummaryModalProps> = ({
           exitDocsCount: 0,
           exitCottages: [],
           gateExitedCount: 0,
+          goodsList: [],
+          importerList: [],
         });
       }
 
       const item = map.get(gKey)!;
       item.entryDocsCount += 1;
+      addGoodsAndOwner(item, doc);
       if (doc.cottage && !item.entryCottages.includes(doc.cottage)) {
         item.entryCottages.push(doc.cottage);
       }
@@ -120,11 +134,14 @@ export const CommoditySummaryModal: React.FC<CommoditySummaryModalProps> = ({
           exitDocsCount: 0,
           exitCottages: [],
           gateExitedCount: 0,
+          goodsList: [],
+          importerList: [],
         });
       }
 
       const item = map.get(gKey)!;
       item.exitDocsCount += 1;
+      addGoodsAndOwner(item, exitDoc);
       if (exitDoc.cottage && !item.exitCottages.includes(exitDoc.cottage)) {
         item.exitCottages.push(exitDoc.cottage);
       }
@@ -315,7 +332,7 @@ export const CommoditySummaryModal: React.FC<CommoditySummaryModalProps> = ({
                       )}
                       {groupBy === 'importer' && (
                         <h4 className="text-sm font-bold text-[#17201B] dark:text-slate-100 flex items-center gap-2">
-                          <span>{item.importer}</span>
+                          <span>{item.importerList.join('، ')}</span>
                         </h4>
                       )}
                       {groupBy === 'file' && (
@@ -327,12 +344,12 @@ export const CommoditySummaryModal: React.FC<CommoditySummaryModalProps> = ({
                       <div className="text-[11px] text-[#5D6E64] dark:text-slate-400 mt-0.5 flex items-center gap-2">
                         {groupBy !== 'importer' && (
                           <span>
-                            صاحب کالا: <b className="text-[#3B4B42] dark:text-slate-300">{item.importer}</b>
+                            صاحب کالا: <b className="text-[#3B4B42] dark:text-slate-300">{item.importerList.join('، ')}</b>
                           </span>
                         )}
                         {groupBy !== 'goods_brand' && (
                           <span>
-                            کالا و برند: <b className="text-[#3B4B42] dark:text-slate-300">{item.goods} ({item.brand})</b>
+                            کالا و برند: <b className="text-[#3B4B42] dark:text-slate-300">{item.goodsList.join('، ')}</b>
                           </span>
                         )}
                         {item.files.length > 0 && (
@@ -398,10 +415,25 @@ export const CommoditySummaryModal: React.FC<CommoditySummaryModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="pt-3 border-t border-[#E2E9E5] dark:border-white/10 flex items-center justify-between shrink-0">
-          <span className="text-xs text-[#5D6E64] dark:text-slate-400">
-            نمایش آمار کاملاً بر اساس اطلاعات ثبت‌شده تفکیک شده است.
-          </span>
+        <div className="pt-3 border-t border-[#E2E9E5] dark:border-white/10 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!filteredData.length}
+              onClick={() => openReport(commodityReport(filteredData, groupBy, searchQuery))}
+              className="min-h-[44px] px-4 rounded-xl bg-cyan-700 text-white font-bold text-xs cursor-pointer disabled:opacity-40"
+            >
+              چاپ / PDF
+            </button>
+            <button
+              type="button"
+              disabled={!filteredData.length}
+              onClick={() => void downloadXlsx(commodityReport(filteredData, groupBy, searchQuery))}
+              className="min-h-[44px] px-4 rounded-xl bg-emerald-700 text-white font-bold text-xs cursor-pointer disabled:opacity-40"
+            >
+              اکسل
+            </button>
+          </div>
           <button
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl ios-glass-btn text-[#222E28] dark:text-slate-200 font-bold text-xs cursor-pointer"
